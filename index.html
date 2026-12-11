@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KongoTicket - Kinshasa</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7C3AED">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#F9FAFB;color:#111827}
+header{background:linear-gradient(135deg,#7C3AED,#9333EA);color:#fff;padding:22px 16px;text-align:center}
+header h1{font-size:32px}
+nav{display:flex;gap:8px;padding:12px;background:#fff;position:sticky;top:0;z-index:10}
+nav button{flex:1;border:2px solid #7C3AED;background:#fff;color:#7C3AED;padding:10px;border-radius:999px;font-weight:700;cursor:pointer}
+nav button.active{background:#7C3AED;color:#fff}
+main{max-width:1080px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.grid{display:grid;gap:16px}
+@media(min-width:860px){.grid{grid-template-columns:1fr 1fr}}
+label{font-weight:600;font-size:13px;display:block;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid #E5E7EB;border-radius:10px;font-size:15px}
+textarea{min-height:110px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{border:1.5px solid #E5E7EB;background:#fff;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:600}
+.chip.active{background:#7C3AED;color:#fff}
+.btn{width:100%;border:0;padding:13px;border-radius:12px;font-weight:800;cursor:pointer;margin-top:12px}
+.btn-violet{background:#7C3AED;color:#fff}
+.btn-orange{background:#F97316;color:#fff}
+.btn-green{background:#16A34A;color:#fff}
+.small{font-size:13px;color:#6B7280}
+.preview{border-radius:18px;overflow:hidden;position:relative;color:#fff;min-height:480px}
+.preview-bg{position:absolute;inset:0;background:linear-gradient(160deg,#F9A8D4,#7C3AED 55%,#111827)}
+.preview-bg.concert{background:linear-gradient(160deg,#111827,#7C3AED 50%,#F97316)}
+.preview-bg img{width:100%;height:100%;object-fit:cover}
+.preview-inner{position:relative;z-index:2;padding:20px;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.55))}
+.qr{background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center;margin-top:14px}
+.qr-box{width:110px;height:110px;margin:8px auto;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 50%/14px 14px;border:6px solid #fff;outline:2px solid #111}
+.hidden{display:none!important}
+.scan-result{border-radius:14px;padding:16px;text-align:center;font-weight:800;margin-top:12px}
+.scan-valide{background:#DCFCE7;color:#166534}
+.scan-deja{background:#FFEDD5;color:#9A3412}
+.scan-faux{background:#FEE2E2;color:#991B1B}
+footer{text-align:center;color:#6B7280;font-size:13px;padding:18px}
+</style>
+</head>
+<body>
+<header>
+<div style="font-size:40px">🎟️</div>
+<h1>KONGOTICKET</h1>
+<p>Billetterie & Invitations — Kinshasa</p>
+<p style="margin-top:8px"><b style="background:#F97316;padding:4px 12px;border-radius:999px;font-size:12px">V5 PWA • QR Signé • Scan Hors-ligne</b></p>
+</header>
+<nav>
+<button class="active" onclick="showTab('prive',this)">Invitation Privée</button>
+<button onclick="showTab('public',this)">Événement Public</button>
+<button onclick="showTab('scanner',this)">Scanner Agent</button>
+</nav>
+<main>
+<div class="card" style="background:#FFF7ED"><b>📱 Installer comme appli :</b> <span class="small">Android : Menu ⋮ → Ajouter à l'écran d'accueil | iPhone : Partager → Ajouter à l'écran d'accueil. 1-3 Mo, scan hors-ligne.</span></div>
+
+<!-- INVITATION PRIVEE -->
+<div id="tab-prive"><div class="grid"><div class="card">
+<h2>🎉 Créer une invitation privée</h2>
+<p class="small">L'invité ne paie rien. Organisateur achète du crédit. Texte auto, modifiable.</p>
+<label>Type</label>
+<div>
+<button class="chip active" onclick="setType('Mariage',this)">Mariage</button>
+<button class="chip" onclick="setType('Anniversaire',this)">Anniversaire</button>
+<button class="chip" onclick="setType('Conférence privée',this)">Conférence</button>
+</div>
+<label>Nom événement</label>
+<input id="evName" value="Mariage de Sarah & Kevin" oninput="updateAll()">
+<div class="row">
+<div><label>Invité</label><input id="guestName" value="Chère Aline" oninput="updateAll()"></div>
+<div><label>Nb invitations</label><input type="number" id="nbInv" value="200" oninput="updateAll()"></div>
+</div>
+<div class="row">
+<div><label>Date</label><input id="evDate" value="Samedi 20 Décembre 2026" oninput="updateAll()"></div>
+<div><label>Heure</label><input id="evTime" value="17h00" oninput="updateAll()"></div>
+</div>
+<label>Lieu</label>
+<input id="evPlace" value="Salle Le Prestige, Gombe, Kinshasa" oninput="updateAll()">
+<label>Photo de fond</label>
+<div>
+<button class="chip active" onclick="setBg('mariage',this)">Mariage</button>
+<button class="chip" onclick="setBg('concert',this)">Concert</button>
+</div>
+<label>Uploader ma photo</label>
+<input type="file" accept="image/*" onchange="uploadBg(event)">
+<p class="small">Compression auto : 500 Ko → 50 Ko</p>
+<label>Texte généré — modifiable</label>
+<textarea id="invText" oninput="updatePreviewOnly()"></textarea>
+<button class="btn" style="background:#F3F4F6" onclick="regenText()">↻ Régénérer</button>
+<label><input type="checkbox" id="concierge" onchange="updateAll()"> Concierge +20$</label>
+<label><input type="checkbox" id="agents" onchange="updateAll()"> Agents +30$</label>
+<p style="margin-top:12px"><b id="packLabel">Pack 300 = 50$</b> — <b id="totalLabel">Total : 50$</b></p>
+<button class="btn btn-green" onclick="sendWA()">💬 Envoyer via WhatsApp</button>
+</div>
+<div class="card">
+<h2>👀 Aperçu en direct</h2>
+<div class="preview"><div class="preview-bg" id="previewBg"></div><div class="preview-inner">
+<span style="background:#fff;color:#111;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800">INVITATION PRIVÉE — Ne pas vendre</span>
+<h3 id="pEvName" style="margin-top:10px;font-size:26px">Mariage de Sarah & Kevin</h3>
+<p id="pMeta"></p><p><b id="pGuest"></b></p>
+<p id="pText" style="white-space:pre-line"></p>
+<div class="qr"><b>QR CODE</b><div class="qr-box"></div><b>KTG-2026-1001</b><br><span class="small">Signature A9F2-X7K4 • 1 QR = 1 personne = 1 scan</span></div>
+<p style="text-align:center;margin-top:10px">✅ Vérifié par KongoTicket</p>
+</div></div>
+</div></div></div>
+<!-- EVENEMENT PUBLIC -->
+<div id="tab-public" class="hidden"><div class="grid"><div class="card">
+<h2>🎤 Événement Public</h2>
+<label>Nom</label><input id="pubName" value="Concert Live à Kinshasa" oninput="updatePublic()">
+<div class="row">
+<div><label>Date</label><input id="pubDate" value="Samedi 27 Décembre 2026" oninput="updatePublic()"></div>
+<div><label>Lieu</label><input id="pubPlace" value="Stade des Martyrs" oninput="updatePublic()"></div>
+</div>
+<div class="row">
+<div><label>Prix Standard CDF</label><input type="number" id="stdPrice" value="20000" oninput="updatePublic()"></div>
+<div><label>Qté Standard</label><input type="number" id="stdQty" value="300" oninput="updatePublic()"></div>
+</div>
+<div class="row">
+<div><label>Prix VIP CDF</label><input type="number" id="vipPrice" value="50000" oninput="updatePublic()"></div>
+<div><label>Qté VIP</label><input type="number" id="vipQty" value="50" oninput="updatePublic()"></div>
+</div>
+<p style="margin-top:12px">Capacité : <b id="pubCap">350</b> | Revenu : <b id="pubRev">8 500 000 CDF</b><br>
+<span class="small">Commission 10% + 2,5% après événement. Séquestre 30% / 70%. Frais service 1 000 CDF / billet.</span><br>
+Revenu KongoTicket : <b id="pubComm">1 062 500 CDF</b></p>
+<button class="btn btn-violet" onclick="alert('Demande envoyée au DG (démo)')">📤 Envoyer au DG</button>
+</div>
+<div class="card"><h2>👀 Aperçu Billet Public</h2>
+<div class="preview"><div class="preview-bg concert"></div><div class="preview-inner">
+<span style="background:#fff;color:#111;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800">BILLET PUBLIC — Vérifié</span>
+<h3 id="pPubName" style="margin-top:10px">Concert Live</h3>
+<p id="pPubMeta"></p>
+<p>Standard : <b id="pStd"></b> | VIP : <b id="pVip"></b></p>
+<div class="qr"><b>QR CODE</b><div class="qr-box"></div><b>KTG-2026-2001</b><br><span class="small">Signature B7K9-X2M8</span></div>
+</div></div></div></div></div>
+
+<!-- SCANNER AGENT -->
+<div id="tab-scanner" class="hidden"><div class="grid"><div class="card">
+<h2>🔐 Scanner Agent — Démo</h2>
+<label>Code PIN (démo : 4521)</label><input id="pin" value="4521">
+<label>Événement</label>
+<select id="scanEvent"><option>Mariage Sarah & Kevin</option><option>Concert Live</option></select>
+<button class="btn btn-violet" onclick="loginAgent()">Se connecter</button>
+<div id="loginMsg"></div>
+<div id="step2" class="hidden">
+<h3 style="margin-top:14px">Étape 2 : Télécharger la liste</h3>
+<button class="btn btn-orange" onclick="downloadList()">⬇️ Télécharger pour hors-ligne (350 billets, 700 Ko)</button>
+<p id="dlStatus" class="small">Non téléchargée — Hors-ligne OFF</p>
+</div>
+<div id="step3" class="hidden">
+<h3>Étape 3 : Scanner</h3>
+<div style="border:2px dashed #C7D2FE;border-radius:14px;padding:22px;text-align:center">📷 Pointez le QR code</div>
+<button class="btn btn-green" onclick="doScan('valide')">Scanner Valide</button>
+<button class="btn btn-orange" onclick="doScan('deja')">Scanner Déjà scanné</button>
+<button class="btn" style="background:#FEE2E2;color:#991B1B" onclick="doScan('faux')">Scanner Faux</button>
+<label>Saisie manuelle</label>
+<div class="row"><input id="manualCode" placeholder="KTG-2026-1001"><button class="btn btn-violet" style="margin:0" onclick="manualScan()">Vérifier</button></div>
+<div id="scanResult"></div>
+<p>Validés : <b id="cValide">0</b> | Fraudes : <b id="cFraude">0</b> | Restants : <b id="cRest">350</b></p>
+<div id="history" class="small">Aucun scan.</div>
+<button class="btn" style="background:#F3F4F6" onclick="syncEvening()">🌙 Synchroniser le soir</button>
+<p id="syncMsg" class="small"></p>
+</div></div>
+<div class="card"><h2>📖 Comment ça marche ?</h2>
+<p><b>1.</b> DG crée agent + PIN + événement.</p>
+<p><b>2.</b> Matin : agent télécharge liste, scanne sans internet.</p>
+<p><b>3.</b> Téléphone vérifie en 0,1s : Signature ? Déjà scanné ? Bon événement ?</p>
+<p>🟢 VALIDE = Bip agréable | 🟠 DÉJÀ SCANNÉ = Bip Bip | 🔴 FAUX = Bzzz</p>
+<p class="small">L'agent ne compare rien. N'importe quel téléphone peut scanner, seulement si DG l'a autorisé ce jour-là. Soir : code secret effacé auto.</p>
+</div></div></div>
+</main>
+<footer>KongoTicket V5 PWA — Brique 1 : Frontend + PWA • Brique 2 : DB • Brique 3 : QR Signé • Brique 4 : Scan • Brique 5 : Mobile Money • Brique 6 : WhatsApp<br>Démo locale — aucun paiement réel.</footer>
+<script>
+let currentType='Mariage',currentBg='mariage',valide=0,fraude=0,rest=350;
+function showTab(id,btn){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['prive','public','scanner'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==id));}
+function setType(t,el){currentType=t;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');regenText();updateAll();}
+function setBg(b,el){currentBg=b;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');const bg=document.getElementById('previewBg');bg.className='preview-bg';if(b==='concert')bg.classList.add('concert');bg.innerHTML='';}
+function uploadBg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const bg=document.getElementById('previewBg');bg.className='preview-bg';bg.innerHTML='<img src="'+r.result+'">';};r.readAsDataURL(f);}
+function getAutoText(){const ev=document.getElementById('evName').value,g=document.getElementById('guestName').value,d=document.getElementById('evDate').value,h=document.getElementById('evTime').value,l=document.getElementById('evPlace').value;if(currentType==='Anniversaire')return 'Bonjour '+g+',\nC\'est la fête ! Vous êtes invité à : '+ev+'\nLe '+d+' à '+h+'\nLieu : '+l+'\nPrésentez ce QR à l\'entrée.';return 'Bonjour '+g+',\nVous êtes cordialement invité au '+ev+'\nLe '+d+' à '+h+'\nLieu : '+l+'\nVeuillez présenter ce QR code à l\'entrée.';}
+function regenText(){document.getElementById('invText').value=getAutoText();updatePreviewOnly();}
+function updateAll(){regenText();updatePrice();updatePreviewOnly();}
+function updatePreviewOnly(){document.getElementById('pEvName').textContent=document.getElementById('evName').value;document.getElementById('pGuest').textContent=document.getElementById('guestName').value;document.getElementById('pMeta').textContent=document.getElementById('evDate').value+' • '+document.getElementById('evTime').value+' • '+document.getElementById('evPlace').value;document.getElementById('pText').textContent=document.getElementById('invText').value;}
+function updatePrice(){const n=parseInt(document.getElementById('nbInv').value||0);let pack=30,name='Pack 100 = 30$';if(n>100){pack=50;name='Pack 300 = 50$';}if(n>300){pack=100;name='Pack 1000 = 100$';}let t=pack;if(document.getElementById('concierge').checked)t+=20;if(document.getElementById('agents').checked)t+=30;document.getElementById('packLabel').textContent=name;document.getElementById('totalLabel').textContent='Total : '+t+'$';}
+function sendWA(){const m=encodeURIComponent(document.getElementById('invText').value+'\n\nQR : KTG-2026-1001 • Vérifié par KongoTicket');window.open('https://wa.me/?text='+m,'_blank');}
+function updatePublic(){const sp=parseInt(document.getElementById('stdPrice').value||0),sq=parseInt(document.getElementById('stdQty').value||0),vp=parseInt(document.getElementById('vipPrice').value||0),vq=parseInt(document.getElementById('vipQty').value||0);const cap=sq+vq,rev=sp*sq+vp*vq;document.getElementById('pubCap').textContent=cap;document.getElementById('pubRev').textContent=rev.toLocaleString('fr-FR')+' CDF';document.getElementById('pubComm').textContent=Math.round(rev*0.125).toLocaleString('fr-FR')+' CDF';document.getElementById('pPubName').textContent=document.getElementById('pubName').value;document.getElementById('pPubMeta').textContent=document.getElementById('pubDate').value+' • '+document.getElementById('pubPlace').value;document.getElementById('pStd').textContent=sp.toLocaleString('fr-FR')+' CDF';document.getElementById('pVip').textContent=vp.toLocaleString('fr-FR')+' CDF';}
+function loginAgent(){if(document.getElementById('pin').value!=='4521'){document.getElementById('loginMsg').innerHTML='<div class="scan-result scan-faux">❌ PIN incorrect</div>';return;}document.getElementById('loginMsg').innerHTML='<div class="scan-result scan-valide">✅ Connecté — Agent autorisé</div>';document.getElementById('step2').classList.remove('hidden');}
+function downloadList(){document.getElementById('dlStatus').textContent='Téléchargée — Prête hors-ligne — Code secret crypté reçu — Hors-ligne ON';document.getElementById('step3').classList.remove('hidden');}
+function doScan(t){let h='';if(t==='valide'){valide++;rest--;h='<div class="scan-result scan-valide">🟢 VALIDE — ENTRÉE AUTORISÉE<br>Bienvenue Aline — KTG-2026-1001</div>';}else if(t==='deja'){fraude++;h='<div class="scan-result scan-deja">🟠 DÉJÀ SCANNÉ à 14h02 — Refusé</div>';}else{fraude++;h='<div class="scan-result scan-faux">🔴 FAUX BILLET — Signature invalide</div>';}document.getElementById('scanResult').innerHTML=h;document.getElementById('cValide').textContent=valide;document.getElementById('cFraude').textContent=fraude;document.getElementById('cRest').textContent=rest;}
+function manualScan(){const v=document.getElementById('manualCode').value.trim();if(v==='KTG-2026-1001')doScan('valide');else if(v==='KTG-2026-1002')doScan('deja');else doScan('faux');}
+function syncEvening(){document.getElementById('syncMsg').textContent='✅ Scans envoyés. Code secret effacé auto.';}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('service-worker.js').catch(()=>{});});}
+regenText();updatePrice();updatePublic();
+</script>
+</body>
+</html>
