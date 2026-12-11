@@ -1,2 +1,2 @@
 # Kongo-ticket
-Pour le meilleur de nous-mêmes 
+Pour la meilleure de nous-mêmes 
