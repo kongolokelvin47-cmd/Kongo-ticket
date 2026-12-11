@@ -1,8 +1,8 @@
 /* KongoTicket - Service Worker - Brique 1 PWA
    Rôle : rendre la PWA installable + scan hors-ligne.
    Stratégie : Cache First pour les pages, Network First pour les ventes.
-   Ne pas mettre de données sensibles ici. Le code secret est stocké
-   en IndexedDB côté agent, jamais dans ce fichier. */
+   Ne jamais mettre de données sensibles ici.
+   Le code secret est stocké en IndexedDB côté agent, jamais dans ce fichier. */
 
 const CACHE_NAME = 'kongoticket-v5-pwa-v1';
 const CORE_FILES = [
@@ -14,16 +14,20 @@ const CORE_FILES = [
 // Installation : on met les fichiers de base en cache
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_FILES)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_FILES))
+      .then(() => self.skipWaiting())
   );
 });
 
 // Activation : on supprime les anciens caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -56,7 +60,8 @@ self.addEventListener('fetch', (event) => {
 });
 
 // Message du soir : effacer le code secret après l'événement
-// Appelé depuis index.html : navigator.serviceWorker.controller.postMessage({type:'CLEAR_SECRET'})
+// Appelé depuis index.html :
+// navigator.serviceWorker.controller.postMessage({type:'CLEAR_SECRET'})
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'CLEAR_SECRET') {
     // Brique 4 : ici on effacera la liste + le code secret en IndexedDB
