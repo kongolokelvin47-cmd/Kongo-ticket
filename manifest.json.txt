@@ -1,1 +1,33 @@
-{"background_color":"#7C3AED","categories":["business","entertainment","events"],"description":"Billetterie & Invitations - Kinshasa. QR signé, scan hors-ligne.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icon-512.png","type":"image/png"}],"lang":"fr","name":"KongoTicket","orientation":"portrait","scope":"./","short_name":"KongoTicket","start_url":"./index.html","theme_color":"#7C3AED"}
+{
+  "name": "KongoTicket",
+  "short_name": "KongoTicket",
+  "description": "Billetterie & Invitations - Kinshasa. QR signé, scan hors-ligne.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#7C3AED",
+  "theme_color": "#7C3AED",
+  "categories": ["business", "entertainment", "events"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
