@@ -1,0 +1,68 @@
+/* KongoTicket - Service Worker - Brique 1 PWA
+   Rôle : rendre la PWA installable + scan hors-ligne.
+   Stratégie : Cache First pour les pages, Network First pour les ventes.
+   Ne pas mettre de données sensibles ici. Le code secret est stocké
+   en IndexedDB côté agent, jamais dans ce fichier. */
+
+const CACHE_NAME = 'kongoticket-v5-pwa-v1';
+const CORE_FILES = [
+  './',
+  './index.html',
+  './manifest.json'
+];
+
+// Installation : on met les fichiers de base en cache
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_FILES)).then(() => self.skipWaiting())
+  );
+});
+
+// Activation : on supprime les anciens caches
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+// Fetch : si hors-ligne, on sert le cache. Si en ligne, on met à jour le cache.
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+
+  // Ne jamais cacher les API de paiement / ventes en temps réel
+  if (url.pathname.includes('/api/')) {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      const network = fetch(event.request)
+        .then((res) => {
+          if (res.ok && event.request.method === 'GET') {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || network;
+    })
+  );
+});
+
+// Message du soir : effacer le code secret après l'événement
+// Appelé depuis index.html : navigator.serviceWorker.controller.postMessage({type:'CLEAR_SECRET'})
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CLEAR_SECRET') {
+    // Brique 4 : ici on effacera la liste + le code secret en IndexedDB
+    // Pour la Brique 1, on vide juste le cache des listes
+    caches.delete(CACHE_NAME).then(() => {
+      return caches.open(CACHE_NAME);
+    });
+  }
+});
