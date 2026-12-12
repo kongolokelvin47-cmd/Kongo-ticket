@@ -282,3 +282,223 @@ regenText();updatePrice();updatePublic();
 </script>
 </body>
 </html>
+<script type="module">
+import { supabase, creerBillet, verifierBillet } from './supabase.js';
+import { verifierSignature, lireQR, contenuQR } from './qr-signe.js';
+import { telechargerListe, verifierHorsLigne, synchroniserSoir, demarrerCamera } from './scan-offline.js';
+import { calculerTotalClient, calculerSequestre, demanderPaiement, verser30Avant, verser70Apres, rembourserAnnulation } from './paiements.js';
+import { parserListeInvites, construireMessageWhatsApp, envoyerLotAuto, demanderConcierge } from './whatsapp.js';
+
+let CODE_SECRET_AGENT = 'KONGOTICKET-SECRET-DEMO-2026';
+let stopCameraFn = null;
+let currentType='Mariage',currentBg='mariage',valide=0,fraude=0,rest=350;
+let dernierBillet=null;
+
+async function checkSupabase(){
+  const el=document.getElementById('supabaseStatus');
+  try{
+    const { error } = await supabase.from('billets').select('id').limit(1);
+    if(error) throw error;
+    el.className='status status-ok';
+    el.textContent='✅ Supabase connecté — billets + scan hors-ligne + séquestre + WhatsApp prêts';
+  }catch(e){
+    el.className='status status-err';
+    el.textContent='❌ Supabase non connecté : vérifie SUPABASE_URL et KEY dans supabase.js + schema.sql lancé. Mode démo pour l\'instant.';
+  }
+}
+checkSupabase();
+
+function showTab(id,btn){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['prive','public','scanner'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==id));}
+function setType(t,el){currentType=t;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');regenText();updateAll();}
+function setBg(b,el){currentBg=b;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');const bg=document.getElementById('previewBg');bg.className='preview-bg';if(b==='concert')bg.classList.add('concert');bg.innerHTML='';}
+function uploadBg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const bg=document.getElementById('previewBg');bg.className='preview-bg';bg.innerHTML='<img src="'+r.result+'">';};r.readAsDataURL(f);}
+function getAutoText(){const ev=document.getElementById('evName').value,g=document.getElementById('guestName').value,d=document.getElementById('evDate').value,h=document.getElementById('evTime').value,l=document.getElementById('evPlace').value;if(currentType==='Anniversaire')return 'Bonjour '+g+',\nC\'est la fête ! Vous êtes invité à : '+ev+'\nLe '+d+' à '+h+'\nLieu : '+l+'\nPrésentez ce QR à l\'entrée.';return 'Bonjour '+g+',\nVous êtes cordialement invité au '+ev+'\nLe '+d+' à '+h+'\nLieu : '+l+'\nVeuillez présenter ce QR code à l\'entrée.';}
+function regenText(){document.getElementById('invText').value=getAutoText();updatePreviewOnly();}
+function updateAll(){regenText();updatePrice();updatePreviewOnly();}
+function updatePreviewOnly(){document.getElementById('pEvName').textContent=document.getElementById('evName').value;document.getElementById('pGuest').textContent=document.getElementById('guestName').value;document.getElementById('pMeta').textContent=document.getElementById('evDate').value+' • '+document.getElementById('evTime').value+' • '+document.getElementById('evPlace').value;document.getElementById('pText').textContent=document.getElementById('invText').value;}
+function updatePrice(){const n=parseInt(document.getElementById('nbInv').value||0);let pack=30,name='Pack 100 = 30$';if(n>100){pack=50;name='Pack 300 = 50$';}if(n>300){pack=100;name='Pack 1000 = 100$';}let t=pack;if(document.getElementById('concierge').checked)t+=20;if(document.getElementById('agents').checked)t+=30;document.getElementById('packLabel').textContent=name;document.getElementById('totalLabel').textContent='Total : '+t+'$';}
+
+async function creerVraiBillet(){
+  const eventId=document.getElementById('eventIdPrive').value.trim();
+  const msg=document.getElementById('billetMsg');
+  if(!eventId){msg.innerHTML='<div class="status status-warn">⚠️ Colle d\'abord l\'ID de ton événement (Supabase → evenements → id). Sinon on reste en démo.</div>';return;}
+  const nom=document.getElementById('guestName').value;
+  const tel=document.getElementById('guestPhone').value || '';
+  msg.innerHTML='<div class="status status-warn">⏳ Création + signature HMAC dans Supabase...</div>';
+  try{
+    const b=await creerBillet(eventId, nom, tel, 'invitation', 0);
+    dernierBillet=b;
+    document.getElementById('pCode').textContent=b.numero;
+    document.getElementById('pSign').textContent='Signature '+b.signature+' • 1 QR = 1 personne = 1 scan';
+    document.getElementById('pQrContent').textContent='Contenu QR : '+contenuQR(b.numero, b.signature);
+    msg.innerHTML='<div class="status status-ok">✅ Billet signé créé : '+b.numero+' • Signature '+b.signature+' • Sauvegardé dans Supabase</div>';
+  }catch(e){ msg.innerHTML='<div class="status status-err">❌ Erreur : '+e.message+'</div>'; }
+}
+
+async function sendWA(){
+  if(!dernierBillet){
+    const eventId=document.getElementById('eventIdPrive').value.trim();
+    if(eventId){ await creerVraiBillet(); if(!dernierBillet) return; }
+  }
+  const code = dernierBillet ? contenuQR(dernierBillet.numero, dernierBillet.signature) : 'KTG-2026-1001|A9F2-X7K4-M2P8 • DÉMO';
+  const m=encodeURIComponent(document.getElementById('invText').value+'\n\nQR : '+code+' • Vérifié par KongoTicket');
+  window.open('https://wa.me/?text='+m,'_blank');
+}
+
+// --- BRIQUE 6 : 【entity-WhatsApp¦canonical_name=WhatsApp】 Lot + Concierge ---
+function analyserListe(){
+  const texte=document.getElementById('listeInvites').value;
+  if(!texte.trim()){ document.getElementById('listeAnalyse').innerHTML='<div class="status status-err">❌ Colle d\'abord ta liste</div>'; return; }
+  const invites=parserListeInvites(texte);
+  const valides=invites.filter(i=>i.valide).length;
+  let html='<div class="status status-ok">✅ '+invites.length+' lignes • '+valides+' numéros valides • '+(invites.length-valides)+' à corriger</div><div class="small" style="margin-top:8px">';
+  invites.forEach(inv=>{ html+='• '+inv.nom+' — '+(inv.valide ? '✅ '+inv.numeroWA : '❌ '+inv.erreur)+'<br>'; });
+  html+='</div>';
+  document.getElementById('listeAnalyse').innerHTML=html;
+}
+async function envoyerLotAutoUI(){
+  const texte=document.getElementById('listeInvites').value;
+  const eventId=document.getElementById('eventIdPrive').value.trim();
+  if(!texte.trim()){ document.getElementById('lotMsg').innerHTML='<div class="status status-err">❌ Colle d\'abord ta liste</div>'; return; }
+  if(!eventId){ document.getElementById('lotMsg').innerHTML='<div class="status status-warn">⚠️ Colle d\'abord l\'ID événement. Sinon on envoie en démo, sans créer de billets.</div>'; }
+  const invites=parserListeInvites(texte);
+  const valides=invites.filter(i=>i.valide);
+  if(valides.length===0){ document.getElementById('lotMsg').innerHTML='<div class="status status-err">❌ Aucun numéro valide</div>'; return; }
+  if(!confirm('Envoyer à '+valides.length+' invités en mode Auto ? WhatsApp va s\'ouvrir '+valides.length+' fois, 1 par 1.')) return;
+  document.getElementById('lotMsg').innerHTML='<div class="status status-warn">⏳ Envoi en cours : 0 / '+valides.length+'...</div>';
+  const invitesAvecMsg = valides.map(inv=>{
+    const qr = 'KTG-' + inv.numeroWA.slice(-4) + ' | À générer dans Supabase';
+    return { ...inv, messagePreconstruit: construireMessageWhatsApp({ nomInvite: inv.nom, nomEvent: document.getElementById('evName').value, date: document.getElementById('evDate').value, heure: document.getElementById('evTime').value, lieu: document.getElementById('evPlace').value, qrContenu: qr, typeEvent: currentType }) };
+  });
+  const res=await envoyerLotAuto(invitesAvecMsg, (i,total,inv)=>{ document.getElementById('lotMsg').innerHTML='<div class="status status-warn">⏳ Envoi : '+i+' / '+total+' — Dernier : '+inv.nom+'</div>'; });
+  document.getElementById('lotMsg').innerHTML='<div class="status status-ok">✅ Lot terminé : '+res.envoyes+' WhatsApp ouverts. Appuie sur Envoyer dans chaque fenêtre WhatsApp.</div>';
+}
+async function demanderConciergeUI(){
+  const texte=document.getElementById('listeInvites').value;
+  const eventId=document.getElementById('eventIdPrive').value.trim();
+  if(!texte.trim()){ document.getElementById('lotMsg').innerHTML='<div class="status status-err">❌ Colle d\'abord ta liste</div>'; return; }
+  if(!eventId){ document.getElementById('lotMsg').innerHTML='<div class="status status-warn">⚠️ Pour le Concierge réel, colle d\'abord l\'ID événement. Sinon on reste en démo.</div>'; return; }
+  const orgNom=document.getElementById('guestName').value || 'Organisateur';
+  const orgTel=document.getElementById('guestPhone').value || '';
+  try{
+    const r=await demanderConcierge(supabase, { evenementId: eventId, organisateurNom: orgNom, organisateurTel: orgTel, listeTexte: texte, nbInvites: texte.split('\n').filter(l=>l.trim()).length });
+    document.getElementById('lotMsg').innerHTML='<div class="status status-ok">✅ Demande Concierge envoyée ! ID : '+r.demande.id+'<br>'+r.valides+' invités valides. L\'équipe KongoTicket va envoyer pour toi (+20$). Statut : en_attente.</div>';
+  }catch(e){ document.getElementById('lotMsg').innerHTML='<div class="status status-err">❌ '+e.message+'</div>'; }
+}
+
+function updatePublic(){
+  const sp=parseInt(document.getElementById('stdPrice').value||0),sq=parseInt(document.getElementById('stdQty').value||0),vp=parseInt(document.getElementById('vipPrice').value||0),vq=parseInt(document.getElementById('vipQty').value||0);
+  const cap=sq+vq,rev=sp*sq+vp*vq;
+  const calc=calculerSequestre(rev, cap);
+  document.getElementById('pubCap').textContent=cap;
+  document.getElementById('pubRev').textContent=rev.toLocaleString('fr-FR')+' CDF';
+  document.getElementById('pubComm').textContent=calc.totalKongoTicket.toLocaleString('fr-FR')+' CDF';
+  const netEl=document.getElementById('pubNet'); if(netEl) netEl.textContent=calc.netOrganisateur.toLocaleString('fr-FR')+' CDF';
+  const avEl=document.getElementById('pubAvant'); if(avEl) avEl.textContent=calc.avant30.toLocaleString('fr-FR')+' CDF avant';
+  const apEl=document.getElementById('pubApres'); if(apEl) apEl.textContent=calc.apres70.toLocaleString('fr-FR')+' CDF après';
+  document.getElementById('pPubName').textContent=document.getElementById('pubName').value;
+  document.getElementById('pPubMeta').textContent=document.getElementById('pubDate').value+' • '+document.getElementById('pubPlace').value;
+  document.getElementById('pStd').textContent=sp.toLocaleString('fr-FR')+' CDF';
+  document.getElementById('pVip').textContent=vp.toLocaleString('fr-FR')+' CDF';
+  const cat=document.getElementById('payCategorie')?.value || 'standard';
+  const prix = cat==='vip' ? vp : sp;
+  const tot=calculerTotalClient(prix);
+  const resume=document.getElementById('payResume');
+  if(resume) resume.textContent='Billet '+cat.toUpperCase()+' : '+tot.prixBillet.toLocaleString('fr-FR')+' CDF + Frais service '+tot.fraisService.toLocaleString('fr-FR')+' CDF = Total à payer '+tot.totalAPayer.toLocaleString('fr-FR')+' CDF';
+}
+function loginAgent(){if(document.getElementById('pin').value!=='4521'){document.getElementById('loginMsg').innerHTML='<div class="scan-result scan-faux">❌ PIN incorrect</div>';return;}document.getElementById('loginMsg').innerHTML='<div class="scan-result scan-valide">✅ Connecté — Agent autorisé — Code secret reçu</div>';document.getElementById('step2').classList.remove('hidden');}
+
+async function downloadList(){
+  const eventId=document.getElementById('scanEventId').value.trim();
+  if(!eventId){document.getElementById('dlStatus').textContent='⚠️ Colle d\'abord l\'ID événement';return;}
+  document.getElementById('dlStatus').textContent='⏳ Téléchargement...';
+  try{
+    const res=await telechargerListe(supabase, eventId);
+    document.getElementById('dlStatus').textContent='✅ Téléchargée — Prête hors-ligne — Hors-ligne ON';
+    document.getElementById('dlInfos').textContent=res.total+' billets • ~'+res.tailleKo+' Ko • Code secret reçu';
+    document.getElementById('cRest').textContent=res.total; rest=res.total;
+    document.getElementById('step3').classList.remove('hidden');
+  }catch(e){document.getElementById('dlStatus').textContent='❌ Erreur : '+e.message;}
+}
+
+function doScan(t){let h='';if(t==='valide'){valide++;rest--;h='<div class="scan-result scan-valide">🟢 VALIDE — ENTRÉE AUTORISÉE<br>Bienvenue Aline — KTG-2026-1001</div>';}else if(t==='deja'){fraude++;h='<div class="scan-result scan-deja">🟠 DÉJÀ SCANNÉ à 14h02 — Refusé</div>';}else{fraude++;h='<div class="scan-result scan-faux">🔴 FAUX BILLET — Signature invalide</div>';}document.getElementById('scanResult').innerHTML=h;document.getElementById('cValide').textContent=valide;document.getElementById('cFraude').textContent=fraude;document.getElementById('cRest').textContent=rest;}
+
+async function manualScan(){
+  const v=document.getElementById('manualCode').value.trim();
+  if(!v){document.getElementById('scanResult').innerHTML='<div class="scan-result scan-faux">❌ Entre un code</div>';return;}
+  const res=await verifierHorsLigne(v);
+  if(res.resultat==='VALIDE'){
+    document.getElementById('scanResult').innerHTML='<div class="scan-result scan-valide">🟢 VALIDE — ENTRÉE AUTORISÉE<br>Bienvenue '+res.nom+' — '+res.numero+'<br><span style="font-weight:400;font-size:13px">Vérifié HORS-LIGNE • En attente de sync du soir</span></div>';
+    valide++;rest--;document.getElementById('cValide').textContent=valide;document.getElementById('cRest').textContent=rest;
+    document.getElementById('history').innerHTML='Dernier : '+res.numero+' — VALIDE — '+new Date().toLocaleTimeString()+'<br>'+document.getElementById('history').innerHTML;
+  }else if(res.resultat==='DEJA_SCANNE'){
+    fraude++;document.getElementById('cFraude').textContent=fraude;
+    document.getElementById('scanResult').innerHTML='<div class="scan-result scan-deja">🟠 DÉJÀ SCANNÉ — Refusé<br><span style="font-weight:400;font-size:13px">'+res.nom+' — '+res.numero+'</span></div>';
+  }else{
+    fraude++;document.getElementById('cFraude').textContent=fraude;
+    document.getElementById('scanResult').innerHTML='<div class="scan-result scan-faux">🔴 FAUX BILLET<br><span style="font-weight:400;font-size:13px">'+res.raison+'</span></div>';
+  }
+}
+
+async function startCamera(){
+  const video=document.getElementById('cameraVideo');
+  video.style.display='block';
+  const res=await demarrerCamera(video,(texte)=>{document.getElementById('manualCode').value=texte; manualScan();});
+  if(!res.ok){document.getElementById('scanResult').innerHTML='<div class="scan-result scan-faux">❌ '+res.raison+'</div>'; video.style.display='none'; return;}
+  stopCameraFn=res.stop;
+  document.getElementById('scanResult').innerHTML='<div class="status status-ok">📷 Caméra active — pointe un QR</div>';
+}
+function stopCamera(){ if(stopCameraFn) stopCameraFn(); document.getElementById('cameraVideo').style.display='none'; }
+
+async function syncEvening(){
+  document.getElementById('syncMsg').textContent='⏳ Envoi...';
+  try{
+    const res=await synchroniserSoir(supabase);
+    CODE_SECRET_AGENT='';
+    document.getElementById('syncMsg').textContent='✅ '+res.envoyes+' scans envoyés dans Supabase. Code secret effacé. File vidée.';
+  }catch(e){ document.getElementById('syncMsg').textContent='❌ Erreur : '+e.message+' — Reste en file, réessaie quand internet revient.'; }
+}
+
+async function payerBillet(){
+  const cat=document.getElementById('payCategorie').value;
+  const numero=document.getElementById('payNumero').value.trim();
+  const operateur=document.getElementById('payOperateur').value;
+  const prix = cat==='vip' ? parseInt(document.getElementById('vipPrice').value||0) : parseInt(document.getElementById('stdPrice').value||0);
+  const tot=calculerTotalClient(prix);
+  const msg=document.getElementById('payMsg');
+  msg.innerHTML='<div class="status status-warn">⏳ Demande de paiement '+operateur+'... Vérifie ton téléphone, tape ton PIN Mobile Money.</div>';
+  const res=await demanderPaiement({ numeroTel: numero, montant: tot.totalAPayer, operateur, evenementId: null, billetId: null, nomClient: 'Client' });
+  if(!res.ok){ msg.innerHTML='<div class="status status-err">❌ '+res.message+'</div>'; return; }
+  msg.innerHTML='<div class="status status-ok">✅ Paiement validé — Transaction '+res.transactionId+'<br>Montant : '+tot.totalAPayer.toLocaleString('fr-FR')+' CDF ('+tot.prixBillet.toLocaleString('fr-FR')+' + '+tot.fraisService.toLocaleString('fr-FR')+' frais)<br>Argent en SÉQUESTRE KongoTicket.</div>';
+}
+async function verserAvant(){
+  const id=document.getElementById('versementEventId').value.trim();
+  if(!id){ document.getElementById('versementMsg').innerHTML='<div class="status status-err">❌ Colle l\'ID événement</div>'; return; }
+  try{
+    const c=await verser30Avant(supabase, id);
+    document.getElementById('versementMsg').innerHTML='<div class="status status-ok">✅ 30% versé : '+c.avant30.toLocaleString('fr-FR')+' CDF à l\'organisateur. Reste en séquestre : '+c.apres70.toLocaleString('fr-FR')+' CDF.</div>';
+  }catch(e){ document.getElementById('versementMsg').innerHTML='<div class="status status-err">❌ '+e.message+'</div>'; }
+}
+async function verserApres(){
+  const id=document.getElementById('versementEventId').value.trim();
+  if(!id){ document.getElementById('versementMsg').innerHTML='<div class="status status-err">❌ Colle l\'ID événement</div>'; return; }
+  try{
+    const c=await verser70Apres(supabase, id);
+    document.getElementById('versementMsg').innerHTML='<div class="status status-ok">✅ 70% versé : '+c.apres70.toLocaleString('fr-FR')+' CDF. Commissions retenues : '+c.commission.toLocaleString('fr-FR')+' + '+c.technique.toLocaleString('fr-FR')+' CDF. KongoTicket total : '+c.totalKongoTicket.toLocaleString('fr-FR')+' CDF.</div>';
+  }catch(e){ document.getElementById('versementMsg').innerHTML='<div class="status status-err">❌ '+e.message+'</div>'; }
+}
+async function rembourserEvent(){
+  const id=document.getElementById('versementEventId').value.trim();
+  if(!id){ document.getElementById('versementMsg').innerHTML='<div class="status status-err">❌ Colle l\'ID événement</div>'; return; }
+  if(!confirm('Rembourser tous les clients de cet événement ?')) return;
+  const r=await rembourserAnnulation(supabase, id);
+  document.getElementById('versementMsg').innerHTML='<div class="status status-ok">✅ '+r.rembourses+' clients remboursés, total '+r.montantTotal.toLocaleString('fr-FR')+' CDF depuis le séquestre.</div>';
+}
+
+window.showTab=showTab;window.setType=setType;window.setBg=setBg;window.uploadBg=uploadBg;window.regenText=regenText;window.updateAll=updateAll;window.updatePreviewOnly=updatePreviewOnly;window.updatePublic=updatePublic;window.loginAgent=loginAgent;window.downloadList=downloadList;window.doScan=doScan;window.manualScan=manualScan;window.syncEvening=syncEvening;window.creerVraiBillet=creerVraiBillet;window.sendWA=sendWA;window.startCamera=startCamera;window.stopCamera=stopCamera;window.payerBillet=payerBillet;window.verserAvant=verserAvant;window.verserApres=verserApres;window.rembourserEvent=rembourserEvent;window.analyserListe=analyserListe;window.envoyerLotAutoUI=envoyerLotAutoUI;window.demanderConciergeUI=demanderConciergeUI;
+
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('service-worker.js').catch(()=>{});});}
+regenText();updatePrice();updatePublic();
+</script>
+</body>
+</html>
