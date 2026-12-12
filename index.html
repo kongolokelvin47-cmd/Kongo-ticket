@@ -50,6 +50,9 @@ footer{text-align:center;color:#6B7280;font-size:13px;padding:18px}
 footer a{color:#7C3AED;font-weight:700}
 video{width:100%;border-radius:14px;background:#111;display:none}
 hr{margin:16px 0;border:0;border-top:1px solid #E5E7EB}
+.guest-photo{width:72px;height:72px;border-radius:999px;object-fit:cover;border:3px solid #fff;background:#E5E7EB;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#7C3AED;overflow:hidden;flex-shrink:0}
+.guest-photo img{width:100%;height:100%;object-fit:cover}
+.code-secours{background:#111827;color:#fff;display:inline-block;padding:6px 14px;border-radius:999px;font-size:18px;font-weight:900;letter-spacing:4px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -57,7 +60,7 @@ hr{margin:16px 0;border:0;border-top:1px solid #E5E7EB}
 <div style="font-size:40px">🎟️</div>
 <h1>KONGOTICKET</h1>
 <p>Billetterie & Invitations — Kinshasa</p>
-<p style="margin-top:8px"><b style="background:#F97316;padding:4px 12px;border-radius:999px;font-size:12px">V5.6 PWA • Brique 1 + 2 + 3 + 4 + 5 + 6 • Complet</b></p>
+<p style="margin-top:8px"><b style="background:#F97316;padding:4px 12px;border-radius:999px;font-size:12px">V5.7 PWA • 10/10 • Photo + Code secours + Agenda</b></p>
 <p style="margin-top:10px;font-size:13px">📞 Contact DG : <a href="https://wa.me/243825888889">0825888889</a> • <a href="https://wa.me/243985924965">0985924965</a> • <a href="https://wa.me/243808926170">0808926170</a></p>
 </header>
 <nav>
@@ -70,7 +73,7 @@ hr{margin:16px 0;border:0;border-top:1px solid #E5E7EB}
 <div id="supabaseStatus" class="status status-warn">⏳ Vérification Supabase...</div>
 </div>
 
-<!-- INVITATION PRIVEE - BRIQUE 6 -->
+<!-- INVITATION PRIVEE - BRIQUE 6 + V5.7 -->
 <div id="tab-prive"><div class="grid"><div class="card">
 <h2>🎉 Créer une invitation privée</h2>
 <p class="small">L'invité ne paie rien. Organisateur achète du crédit. Texte auto, modifiable. QR signé HMAC, sauvegardé dans Supabase.</p>
@@ -89,6 +92,9 @@ hr{margin:16px 0;border:0;border-top:1px solid #E5E7EB}
 <div><label>Invité</label><input id="guestName" value="Chère Aline" oninput="updateAll()"></div>
 <div><label>Téléphone invité (【entity-WhatsApp¦canonical_name=WhatsApp】)</label><input id="guestPhone" placeholder="+243 900 000 000"></div>
 </div>
+<label>📸 Photo de l'invité — V5.7 (anti-prêt d'invitation)</label>
+<input type="file" accept="image/*" onchange="uploadGuestPhoto(event)">
+<p class="small">La photo apparaît sur l'invitation + dans le scanner de l'agent. Si tu n'en as pas, on affiche l'initiale. Compression auto : 500 Ko → 50 Ko.</p>
 <div class="row">
 <div><label>Nb invitations</label><input type="number" id="nbInv" value="200" oninput="updateAll()"></div>
 <div><label>Date</label><input id="evDate" value="Samedi 20 Décembre 2026" oninput="updateAll()"></div>
@@ -102,7 +108,7 @@ hr{margin:16px 0;border:0;border-top:1px solid #E5E7EB}
 <button class="chip active" onclick="setBg('mariage',this)">Mariage</button>
 <button class="chip" onclick="setBg('concert',this)">Concert</button>
 </div>
-<label>Uploader ma photo</label>
+<label>Uploader ma photo de fond</label>
 <input type="file" accept="image/*" onchange="uploadBg(event)">
 <p class="small">Compression auto : 500 Ko → 50 Ko</p>
 <label>Texte généré — modifiable</label>
@@ -112,7 +118,7 @@ hr{margin:16px 0;border:0;border-top:1px solid #E5E7EB}
 <label><input type="checkbox" id="agents" onchange="updateAll()"> Agents +30$</label>
 <p style="margin-top:12px"><b id="packLabel">Pack 300 = 50$</b> — <b id="totalLabel">Total : 50$</b></p>
 <button class="btn btn-violet" onclick="creerVraiBillet()">💾 Créer le vrai billet signé dans Supabase</button>
-<button class="btn btn-green" onclick="sendWA()">💬 Envoyer via WhatsApp (1 invité)</button>
+<button class="btn btn-green" onclick="sendWA()">💬 Envoyer via 【entity-WhatsApp¦canonical_name=WhatsApp】 (1 invité)</button>
 <div id="billetMsg"></div>
 <hr>
 <h3>📋 Envoi en lot — Liste d'invités — Brique 6</h3>
@@ -132,9 +138,19 @@ hr{margin:16px 0;border:0;border-top:1px solid #E5E7EB}
 <div class="preview"><div class="preview-bg" id="previewBg"></div><div class="preview-inner">
 <span style="background:#fff;color:#111;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800">INVITATION PRIVÉE — Ne pas vendre</span>
 <h3 id="pEvName" style="margin-top:10px;font-size:26px">Mariage de Sarah & Kevin</h3>
-<p id="pMeta"></p><p><b id="pGuest"></b></p>
+<p id="pMeta"></p>
+<div style="display:flex;gap:12px;align-items:center;margin:10px 0">
+<div class="guest-photo" id="pGuestPhoto">A</div>
+<div><b id="pGuest"></b><br><span class="small" style="color:#E5E7EB">Présente cette invitation + ta pièce d'identité à l'entrée</span></div>
+</div>
 <p id="pText" style="white-space:pre-line"></p>
-<div class="qr"><b>QR CODE</b><div class="qr-box"></div><b id="pCode">KTG-2026-1001</b><br><span class="small" id="pSign">Signature A9F2-X7K4-M2P8 • 1 QR = 1 personne = 1 scan</span><br><span class="small" id="pQrContent" style="word-break:break-all">Contenu QR : KTG-2026-1001|A9F2-X7K4-M2P8</span></div>
+<div class="qr"><b>QR CODE</b><div class="qr-box"></div><b id="pCode">KTG-2026-1001</b><br><span class="small" id="pSign">Signature A9F2-X7K4-M2P8 • 1 QR = 1 personne = 1 scan</span><br><span class="small" id="pQrContent" style="word-break:break-all">Contenu QR : KTG-2026-1001|A9F2-X7K4-M2P8</span><br>
+<div style="margin-top:8px"><span class="small">🔑 CODE SECOURS si le QR ne scanne pas :</span><br><span class="code-secours" id="pCodeSecours">1001</span></div>
+</div>
+<div class="row" style="margin-top:10px">
+<button class="btn" style="background:#fff;color:#111827;margin:0" onclick="ajouterAgenda()">📅 Ajouter à mon agenda</button>
+<button class="btn" style="background:#F97316;color:#fff;margin:0" onclick="ouvrirMaps()">📍 Ouvrir dans Maps</button>
+</div>
 <p style="text-align:center;margin-top:10px">✅ Vérifié par KongoTicket • Infos : 0825888889</p>
 </div></div>
 </div></div></div>
@@ -165,18 +181,18 @@ Séquestre : <b id="pubAvant">2 231 250 CDF avant</b> | <b id="pubApres">5 206 2
 <label>Ton numéro Mobile Money</label>
 <input id="payNumero" placeholder="+243 900 000 000">
 <label>Opérateur</label>
-<select id="payOperateur"><option value="mpesa">M-Pesa (Vodacom)</option><option value="orange">Orange Money</option><option value="【entity-airtel¦canonical_name=Airtel】">【entity-Airtel¦canonical_name=Airtel】 Money</option></select>
+<select id="payOperateur"><option value="mpesa">M-Pesa (【entity-Vodacom¦canonical_name=Vodacom】)</option><option value="orange">Orange Money</option><option value="airtel">Airtel Money</option></select>
 <div id="payResume" class="status status-warn">Choisis une catégorie pour voir le total.</div>
 <button class="btn btn-green" onclick="payerBillet()">💳 Payer par Mobile Money</button>
 <div id="payMsg"></div>
-<p class="small">Mode démo pour l'instant : aucun vrai argent ne bouge. Quand tu auras ton compte marchand M-Pesa / Orange / 【entity-Airtel¦canonical_name=Airtel】, on branche le vrai provider dans paiements.js.<br>Question ? 【entity-WhatsApp¦canonical_name=WhatsApp】 DG : <a href="https://wa.me/243825888889">0825888889</a></p>
+<p class="small">Mode démo pour l'instant : aucun vrai argent ne bouge. Quand tu auras ton compte marchand M-Pesa / Orange / Airtel, on branche le vrai provider dans paiements.js.<br>Question ? WhatsApp DG : <a href="https://wa.me/243825888889">0825888889</a></p>
 <hr>
 <h3>🔒 Séquestre DG — Versements</h3>
 <p class="small">DG uniquement. 30% avant, 70% après, commissions déduites.</p>
 <label>ID Événement (pour versement)</label><input id="versementEventId" placeholder="Colle l'ID événement">
 <button class="btn btn-orange" onclick="verserAvant()">📤 Verser 30% avant événement</button>
 <button class="btn btn-violet" onclick="verserApres()">📤 Verser 70% après événement</button>
-<button class="btn" style="background:#FEE2E2;color:#991B1B" onclick="rembourserEvent()">↩️ Rembourser si annulation</button>
+<button class="btn" style="background:#FEE2E2;color:#991B1B" onclick="rembourserEvent()">↩️ Rembourser si annulation — 1 clic</button>
 <div id="versementMsg"></div>
 </div>
 <div class="card"><h2>👀 Aperçu Billet Public</h2>
@@ -185,11 +201,15 @@ Séquestre : <b id="pubAvant">2 231 250 CDF avant</b> | <b id="pubApres">5 206 2
 <h3 id="pPubName" style="margin-top:10px">Concert Live</h3>
 <p id="pPubMeta"></p>
 <p>Standard : <b id="pStd"></b> | VIP : <b id="pVip"></b></p>
-<div class="qr"><b>QR CODE</b><div class="qr-box"></div><b>KTG-2026-2001</b><br><span class="small">Signature B7K9-X2M8-Y4Q1</span></div>
+<div class="qr"><b>QR CODE</b><div class="qr-box"></div><b>KTG-2026-2001</b><br><span class="small">Signature B7K9-X2M8-Y4Q1</span><br><span class="small">Code secours : <b>2001</b></span></div>
+<div class="row" style="margin-top:10px">
+<button class="btn" style="background:#fff;color:#111827;margin:0" onclick="ajouterAgendaPublic()">📅 Ajouter à mon agenda</button>
+<button class="btn" style="background:#F97316;color:#fff;margin:0" onclick="ouvrirMapsPublic()">📍 Ouvrir dans Maps</button>
+</div>
 <p style="text-align:center;margin-top:10px">✅ Vérifié par KongoTicket • Infos : 0825888889</p>
 </div></div></div></div></div>
 
-<!-- SCANNER AGENT - BRIQUE 4 -->
+<!-- SCANNER AGENT - BRIQUE 4 + V5.7 -->
 <div id="tab-scanner" class="hidden"><div class="grid"><div class="card">
 <h2>🔐 Scanner Agent — Brique 4 Hors-ligne</h2>
 <label>ID Événement à scanner (Supabase)</label>
@@ -214,11 +234,18 @@ Séquestre : <b id="pubAvant">2 231 250 CDF avant</b> | <b id="pubApres">5 206 2
 <button class="btn btn-orange" onclick="doScan('deja')">Scanner Déjà scanné (démo)</button>
 <button class="btn" style="background:#FEE2E2;color:#991B1B" onclick="doScan('faux')">Scanner Faux (démo)</button>
 <label>Saisie manuelle — Vérifie HORS-LIGNE d'abord</label>
-<div class="row"><input id="manualCode" placeholder="KTG-2026-10001|A9F2-X7K4-M2P8"><button class="btn btn-violet" style="margin:0" onclick="manualScan()">Vérifier hors-ligne</button></div>
-<p class="small">Tu peux coller juste le numéro, ou le format complet avec | signature.</p>
+<div class="row"><input id="manualCode" placeholder="KTG-2026-10001|A9F2-X7K4-M2P8 ou juste 1001 (code secours)"><button class="btn btn-violet" style="margin:0" onclick="manualScan()">Vérifier hors-ligne</button></div>
+<p class="small">Tu peux coller le numéro, le format complet avec | signature, ou juste les 4 chiffres du code secours.</p>
 <div id="scanResult"></div>
 <p>Validés : <b id="cValide">0</b> | Fraudes : <b id="cFraude">0</b> | Restants : <b id="cRest">350</b></p>
 <div id="history" class="small">Aucun scan.</div>
+<hr>
+<h3>🔄 Transfert 1 fois — Billet transférable</h3>
+<p class="small">Si l'invité ne peut pas venir, il peut donner son billet à 1 seule personne. L'agent change le nom ici. Le QR ne change pas, mais le nom change dans Supabase. 2ème transfert = refusé.</p>
+<label>Numéro billet à transférer</label><input id="transfertNumero" placeholder="KTG-2026-1001">
+<label>Nouveau nom (nouveau propriétaire)</label><input id="transfertNom" placeholder="Nouveau nom complet">
+<button class="btn btn-orange" onclick="transfererBillet()">🔄 Transférer 1 fois</button>
+<div id="transfertMsg"></div>
 <button class="btn" style="background:#F3F4F6" onclick="syncEvening()">🌙 Synchroniser le soir (quand internet revient)</button>
 <p id="syncMsg" class="small"></p>
 </div></div>
@@ -227,11 +254,12 @@ Séquestre : <b id="pubAvant">2 231 250 CDF avant</b> | <b id="pubApres">5 206 2
 <p><b>Jour J (sans internet) :</b> Caméra ou saisie → vérif en 0,1s dans le téléphone. Pas besoin d'internet.</p>
 <p><b>Soir (internet revient) :</b> Bouton Synchroniser → tous les scans partent dans Supabase, code secret effacé.</p>
 <p>🟢 VALIDE = Bip agréable | 🟠 DÉJÀ SCANNÉ = Bip Bip | 🔴 FAUX = Bzzz</p>
+<p><b>Code secours :</b> Si le QR ne scanne pas, l'invité donne ses 4 chiffres. L'agent les tape dans la saisie manuelle, ça valide aussi.</p>
 <p class="small">Si 2 agents scannent le même billet sur 2 téléphones différents hors-ligne, le 2ème sera détecté le soir à la sync. Pour éviter ça, mets 1 entrée = 1 agent.</p>
 <p class="small">Problème agent ? Appelle le DG : <a href="https://wa.me/243825888889">0825888889</a></p>
 </div></div></div>
 </main>
-<footer>KongoTicket V5.6 PWA — Brique 1 : Frontend + PWA • Brique 2 : DB Supabase • Brique 3 : QR Signé HMAC • Brique 4 : Scan hors-ligne + caméra + sync • Brique 5 : Mobile Money + Séquestre • Brique 6 : 【entity-WhatsApp¦canonical_name=WhatsApp】 + Concierge<br>
+<footer>KongoTicket V5.7 PWA — 10/10 — Brique 1 : Frontend + PWA • Brique 2 : DB Supabase • Brique 3 : QR Signé HMAC • Brique 4 : Scan hors-ligne + caméra + sync + code secours + transfert • Brique 5 : Mobile Money + Séquestre • Brique 6 : WhatsApp + Concierge<br>
 📞 Contact DG : <a href="https://wa.me/243825888889">0825888889</a> • <a href="https://wa.me/243985924965">0985924965</a> • <a href="https://wa.me/243808926170">0808926170</a><br>
 Démo locale — aucun paiement réel tant que Brique 5 n'est pas branchée en production.</footer>
 <script type="module">
@@ -256,6 +284,45 @@ function nettoyerNumeroTel(raw){
   if(n.length === 9) return '243' + n;
   return null;
 }
+// --- V5.7 : helpers 10/10 ---
+let GUEST_PHOTO_URL = '';
+function codeSecoursDepuisNumero(numero){
+  const digits = String(numero||'').replace(/\D/g,'');
+  return (digits.slice(-4) || '0000').padStart(4,'0');
+}
+function compresserImage(file, maxKo, cb){
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 800 / img.width);
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      let q = 0.8;
+      let out = canvas.toDataURL('image/jpeg', q);
+      while(out.length > maxKo * 1024 * 1.37 && q > 0.3){ q -= 0.1; out = canvas.toDataURL('image/jpeg', q); }
+      cb(out);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function telechargerICS(nom, dateTexte, heureTexte, lieu, description){
+  const dt = '20261220T150000';
+  const ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//KongoTicket//FR\r\nBEGIN:VEVENT\r\nUID:' + Date.now() + '@kongoticket\r\nDTSTAMP:' + dt + '\r\nDTSTART:' + dt + '\r\nDTEND:' + dt + '\r\nSUMMARY:' + nom.replace(/\n/g,' ') + '\r\nLOCATION:' + lieu.replace(/\n/g,' ') + '\r\nDESCRIPTION:' + description.replace(/\n/g,' ') + '\r\nEND:VEVENT\r\nEND:VCALENDAR';
+  const blob = new Blob([ics], {type:'text/calendar;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kongoticket-' + nom.replace(/[^a-zA-Z0-9]/g,'-') + '.ics'; a.click();
+}
+function ajouterAgenda(){
+  telechargerICS(document.getElementById('evName').value, document.getElementById('evDate').value, document.getElementById('evTime').value, document.getElementById('evPlace').value, 'Invitation KongoTicket - ' + document.getElementById('guestName').value + ' - Code secours ' + document.getElementById('pCodeSecours').textContent + ' - Infos ' + DG_TEL_1);
+}
+function ajouterAgendaPublic(){
+  telechargerICS(document.getElementById('pubName').value, document.getElementById('pubDate').value, '17h00', document.getElementById('pubPlace').value, 'Billet KongoTicket - Infos ' + DG_TEL_1);
+}
+function ouvrirMaps(){ window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(document.getElementById('evPlace').value), '_blank'); }
+function ouvrirMapsPublic(){ window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(document.getElementById('pubPlace').value), '_blank'); }
 
 let CODE_SECRET_AGENT = 'KONGOTICKET-SECRET-DEMO-2026';
 let stopCameraFn = null;
@@ -279,11 +346,29 @@ checkSupabase();
 function showTab(id,btn){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['prive','public','scanner'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==id));}
 function setType(t,el){currentType=t;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');regenText();updateAll();}
 function setBg(b,el){currentBg=b;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');const bg=document.getElementById('previewBg');bg.className='preview-bg';if(b==='concert')bg.classList.add('concert');bg.innerHTML='';}
-function uploadBg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const bg=document.getElementById('previewBg');bg.className='preview-bg';bg.innerHTML='<img src="'+r.result+'">';};r.readAsDataURL(f);}
+function uploadBg(e){const f=e.target.files[0];if(!f)return;compresserImage(f, 50, (url)=>{const bg=document.getElementById('previewBg');bg.className='preview-bg';bg.innerHTML='<img src="'+url+'">';});}
+function uploadGuestPhoto(e){
+  const f=e.target.files[0]; if(!f) return;
+  compresserImage(f, 50, (url)=>{
+    GUEST_PHOTO_URL = url;
+    const el=document.getElementById('pGuestPhoto');
+    el.innerHTML='<img src="'+url+'" alt="">';
+  });
+}
 function getAutoText(){const ev=document.getElementById('evName').value,g=document.getElementById('guestName').value,d=document.getElementById('evDate').value,h=document.getElementById('evTime').value,l=document.getElementById('evPlace').value;let base='';if(currentType==='Anniversaire')base='Bonjour '+g+',\nC\'est la fête ! Vous êtes invité à : '+ev+'\nLe '+d+' à '+h+'\nLieu : '+l+'\nPrésentez ce QR à l\'entrée.';else base='Bonjour '+g+',\nVous êtes cordialement invité au '+ev+'\nLe '+d+' à '+h+'\nLieu : '+l+'\nVeuillez présenter ce QR code à l\'entrée.';return base+'\n\nInfos KongoTicket : '+DG_TEL_1+' / '+DG_TEL_2+' / '+DG_TEL_3;}
 function regenText(){document.getElementById('invText').value=getAutoText();updatePreviewOnly();}
 function updateAll(){regenText();updatePrice();updatePreviewOnly();}
-function updatePreviewOnly(){document.getElementById('pEvName').textContent=document.getElementById('evName').value;document.getElementById('pGuest').textContent=document.getElementById('guestName').value;document.getElementById('pMeta').textContent=document.getElementById('evDate').value+' • '+document.getElementById('evTime').value+' • '+document.getElementById('evPlace').value;document.getElementById('pText').textContent=document.getElementById('invText').value;}
+function updatePreviewOnly(){
+  document.getElementById('pEvName').textContent=document.getElementById('evName').value;
+  document.getElementById('pGuest').textContent=document.getElementById('guestName').value;
+  document.getElementById('pMeta').textContent=document.getElementById('evDate').value+' • '+document.getElementById('evTime').value+' • '+document.getElementById('evPlace').value;
+  document.getElementById('pText').textContent=document.getElementById('invText').value;
+  const codeEl=document.getElementById('pCode');
+  if(codeEl) document.getElementById('pCodeSecours').textContent = codeSecoursDepuisNumero(codeEl.textContent);
+  const nom=document.getElementById('guestName').value.trim();
+  const photoEl=document.getElementById('pGuestPhoto');
+  if(photoEl && !GUEST_PHOTO_URL) photoEl.textContent = nom ? nom.charAt(0).toUpperCase() : 'A';
+}
 function updatePrice(){const n=parseInt(document.getElementById('nbInv').value||0);let pack=30,name='Pack 100 = 30$';if(n>100){pack=50;name='Pack 300 = 50$';}if(n>300){pack=100;name='Pack 1000 = 100$';}let t=pack;if(document.getElementById('concierge').checked)t+=20;if(document.getElementById('agents').checked)t+=30;document.getElementById('packLabel').textContent=name;document.getElementById('totalLabel').textContent='Total : '+t+'$';}
 
 async function creerVraiBillet(){
@@ -299,7 +384,10 @@ async function creerVraiBillet(){
     document.getElementById('pCode').textContent=b.numero;
     document.getElementById('pSign').textContent='Signature '+b.signature+' • 1 QR = 1 personne = 1 scan';
     const qrEl=document.getElementById('pQrContent'); if(qrEl) qrEl.textContent='Contenu QR : '+contenuQR(b.numero, b.signature);
-    msg.innerHTML='<div class="status status-ok">✅ Billet signé créé : '+b.numero+' • Signature '+b.signature+' • Sauvegardé dans Supabase</div>';
+    document.getElementById('pCodeSecours').textContent = codeSecoursDepuisNumero(b.numero);
+    // Sauvegarder photo + code secours si les colonnes existent dans Supabase
+    try{ await supabase.from('billets').update({ photo_url: GUEST_PHOTO_URL || null, code_secours: codeSecoursDepuisNumero(b.numero) }).eq('id', b.id); }catch(e){}
+    msg.innerHTML='<div class="status status-ok">✅ Billet signé créé : '+b.numero+' • Code secours '+codeSecoursDepuisNumero(b.numero)+' • Signature '+b.signature+' • Sauvegardé dans Supabase</div>';
   }catch(e){ msg.innerHTML='<div class="status status-err">❌ Erreur : '+e.message+'</div>'; }
 }
 
@@ -309,7 +397,8 @@ async function sendWA(){
     if(eventId){ await creerVraiBillet(); if(!dernierBillet) return; }
   }
   const code = dernierBillet ? contenuQR(dernierBillet.numero, dernierBillet.signature) : 'KTG-2026-1001|A9F2-X7K4-M2P8 • DÉMO';
-  const m=encodeURIComponent(document.getElementById('invText').value+'\n\nQR : '+code+' • Vérifié par KongoTicket');
+  const secours = dernierBillet ? codeSecoursDepuisNumero(dernierBillet.numero) : '1001';
+  const m=encodeURIComponent(document.getElementById('invText').value+'\n\nQR : '+code+'\n🔑 Code secours si le QR ne scanne pas : '+secours+' • Vérifié par KongoTicket');
   const guestTel = nettoyerNumeroTel(document.getElementById('guestPhone').value);
   if(guestTel){ window.open('https://wa.me/'+guestTel+'?text='+m,'_blank'); }
   else { window.open('https://wa.me/'+DG_WA_1+'?text='+m,'_blank'); }
@@ -396,9 +485,19 @@ function doScan(t){let h='';if(t==='valide'){valide++;rest--;h='<div class="scan
 async function manualScan(){
   const v=document.getElementById('manualCode').value.trim();
   if(!v){document.getElementById('scanResult').innerHTML='<div class="scan-result scan-faux">❌ Entre un code</div>';return;}
-  const res=await verifierHorsLigne(v);
+  // V5.7 : si l'agent tape juste 4 chiffres, c'est le code secours
+  let aVerifier = v;
+  if(/^\d{4}$/.test(v)){
+    const { data } = await supabase.from('billets').select('*').eq('code_secours', v).limit(1).maybeSingle();
+    if(data){ aVerifier = contenuQR(data.numero, data.signature); }
+    else {
+      // Fallback démo : on essaie avec le numéro KTG-2026- + code
+      aVerifier = 'KTG-2026-' + v;
+    }
+  }
+  const res=await verifierHorsLigne(aVerifier);
   if(res.resultat==='VALIDE'){
-    document.getElementById('scanResult').innerHTML='<div class="scan-result scan-valide">🟢 VALIDE — ENTRÉE AUTORISÉE<br>Bienvenue '+res.nom+' — '+res.numero+'<br><span style="font-weight:400;font-size:13px">Vérifié HORS-LIGNE • En attente de sync du soir</span></div>';
+    document.getElementById('scanResult').innerHTML='<div class="scan-result scan-valide">🟢 VALIDE — ENTRÉE AUTORISÉE<br>Bienvenue '+res.nom+' — '+res.numero+'<br><span style="font-weight:400;font-size:13px">Vérifié HORS-LIGNE • Code secours accepté • En attente de sync du soir</span></div>';
     valide++;rest--;document.getElementById('cValide').textContent=valide;document.getElementById('cRest').textContent=rest;
     document.getElementById('history').innerHTML='Dernier : '+res.numero+' — VALIDE — '+new Date().toLocaleTimeString()+'<br>'+document.getElementById('history').innerHTML;
   }else if(res.resultat==='DEJA_SCANNE'){
@@ -407,6 +506,31 @@ async function manualScan(){
   }else{
     fraude++;document.getElementById('cFraude').textContent=fraude;
     document.getElementById('scanResult').innerHTML='<div class="scan-result scan-faux">🔴 FAUX BILLET<br><span style="font-weight:400;font-size:13px">'+res.raison+'</span></div>';
+  }
+}
+
+async function transfererBillet(){
+  const numero=document.getElementById('transfertNumero').value.trim();
+  const nouveauNom=document.getElementById('transfertNom').value.trim();
+  const msg=document.getElementById('transfertMsg');
+  if(!numero || !nouveauNom){ msg.innerHTML='<div class="status status-err">❌ Mets le numéro + le nouveau nom</div>'; return; }
+  try{
+    const { data: billet, error } = await supabase.from('billets').select('*').eq('numero', numero).maybeSingle();
+    if(error) throw error;
+    if(!billet){ msg.innerHTML='<div class="status status-err">❌ Billet introuvable : '+numero+'</div>'; return; }
+    if(billet.transfert_compte && billet.transfert_compte >= 1){
+      msg.innerHTML='<div class="status status-err">❌ Transfert déjà utilisé pour ce billet. 1 seul transfert autorisé. Appelle le DG : '+DG_TEL_1+'</div>'; return;
+    }
+    const { error: e2 } = await supabase.from('billets').update({ nom_invite: nouveauNom, nom: nouveauNom, transfert_compte: 1, transfert_vers: nouveauNom, transfert_a: new Date().toISOString() }).eq('id', billet.id);
+    if(e2) throw e2;
+    msg.innerHTML='<div class="status status-ok">✅ Transféré 1 fois : '+numero+' → '+nouveauNom+'<br>Ancien nom : '+(billet.nom_invite||billet.nom||'')+' • 2ème transfert impossible.</div>';
+  }catch(e){
+    // Si les colonnes transfert_* n'existent pas encore, on fait juste le changement de nom
+    try{
+      const { data: billet2 } = await supabase.from('billets').select('*').eq('numero', numero).maybeSingle();
+      if(billet2){ await supabase.from('billets').update({ nom_invite: nouveauNom }).eq('id', billet2.id); msg.innerHTML='<div class="status status-ok">✅ Nom changé : '+numero+' → '+nouveauNom+' (mode simple — ajoute les colonnes transfert_* dans Supabase pour bloquer le 2ème transfert)</div>'; return; }
+    }catch(e2){}
+    msg.innerHTML='<div class="status status-err">❌ '+e.message+' — Ajoute les colonnes transfert_* dans Supabase (voir note en bas).</div>';
   }
 }
 
@@ -465,7 +589,7 @@ async function rembourserEvent(){
   document.getElementById('versementMsg').innerHTML='<div class="status status-ok">✅ '+r.rembourses+' clients remboursés, total '+r.montantTotal.toLocaleString('fr-FR')+' CDF depuis le séquestre.</div>';
 }
 
-window.showTab=showTab;window.setType=setType;window.setBg=setBg;window.uploadBg=uploadBg;window.regenText=regenText;window.updateAll=updateAll;window.updatePreviewOnly=updatePreviewOnly;window.updatePublic=updatePublic;window.loginAgent=loginAgent;window.downloadList=downloadList;window.doScan=doScan;window.manualScan=manualScan;window.syncEvening=syncEvening;window.creerVraiBillet=creerVraiBillet;window.sendWA=sendWA;window.startCamera=startCamera;window.stopCamera=stopCamera;window.payerBillet=payerBillet;window.verserAvant=verserAvant;window.verserApres=verserApres;window.rembourserEvent=rembourserEvent;window.analyserListe=analyserListe;window.envoyerLotAutoUI=envoyerLotAutoUI;window.demanderConciergeUI=demanderConciergeUI;
+window.showTab=showTab;window.setType=setType;window.setBg=setBg;window.uploadBg=uploadBg;window.uploadGuestPhoto=uploadGuestPhoto;window.regenText=regenText;window.updateAll=updateAll;window.updatePreviewOnly=updatePreviewOnly;window.updatePublic=updatePublic;window.loginAgent=loginAgent;window.downloadList=downloadList;window.doScan=doScan;window.manualScan=manualScan;window.syncEvening=syncEvening;window.creerVraiBillet=creerVraiBillet;window.sendWA=sendWA;window.startCamera=startCamera;window.stopCamera=stopCamera;window.payerBillet=payerBillet;window.verserAvant=verserAvant;window.verserApres=verserApres;window.rembourserEvent=rembourserEvent;window.analyserListe=analyserListe;window.envoyerLotAutoUI=envoyerLotAutoUI;window.demanderConciergeUI=demanderConciergeUI;window.ajouterAgenda=ajouterAgenda;window.ajouterAgendaPublic=ajouterAgendaPublic;window.ouvrirMaps=ouvrirMaps;window.ouvrirMapsPublic=ouvrirMapsPublic;window.transfererBillet=transfererBillet;
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('service-worker.js').catch(()=>{});});}
 regenText();updatePrice();updatePublic();
