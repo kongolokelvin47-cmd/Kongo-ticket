@@ -11,6 +11,7 @@ body{font-family:system-ui,sans-serif;background:#F9FAFB;color:#111827}
 header{background:#111827;color:#fff;padding:20px 16px;text-align:center}
 header h1{font-size:26px}
 header p{color:#9CA3AF;font-size:13px}
+header a{color:#fff}
 main{max-width:1100px;margin:auto;padding:16px}
 .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
 .grid{display:grid;gap:16px}
@@ -44,10 +45,12 @@ th,td{padding:10px;border-bottom:1px solid #E5E7EB;text-align:left;vertical-alig
 th{background:#F9FAFB}
 .event-card{border:1.5px solid #E5E7EB;border-radius:14px;padding:14px;margin-bottom:12px}
 .event-card h3{font-size:16px}
+.event-card a{color:#7C3AED;font-weight:700}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .tabs button{border:2px solid #111827;background:#fff;color:#111827;padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer}
 .tabs button.active{background:#111827;color:#fff}
 footer{text-align:center;color:#6B7280;font-size:13px;padding:18px}
+footer a{color:#7C3AED;font-weight:700}
 </style>
 </head>
 <body>
@@ -75,6 +78,13 @@ footer{text-align:center;color:#6B7280;font-size:13px;padding:18px}
 <div class="card" style="background:#FFF7ED"><b>📱 Statut :</b> <span id="supabaseStatus">Vérification...</span>
 <button class="btn btn-grey" style="width:auto;padding:8px 14px;margin-top:8px" onclick="chargerTout()">↻ Actualiser tout</button>
 <button class="btn btn-grey" style="width:auto;padding:8px 14px;margin-top:8px" onclick="lockDG()">🔒 Verrouiller</button>
+</div>
+
+<div class="card" style="background:#F5F3FF"><b>📞 Contact DG — Numéros KongoTicket :</b><br>
+<span class="small">Ces numéros sont ceux que les organisateurs et les invités voient dans index.html et sur la présentation.</span><br><br>
+<a href="https://wa.me/243825888889" style="display:inline-block;background:#16A34A;color:#fff;padding:10px 14px;border-radius:999px;font-weight:800;text-decoration:none;margin:4px 4px 0 0">💬 0825888889 — Principal</a>
+<a href="https://wa.me/243985924965" style="display:inline-block;background:#fff;color:#111827;border:2px solid #7C3AED;padding:9px 14px;border-radius:999px;font-weight:800;text-decoration:none;margin:4px 4px 0 0">💬 0985924965</a>
+<a href="https://wa.me/243808926170" style="display:inline-block;background:#fff;color:#111827;border:2px solid #7C3AED;padding:9px 14px;border-radius:999px;font-weight:800;text-decoration:none;margin:4px 4px 0 0">💬 0808926170</a>
 </div>
 
 <!-- STATS -->
@@ -162,13 +172,14 @@ footer{text-align:center;color:#6B7280;font-size:13px;padding:18px}
 <label>Preuves (pour public : contrat salle, contrat artiste, ID — colle les liens ou noms de fichiers)</label><textarea id="newPreuves" placeholder="Contrat salle : ...&#10;Contrat artiste : ...&#10;ID : ..."></textarea>
 <button class="btn btn-violet" onclick="dgCreerEvent()">✅ Créer l'événement</button>
 <div id="createMsg"></div>
-<p class="small">Après création, copie l'ID événement et colle-le dans l'onglet Invitation Privée de index.html pour créer les billets.</p>
+<p class="small">Après création, copie l'ID événement et colle-le dans l'onglet Invitation Privée de index.html pour créer les billets.<br>Contact DG : 0825888889 / 0985924965 / 0808926170</p>
 </div>
 </div>
 
 </div>
 </main>
-<footer>KongoTicket DG Privé — DG seul • PIN + contrôle total • V1 DG Dashboard</footer>
+<footer>KongoTicket DG Privé — DG seul • PIN + contrôle total • V1.1 DG Dashboard<br>
+📞 Contact DG : <a href="https://wa.me/243825888889">0825888889</a> • <a href="https://wa.me/243985924965">0985924965</a> • <a href="https://wa.me/243808926170">0808926170</a></footer>
 <script type="module">
 import { supabase } from './supabase.js';
 import { calculerSequestre, verser30Avant, verser70Apres, rembourserAnnulation } from './paiements.js';
@@ -176,6 +187,27 @@ import { calculerSequestre, verser30Avant, verser70Apres, rembourserAnnulation }
 // ⚠️ CHANGE CE PIN AVANT LA VRAIE MISE EN LIGNE
 // En production : on le met dans Vercel → DG_PIN, vérifié par /api/dg-login
 const DG_PIN_DEMO = '7890';
+
+// --- NUMÉROS DG KONGOTICKET ---
+const DG_TEL_1 = '0825888889';
+const DG_TEL_2 = '0985924965';
+const DG_TEL_3 = '0808926170';
+const DG_WA_1 = '243825888889';
+const DG_WA_2 = '243985924965';
+const DG_WA_3 = '243808926170';
+function waLink(raw){
+  if(!raw) return null;
+  let n = String(raw).replace(/\D/g,'');
+  if(n.startsWith('0')) n = '243' + n.slice(1);
+  if(n.startsWith('243') && n.length === 12) return 'https://wa.me/' + n;
+  if(n.length === 9) return 'https://wa.me/243' + n;
+  return null;
+}
+function telLinkHTML(raw, label){
+  const link = waLink(raw);
+  if(!link) return (raw || '—');
+  return '<a href="' + link + '" target="_blank">💬 ' + (label || raw) + '</a>';
+}
 
 let ALL_EVENTS = [];
 let ALL_PAIEMENTS = [];
@@ -248,7 +280,7 @@ function renderValidation(){
     <div class="event-card">
       <h3>${ev.nom || 'Sans nom'} <span class="badge badge-warn">EN ATTENTE</span></h3>
       <p class="small">${ev.date || ''} • ${ev.lieu || ''} • Type : ${ev.type || 'public'} • ID : ${ev.id}</p>
-      <p class="small">Organisateur : ${ev.organisateur_nom || '—'} • ${ev.organisateur_tel || ''}</p>
+      <p class="small">Organisateur : ${ev.organisateur_nom || '—'} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
       <p class="small">Preuves : ${ev.preuves || ev.description || 'Aucune preuve collée'}</p>
       <div class="row">
         <button class="btn btn-green" onclick="dgValiderEvent('${ev.id}')">✅ Valider — Badge Vérifié</button>
@@ -266,7 +298,7 @@ function renderEvents(){
     return `<div class="event-card">
       <h3>${ev.nom || 'Sans nom'} ${badge}</h3>
       <p class="small">${ev.date || ''} • ${ev.lieu || ''} • Type : ${ev.type || '—'} • ID : ${ev.id}</p>
-      <p class="small">Organisateur : ${ev.organisateur_nom || '—'} • ${ev.organisateur_tel || ''}</p>
+      <p class="small">Organisateur : ${ev.organisateur_nom || '—'} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
       <div class="row">
         <button class="btn btn-violet" onclick="dgVoirEvent('${ev.id}')">👁️ Voir billets</button>
         <button class="btn btn-grey" onclick="dgCopierId('${ev.id}')">📋 Copier ID</button>
@@ -278,7 +310,7 @@ function renderEvents(){
 async function dgVoirEvent(id){
   const ev = ALL_EVENTS.find(e=>e.id===id);
   document.getElementById('eventDetailCard').style.display='block';
-  document.getElementById('eventDetail').innerHTML = `<p><b>${ev.nom}</b><br>${ev.date} • ${ev.lieu}<br>ID : ${ev.id}<br>Organisateur : ${ev.organisateur_nom} • ${ev.organisateur_tel}</p>`;
+  document.getElementById('eventDetail').innerHTML = `<p><b>${ev.nom}</b><br>${ev.date} • ${ev.lieu}<br>ID : ${ev.id}<br>Organisateur : ${ev.organisateur_nom} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}<br><span class="small">Contact DG : ${DG_TEL_1} / ${DG_TEL_2} / ${DG_TEL_3}</span></p>`;
   const { data: billets } = await supabase.from('billets').select('*').eq('evenement_id', id).limit(200);
   const { data: pays } = await supabase.from('paiements').select('*').eq('evenement_id', id).limit(100);
   const totalPaye = (pays||[]).filter(p=>p.statut==='paye').reduce((s,p)=>s+(p.montant||0),0);
@@ -294,7 +326,7 @@ async function dgVoirEvent(id){
 function renderPaiements(){
   const el = document.getElementById('paiementsList');
   if(ALL_PAIEMENTS.length===0){ el.innerHTML='<p class="small">Aucun paiement pour l\'instant.</p>'; return; }
-  el.innerHTML = `<table><tr><th>Montant</th><th>Opérateur</th><th>Numéro</th><th>Statut</th><th>Événement</th></tr>${ALL_PAIEMENTS.map(p=>`<tr><td>${(p.montant||0).toLocaleString('fr-FR')} CDF</td><td>${p.operateur||''}</td><td>${p.numero_tel||''}</td><td>${p.statut==='paye'?'✅ paye':p.statut||''}</td><td style="font-size:11px">${p.evenement_id||''}</td></tr>`).join('')}</table>`;
+  el.innerHTML = `<table><tr><th>Montant</th><th>Opérateur</th><th>Numéro</th><th>Statut</th><th>Événement</th></tr>${ALL_PAIEMENTS.map(p=>`<tr><td>${(p.montant||0).toLocaleString('fr-FR')} CDF</td><td>${p.operateur||''}</td><td>${telLinkHTML(p.numero_tel, p.numero_tel)}</td><td>${p.statut==='paye'?'✅ paye':p.statut||''}</td><td style="font-size:11px">${p.evenement_id||''}</td></tr>`).join('')}</table>`;
 }
 
 function renderConcierge(list){
@@ -304,6 +336,7 @@ function renderConcierge(list){
     <div class="event-card">
       <h3>Concierge — ${d.organisateur_nom||'—'} <span class="badge ${d.statut==='termine'?'badge-ok':'badge-warn'}">${d.statut||'en_attente'}</span></h3>
       <p class="small">Événement : ${d.evenement_id} • ${d.nb_invites} invités • ${d.nb_valides} valides • Prix : ${d.prix}$</p>
+      <p class="small">Organisateur : ${telLinkHTML(d.organisateur_tel, d.organisateur_tel)}</p>
       <p class="small" style="white-space:pre-line;background:#F9FAFB;padding:10px;border-radius:10px;margin-top:8px">${(d.liste_texte||'').slice(0,500)}</p>
       <div class="row">
         <button class="btn btn-orange" onclick="dgConciergeStatut('${d.id}','en_cours')">▶️ En cours</button>
