@@ -1,30 +1,30 @@
 {
-  "name": "KongoTicket",
-  "short_name": "KongoTicket",
-  "description": "Billetterie & Invitations - Kinshasa. QR signé, scan hors-ligne.",
+  "name": "Kongo-Ticket — Billetterie & Invitations",
+  "short_name": "Kongo-Ticket",
+  "description": "Billetterie & Invitations à Kinshasa (RDC). QR signé, scan hors-ligne, code secours.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#7C3AED",
-  "theme_color": "#7C3AED",
+  "background_color": "#051D58",
+  "theme_color": "#08328E",
   "categories": ["business", "entertainment", "events"],
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
