@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace Organisateur — Suivi & Notifications | Kongo-Ticket</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#08328E">
+<style>
+:root {
+  --bleu-royal: #08328E;
+  --bleu-fonce: #051D58;
+  --orange: #F97316;
+  --orange-fonce: #EA580C;
+  --jaune: #FACC15;
+  --blanc: #FFFFFF;
+  --fond: #F1F5F9;
+  --texte: #0F172A;
+  --muted: #64748B;
+  --bordure: #E2E8F0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  line-height: 1.45;
+}
+
+header {
+  background: linear-gradient(90deg, var(--bleu-fonce), var(--bleu-royal));
+  color: var(--blanc);
+  padding: 16px 18px;
+  border-bottom: 4px solid var(--orange);
+}
+.header-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.header-title { font-size: 22px; font-weight: 900; color: var(--jaune); }
+.header-sub { font-size: 13px; color: #E2E8F0; }
+.header-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav-link {
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--blanc);
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.nav-link.orange {
+  background: linear-gradient(90deg, var(--orange), var(--orange-fonce));
+}
+
+main {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 20px 16px 36px;
+}
+
+.card {
+  background: var(--blanc);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+  border: 1px solid var(--bordure);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.search-bar {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (max-width: 680px) {
+  .search-bar { grid-template-columns: 1fr; }
+}
+
+input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 10px;
+  font-size: 14px;
+}
+input:focus { outline: none; border-color: var(--bleu-royal); }
+
+.btn {
+  border: 0;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn-bleu { background: var(--bleu-royal); color: var(--blanc); }
+.btn-light { background: #F1F5F9; color: var(--texte); border: 1px solid #CBD5E1; }
+
+.status {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+.status-ok { background: #DCFCE7; color: #166534; }
+.status-warn { background: #FEF3C7; color: #92400E; }
+.status-err { background: #FEE2E2; color: #991B1B; }
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.badge-public { background: #DBEAFE; color: #1E40AF; }
+.badge-prive { background: #FFEDD5; color: #9A3412; }
+.badge-info { background: #F1F5F9; color: #334155; }
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+@media (max-width: 820px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 460px) { .kpis { grid-template-columns: 1fr; } }
+
+.kpi {
+  background: #F8FAFC;
+  border: 1px solid var(--bordure);
+  border-radius: 14px;
+  padding: 14px;
+}
+.kpi .label { font-size: 12px; color: var(--muted); font-weight: 700; }
+.kpi .val { font-size: 22px; font-weight: 900; color: var(--bleu-royal); margin-top: 4px; }
+.kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.two-cols {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 16px;
+}
+@media (max-width: 880px) { .two-cols { grid-template-columns: 1fr; } }
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+.notif-item {
+  border-left: 4px solid var(--bleu-royal);
+  background: #F8FAFC;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.notif-item.orange { border-left-color: var(--orange); }
+.notif-item.green { border-left-color: #15803D; }
+.notif-item.red { border-left-color: #DC2626; }
+.notif-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.notif-date { color: var(--muted); font-weight: 600; }
+.notif-msg { font-size: 13px; margin-top: 3px; color: var(--texte); }
+
+.small { font-size: 13px; color: var(--muted); }
+.hidden { display: none !important; }
+.note-box {
+  background: #FFF7ED;
+  border: 1px solid #FDBA74;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 13px;
+  color: #7C2D12;
+  margin-top: 12px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="header-title">📋 Tableau de bord Organisateur</div>
+      <div class="header-sub">Suivi du déroulement & notifications en temps réel — Kongo-Ticket</div>
+    </div>
+    <div class="header-links">
+      <a class="nav-link" href="index.html">← Billetterie / Scanner</a>
+      <a class="nav-link orange" href="dg.html">Espace DG</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h2>Suivre mon événement</h2>
+    <p class="small">Colle l'ID de ton événement pour recevoir l'état d'avancement des billets, envois, séquestre et entrées.</p>
+
+    <div class="search-bar">
+      <input id="eventIdInput" placeholder="Ex: a1b2c3d4-0000-0000-0000-000000000000">
+      <button type="button" class="btn btn-bleu" onclick="chargerSuivi()">🔔 Charger le suivi</button>
+      <button type="button" class="btn btn-light" onclick="toggleAutoRefresh()" id="autoBtn">⏱️ Auto : OFF</button>
+    </div>
+
+    <div id="loadMsg" class="status status-warn">En attente d'un ID événement.</div>
+  </div>
+
+  <div id="dashboardContent" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <h2 id="evTitle">Nom de l'événement</h2>
+          <p class="small" id="evDetails">Date • Lieu</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="badge badge-info" id="evTypeBadge">Type</span>
+          <span class="badge badge-info" id="evStatutBadge">Statut</span>
+          <button type="button" class="btn btn-light" onclick="copierLienSuivi()">🔗 Copier lien de suivi</button>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpiGrid"></div>
+
+      <div class="note-box">
+        <b>ℹ️ Mode notification organisateur :</b> Cette vue t'informe automatiquement à chaque étape clé (création/envoi des billets, ventes & séquestre, traitement Concierge, scans d'entrée). Les validations de versements ou remboursements sont gérées par la Direction Générale.
+      </div>
+    </div>
+
+    <div class="two-cols">
+      <div class="card">
+        <h3>🔔 Fil des notifications (déroulement)</h3>
+        <p class="small">Classé du plus récent au plus ancien.</p>
+        <div class="notif-list" id="notifList"></div>
+      </div>
+
+      <div class="card">
+        <h3>📌 Résumé d'avancement</h3>
+        <div id="summaryDetails" class="small" style="margin-top:10px"></div>
+        <hr style="margin:14px 0;border:0;border-top:1px solid var(--bordure)">
+        <p class="small">
+          Besoin d'assistance ? Contacte Kongo-Ticket :
+          <b>0825888889</b> / <b>0985924965</b> / <b>0808926170</b>.
+        </p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+import { supabase } from './supabase.js';
+import { calculerSequestre } from './paiements.js';
+
+let autoTimer = null;
+
+function escapeHTML(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatDateFR(iso) {
+  if (!iso) return 'Date non précisée';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString('fr-FR', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function setMsg(type, text) {
+  const el = document.getElementById('loadMsg');
+  el.className = `status status-${type}`;
+  el.textContent = text;
+}
+
+async function safeSelect(table, eventId) {
+  try {
+    const { data, error } = await supabase
+      .from(table)
+      .select('*')
+      .eq('evenement_id', eventId);
+    if (error) return [];
+    return data || [];
+  } catch (_) {
+    return [];
+  }
+}
+
+async function chargerSuivi() {
+  const eventId = document.getElementById('eventIdInput').value.trim();
+  if (!eventId) {
+    setMsg('warn', '⚠️ Colle d’abord l’ID de ton événement.');
+    return;
+  }
+
+  setMsg('warn', '⏳ Chargement des notifications et indicateurs...');
+
+  const { data: ev, error: evErr } = await supabase
+    .from('evenements')
+    .select('*')
+    .eq('id', eventId)
+    .maybeSingle();
+
+  if (evErr || !ev) {
+    setMsg('err', '❌ Événement introuvable. Vérifie l’ID dans Supabase.');
+    document.getElementById('dashboardContent').classList.add('hidden');
+    return;
+  }
+
+  const [billets, paiements, versements, scans, demandes, envois] = await Promise.all([
+    safeSelect('billets', eventId),
+    safeSelect('paiements', eventId),
+    safeSelect('versements', eventId),
+    safeSelect('scans', eventId),
+    safeSelect('demandes_concierge', eventId),
+    safeSelect('envois_whatsapp', eventId)
+  ]);
+
+  const estPublic = String(ev.type || ev.categorie || '').toLowerCase().includes('public');
+
+  document.getElementById('dashboardContent').classList.remove('hidden');
+  document.getElementById('evTitle').textContent = ev.nom || ev.titre || 'Événement sans nom';
+  document.getElementById('evDetails').textContent =
+    `${ev.date_evenement || ev.date || 'Date à confirmer'} • ${ev.lieu || 'Lieu à confirmer'} • ID : ${ev.id}`;
+
+  const typeBadge = document.getElementById('evTypeBadge');
+  typeBadge.textContent = estPublic ? 'Événement Public' : 'Événement Privé';
+  typeBadge.className = `badge ${estPublic ? 'badge-public' : 'badge-prive'}`;
+
+  const statutBadge = document.getElementById('evStatutBadge');
+  statutBadge.textContent = `Statut : ${ev.statut || 'actif'}`;
+
+  const totalBillets = billets.length;
+  const billetsScannes = billets.filter(
+    (b) => b.statut === 'scanne' || Boolean(b.scanne_a)
+  ).length;
+  const restants = Math.max(0, totalBillets - billetsScannes);
+
+  const kpiGrid = document.getElementById('kpiGrid');
+  const summaryEl = document.getElementById('summaryDetails');
+
+  if (estPublic) {
+    const paiementsValides = paiements.filter(
+      (p) => !p.statut || ['valide', 'paye', 'confirme', 'complete'].includes(String(p.statut).toLowerCase())
+    );
+    const recettes = paiementsValides.reduce(
+      (acc, p) => acc + Number(p.montant || p.total || 0),
+      0
+    );
+    const capacite = Number(ev.capacite || totalBillets || 0);
+    const seq = calculerSequestre(recettes, capacite);
+    const totalVerse = versements.reduce((acc, v) => acc + Number(v.montant || 0), 0);
+
+    kpiGrid.innerHTML = `
+      <div class="kpi">
+        <div class="label">Billets émis</div>
+        <div class="val">${totalBillets}</div>
+        <div class="sub">Capacité : ${capacite || '—'}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Entrées validées</div>
+        <div class="val">${billetsScannes}</div>
+        <div class="sub">Restants : ${restants}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Recettes enregistrées</div>
+        <div class="val">${recettes.toLocaleString('fr-FR')} CDF</div>
+        <div class="sub">${paiementsValides.length} paiement(s)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Séquestre & Versements</div>
+        <div class="val">${totalVerse.toLocaleString('fr-FR')} CDF</div>
+        <div class="sub">Tranche 30% : ${seq.avant30.toLocaleString('fr-FR')} • 70% : ${seq.apres70.toLocaleString('fr-FR')}</div>
+      </div>
+    `;
+
+    summaryEl.innerHTML = `
+      • <b>Billets créés :</b> ${totalBillets}<br>
+      • <b>Scans enregistrés :</b> ${scans.length} (${billetsScannes} entrées validées)<br>
+      • <b>Part nette estimée organisateur :</b> ${seq.netOrganisateur.toLocaleString('fr-FR')} CDF<br>
+      • <b>Versements déjà effectués :</b> ${versements.length} opération(s) (${totalVerse.toLocaleString('fr-FR')} CDF)
+    `;
+  } else {
+    const envoisReussis = envois.filter((e) => e.statut !== 'erreur').length;
+    const conciergeEnCours = demandes.filter((d) => d.statut !== 'termine').length;
+
+    kpiGrid.innerHTML = `
+      <div class="kpi">
+        <div class="label">Invitations créées</div>
+        <div class="val">${totalBillets}</div>
+        <div class="sub">QR signés actifs</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Envois WhatsApp</div>
+        <div class="val">${envoisReussis}</div>
+        <div class="sub">${envois.length} trace(s) enregistrée(s)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Entrées validées</div>
+        <div class="val">${billetsScannes}</div>
+        <div class="sub">Restants : ${restants}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Demandes Concierge</div>
+        <div class="val">${demandes.length}</div>
+        <div class="sub">${conciergeEnCours} en attente / en cours</div>
+      </div>
+    `;
+
+    summaryEl.innerHTML = `
+      • <b>Invitations générées :</b> ${totalBillets}<br>
+      • <b>Invités entrés :</b> ${billetsScannes} / ${totalBillets}<br>
+      • <b>Envois WhatsApp tracés :</b> ${envoisReussis}<br>
+      • <b>Concierge :</b> ${demandes.length} demande(s) soumise(s)
+    `;
+  }
+
+  // Construction du fil de notifications chronologique
+  const notifs = [];
+
+  notifs.push({
+    date: ev.created_at || new Date().toISOString(),
+    titre: 'Événement enregistré',
+    texte: `L'événement « ${ev.nom || ev.titre || 'Événement'} » est actif (${estPublic ? 'Public' : 'Privé'}).`,
+    tone: ''
+  });
+
+  billets.forEach((b) => {
+    notifs.push({
+      date: b.created_at || new Date().toISOString(),
+      titre: 'Billet / Invitation créé',
+      texte: `${b.nom_invite || 'Invité'} — Billet ${b.numero || ''}${b.transfert_compte >= 1 ? ' (transféré 1 fois)' : ''}.`,
+      tone: ''
+    });
+  });
+
+  envois.forEach((e) => {
+    notifs.push({
+      date: e.created_at || new Date().toISOString(),
+      titre: 'Envoi WhatsApp',
+      texte: `Destinataire ${e.telephone || e.numero_wa || ''} — Statut : ${e.statut || 'ouvert'}.`,
+      tone: 'green'
+    });
+  });
+
+  demandes.forEach((d) => {
+    notifs.push({
+      date: d.created_at || new Date().toISOString(),
+      titre: 'Suivi Concierge',
+      texte: `Demande (${d.nb_invites || '?'} invités) — Statut : ${d.statut || 'en_attente'}.`,
+      tone: 'orange'
+    });
+  });
+
+  paiements.forEach((p) => {
+    notifs.push({
+      date: p.created_at || new Date().toISOString(),
+      titre: 'Paiement billet',
+      texte: `${Number(p.montant || 0).toLocaleString('fr-FR')} CDF (${p.operateur || 'Mobile Money'}) — ${p.statut || 'enregistré'}.`,
+      tone: 'green'
+    });
+  });
+
+  versements.forEach((v) => {
+    notifs.push({
+      date: v.created_at || v.verse_a || new Date().toISOString(),
+      titre: 'Versement séquestre',
+      texte: `${Number(v.montant || 0).toLocaleString('fr-FR')} CDF versés (${v.tranche || v.type || 'tranche'}).`,
+      tone: 'orange'
+    });
+  });
+
+  scans.forEach((s) => {
+    const resTxt = String(s.resultat || 'VALIDE');
+    const isFraud = resTxt.includes('FAUX') || resTxt.includes('DEJA') || resTxt.includes('DOUBLON');
+    notifs.push({
+      date: s.scanne_a || s.created_at || new Date().toISOString(),
+      titre: isFraud ? 'Alerte contrôle d’accès' : 'Entrée validée',
+      texte: `Scan (${s.mode || 'en-ligne'}) — Résultat : ${resTxt}.`,
+      tone: isFraud ? 'red' : 'green'
+    });
+  });
+
+  notifs.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  const notifList = document.getElementById('notifList');
+  if (!notifs.length) {
+    notifList.innerHTML = `<div class="small">Aucune notification pour le moment.</div>`;
+  } else {
+    notifList.innerHTML = notifs.map((n) => `
+      <div class="notif-item ${escapeHTML(n.tone)}">
+        <div class="notif-top">
+          <span>${escapeHTML(n.titre)}</span>
+          <span class="notif-date">${escapeHTML(formatDateFR(n.date))}</span>
+        </div>
+        <div class="notif-msg">${escapeHTML(n.texte)}</div>
+      </div>
+    `).join('');
+  }
+
+  setMsg('ok', `✅ Suivi mis à jour (${notifs.length} notification(s) chargée(s)).`);
+}
+
+function copierLienSuivi() {
+  const eventId = document.getElementById('eventIdInput').value.trim();
+  if (!eventId) return;
+  const url = `${window.location.origin}${window.location.pathname}?event=${encodeURIComponent(eventId)}`;
+  navigator.clipboard?.writeText(url).catch(() => {});
+  setMsg('ok', `🔗 Lien de suivi copié : ${url}`);
+}
+
+function toggleAutoRefresh() {
+  const btn = document.getElementById('autoBtn');
+  if (autoTimer) {
+    clearInterval(autoTimer);
+    autoTimer = null;
+    btn.textContent = '⏱️ Auto : OFF';
+  } else {
+    autoTimer = setInterval(() => {
+      if (document.getElementById('eventIdInput').value.trim()) {
+        chargerSuivi();
+      }
+    }, 15000);
+    btn.textContent = '⏱️ Auto : ON (15s)';
+    chargerSuivi();
+  }
+}
+
+Object.assign(window, {
+  chargerSuivi,
+  copierLienSuivi,
+  toggleAutoRefresh
+});
+
+const params = new URLSearchParams(window.location.search);
+const initialEvent = params.get('event');
+if (initialEvent) {
+  document.getElementById('eventIdInput').value = initialEvent;
+  chargerSuivi();
+}
+</script>
+</body>
+</html>
