@@ -1,142 +1,246 @@
 // ============================================
-// KongoTicket - Brique 4 - Scan Hors-ligne
-// Matin : télécharge liste + code secret
-// Jour J : scanne sans internet, 0,1s par billet
-// Soir : synchronise quand internet revient
-// Stockage : localStorage (simple, 5 Mo = ~80 000 billets)
+// Kongo-Ticket - Brique 4 - Scan Hors-ligne
 // ============================================
 
-import { verifierSignature, lireQR } from './qr-signe.js';
+import { verifierSignature, lireQR } from './qr-sign.js';
 
 const KEY_LISTE = 'kongoticket_liste';
 const KEY_SECRET = 'kongoticket_secret';
 const KEY_FILE = 'kongoticket_file_scans';
 const KEY_EVENT = 'kongoticket_event_id';
 
-// --- 1. TÉLÉCHARGER LA LISTE (le matin, avec internet) ---
-// evenement_id = ID de l'événement dans Supabase
-// supabase = client supabase.js
-export async function telechargerListe(supabase, evenement_id){
+function safeSetItem(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (e) {
+    throw new Error('Espace de stockage local saturé ou indisponible.');
+  }
+}
+
+// --- 1. TÉLÉCHARGER LA LISTE (avec internet) ---
+export async function telechargerListe(supabase, evenement_id, secretEvenement = 'KONGOTICKET-SECRET-DEMO-2026') {
+  if (!evenement_id) {
+    throw new Error('ID événement requis.');
+  }
+
   let tous = [];
   let from = 0;
   const LOT = 1000;
-  while(true){
+
+  while (true) {
     const { data, error } = await supabase
       .from('billets')
-      .select('numero, signature, nom_invite, statut')
+      .select('numero, signature, nom_invite, statut, code_secours')
       .eq('evenement_id', evenement_id)
       .range(from, from + LOT - 1);
-    if(error) throw error;
-    if(!data || data.length === 0) break;
+
+    if (error) throw error;
+    if (!data || data.length === 0) break;
     tous = tous.concat(data);
-    if(data.length < LOT) break;
+    if (data.length < LOT) break;
     from += LOT;
   }
-  // On stocke en local : numero -> { signature, nom, statut }
+
   const map = {};
-  tous.forEach(b => { map[b.numero] = { signature: b.signature, nom: b.nom_invite, statut: b.statut }; });
-  localStorage.setItem(KEY_LISTE, JSON.stringify(map));
-  localStorage.setItem(KEY_EVENT, evenement_id);
-  // Code secret démo - en production, il vient de Supabase, 1 par événement
-  localStorage.setItem(KEY_SECRET, 'KONGOTICKET-SECRET-DEMO-2026');
-  return { total: tous.length, tailleKo: Math.round(JSON.stringify(map).length / 1024) };
+  tous.forEach((b) => {
+    const secours = b.code_secours || String(b.numero || '').replace(/\D/g, '').slice(-4).padStart(4, '0');
+    map[b.numero] = {
+      signature: b.signature,
+      nom: b.nom_invite,
+      statut: b.statut,
+      code_secours: secours
+    };
+  });
+
+  const serialized = JSON.stringify(map);
+  safeSetItem(KEY_LISTE, serialized);
+  safeSetItem(KEY_EVENT, String(evenement_id));
+  safeSetItem(KEY_SECRET, String(secretEvenement || ''));
+
+  return {
+    total: tous.length,
+    tailleKo: Math.round(serialized.length / 1024)
+  };
 }
 
-// --- 2. VÉRIFIER HORS-LIGNE (sans internet, 0,1s) ---
-// Retour : { resultat: 'VALIDE' | 'DEJA_SCANNE' | 'FAUX', nom, numero, raison }
-export async function verifierHorsLigne(texteQR){
+// --- Recherche locale par code secours (4 chiffres) ---
+export function trouverBilletParCodeSecoursLocal(code4) {
+  const clean = String(code4 || '').trim();
+  if (!/^\d{4}$/.test(clean)) return null;
+  const liste = JSON.parse(localStorage.getItem(KEY_LISTE) || '{}');
+  for (const [numero, info] of Object.entries(liste)) {
+    const secoursLocal = info.code_secours || String(numero).replace(/\D/g, '').slice(-4).padStart(4, '0');
+    if (secoursLocal === clean) {
+      return { numero, ...info };
+    }
+  }
+  return null;
+}
+
+// --- 2. VÉRIFIER HORS-LIGNE ---
+export async function verifierHorsLigne(texteQR) {
   const { numero, signature } = lireQR(texteQR);
   const liste = JSON.parse(localStorage.getItem(KEY_LISTE) || '{}');
   const secret = localStorage.getItem(KEY_SECRET) || '';
   const billet = liste[numero];
 
-  // 1. Numéro inconnu ?
-  if(!billet) return { resultat: 'FAUX', numero, raison: 'Numéro inconnu' };
-
-  // 2. Signature collée fausse ?
-  if(signature && signature !== billet.signature){
-    return { resultat: 'FAUX', numero, raison: 'Signature invalide - photocopie ou faux' };
+  if (!billet) {
+    return { resultat: 'FAUX', numero, raison: 'Numéro inconnu dans la liste locale' };
   }
 
-  // 3. Signature HMAC vraie ?
-  const hmacOk = await verifierSignature(numero, billet.signature, secret);
-  if(!hmacOk) return { resultat: 'FAUX', numero, raison: 'Signature HMAC invalide' };
+  if (signature && signature !== billet.signature) {
+    return { resultat: 'FAUX', numero, raison: 'Signature invalide' };
+  }
 
-  // 4. Déjà scanné en local ?
-  if(billet.statut === 'scanne'){
+  const hmacOk = await verifierSignature(numero, billet.signature, secret);
+  if (!hmacOk) {
+    return { resultat: 'FAUX', numero, raison: 'Signature HMAC invalide ou secret manquant' };
+  }
+
+  if (billet.statut === 'scanne') {
     return { resultat: 'DEJA_SCANNE', numero, nom: billet.nom, raison: 'Déjà scanné' };
   }
 
-  // 5. VALIDE -> on marque scanné en local tout de suite
   billet.statut = 'scanne';
   liste[numero] = billet;
-  localStorage.setItem(KEY_LISTE, JSON.stringify(liste));
+  safeSetItem(KEY_LISTE, JSON.stringify(liste));
 
-  // On met dans la file d'attente pour le soir
   const file = JSON.parse(localStorage.getItem(KEY_FILE) || '[]');
-  file.push({ numero, signature: billet.signature, nom: billet.nom, scanne_a: new Date().toISOString(), resultat: 'VALIDE' });
-  localStorage.setItem(KEY_FILE, JSON.stringify(file));
+  file.push({
+    numero,
+    signature: billet.signature,
+    nom: billet.nom,
+    scanne_a: new Date().toISOString(),
+    resultat: 'VALIDE'
+  });
+  safeSetItem(KEY_FILE, JSON.stringify(file));
 
   return { resultat: 'VALIDE', numero, nom: billet.nom };
 }
 
-// --- 3. SYNCHRONISER LE SOIR (quand internet revient) ---
-export async function synchroniserSoir(supabase){
+// --- 3. SYNCHRONISER LE SOIR ---
+export async function synchroniserSoir(supabase) {
   const file = JSON.parse(localStorage.getItem(KEY_FILE) || '[]');
-  if(file.length === 0) return { envoyes: 0 };
-  const eventId = localStorage.getItem(KEY_EVENT);
-
-  let envoyes = 0;
-  for(const s of file){
-    // On retrouve l'ID du billet en base
-    const { data } = await supabase.from('billets').select('id').eq('numero', s.numero).single();
-    if(!data) continue;
-    // On marque scanné en base
-    await supabase.from('billets').update({ statut: 'scanne', scanne_a: s.scanne_a }).eq('id', data.id);
-    // On enregistre dans scans
-    await supabase.from('scans').insert([{ billet_id: data.id, evenement_id: eventId, resultat: 'VALIDE', mode: 'hors-ligne' }]);
-    envoyes++;
+  if (file.length === 0) {
+    localStorage.removeItem(KEY_SECRET);
+    return { envoyes: 0, total: 0, restantsEnFile: 0 };
   }
-  // On vide la file
-  localStorage.setItem(KEY_FILE, '[]');
-  // On efface le code secret
-  localStorage.removeItem(KEY_SECRET);
-  return { envoyes, total: file.length };
+
+  const eventId = localStorage.getItem(KEY_EVENT);
+  let envoyes = 0;
+  const nonEnvoyes = [];
+
+  for (const s of file) {
+    try {
+      const { data: billetDb, error: findErr } = await supabase
+        .from('billets')
+        .select('id, statut')
+        .eq('numero', s.numero)
+        .maybeSingle();
+
+      if (findErr) throw findErr;
+      if (!billetDb) {
+        nonEnvoyes.push(s);
+        continue;
+      }
+
+      const resultatScan = billetDb.statut === 'scanne' ? 'DOUBLON_HORS_LIGNE' : 'VALIDE';
+
+      const { error: insErr } = await supabase
+        .from('scans')
+        .insert([{
+          billet_id: billetDb.id,
+          evenement_id: eventId,
+          resultat: resultatScan,
+          mode: 'hors-ligne'
+        }]);
+      if (insErr) throw insErr;
+
+      if (billetDb.statut !== 'scanne') {
+        const { error: updErr } = await supabase
+          .from('billets')
+          .update({ statut: 'scanne', scanne_a: s.scanne_a })
+          .eq('id', billetDb.id);
+        if (updErr) throw updErr;
+      }
+
+      envoyes++;
+    } catch (_) {
+      nonEnvoyes.push(s);
+    }
+  }
+
+  safeSetItem(KEY_FILE, JSON.stringify(nonEnvoyes));
+  if (nonEnvoyes.length === 0) {
+    localStorage.removeItem(KEY_SECRET);
+  }
+
+  return {
+    envoyes,
+    total: file.length,
+    restantsEnFile: nonEnvoyes.length
+  };
 }
 
 // --- 4. INFOS LOCALES ---
-export function infosLocales(){
+export function infosLocales() {
   const liste = JSON.parse(localStorage.getItem(KEY_LISTE) || '{}');
   const file = JSON.parse(localStorage.getItem(KEY_FILE) || '[]');
   const total = Object.keys(liste).length;
   let scannes = 0;
-  Object.values(liste).forEach(b => { if(b.statut === 'scanne') scannes++; });
+  Object.values(liste).forEach((b) => {
+    if (b.statut === 'scanne') scannes++;
+  });
   return { total, scannes, restants: total - scannes, fileAttente: file.length };
 }
 
 // --- 5. CAMÉRA ---
-// Utilise BarcodeDetector si dispo (Chrome Android), sinon saisie manuelle
-export async function demarrerCamera(videoElement, onDetect){
-  if(!('BarcodeDetector' in window)){
-    return { ok: false, raison: 'Caméra auto non supportée sur ce téléphone, utilise la saisie manuelle' };
+export async function demarrerCamera(videoElement, onDetect) {
+  if (!('BarcodeDetector' in window)) {
+    return {
+      ok: false,
+      raison: 'Caméra auto non supportée sur ce navigateur, utilise la saisie manuelle ou le code secours.'
+    };
   }
-  try{
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment' }
+    });
     videoElement.srcObject = stream;
     await videoElement.play();
+
     const detector = new BarcodeDetector({ formats: ['qr_code'] });
     let actif = true;
+    let dernierCode = '';
+    let dernierTemps = 0;
+
     const loop = async () => {
-      if(!actif) return;
-      try{
+      if (!actif) return;
+      try {
         const codes = await detector.detect(videoElement);
-        if(codes.length > 0){ onDetect(codes[0].rawValue); await new Promise(r=>setTimeout(r, 1200)); }
-      }catch(e){}
-      requestAnimationFrame(loop);
+        if (codes.length > 0) {
+          const raw = String(codes[0].rawValue || '').trim();
+          const maintenant = Date.now();
+          if (raw && (raw !== dernierCode || maintenant - dernierTemps > 1800)) {
+            dernierCode = raw;
+            dernierTemps = maintenant;
+            onDetect(raw);
+          }
+        }
+      } catch (_) {}
+      if (actif) requestAnimationFrame(loop);
     };
+
     loop();
-    return { ok: true, stop: () => { actif = false; stream.getTracks().forEach(t=>t.stop()); } };
-  }catch(e){
-    return { ok: false, raison: 'Caméra refusée : ' + e.message };
+    return {
+      ok: true,
+      stop: () => {
+        actif = false;
+        stream.getTracks().forEach((t) => t.stop());
+      }
+    };
+  } catch (e) {
+    return { ok: false, raison: `Caméra refusée : ${e.message}` };
   }
 }
