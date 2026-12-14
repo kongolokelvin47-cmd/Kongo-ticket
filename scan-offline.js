@@ -1,5 +1,5 @@
 // ============================================
-// Kongo-Ticket - Brique 4 - Scan Hors-ligne
+// Kongo-Ticket - Scan Hors-Ligne & Synchronisation
 // ============================================
 
 import { verifierSignature, lireQR } from './qr-sign.js';
@@ -13,13 +13,32 @@ function safeSetItem(key, value) {
   try {
     localStorage.setItem(key, value);
     return true;
-  } catch (e) {
+  } catch (_) {
     throw new Error('Espace de stockage local saturé ou indisponible.');
   }
 }
 
+function lireObjetJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function extraireCodeSecours(numero, codeSecoursDb) {
+  if (codeSecoursDb) return String(codeSecoursDb).trim();
+  const digits = String(numero || '').replace(/\D/g, '');
+  return (digits.slice(-4) || '0000').padStart(4, '0');
+}
+
 // --- 1. TÉLÉCHARGER LA LISTE (avec internet) ---
-export async function telechargerListe(supabase, evenement_id, secretEvenement = 'KONGOTICKET-SECRET-DEMO-2026') {
+export async function telechargerListe(
+  supabase,
+  evenement_id,
+  secretEvenement = 'KONGOTICKET-SECRET-DEMO-2026'
+) {
   if (!evenement_id) {
     throw new Error('ID événement requis.');
   }
@@ -44,12 +63,11 @@ export async function telechargerListe(supabase, evenement_id, secretEvenement =
 
   const map = {};
   tous.forEach((b) => {
-    const secours = b.code_secours || String(b.numero || '').replace(/\D/g, '').slice(-4).padStart(4, '0');
     map[b.numero] = {
       signature: b.signature,
       nom: b.nom_invite,
       statut: b.statut,
-      code_secours: secours
+      code_secours: extraireCodeSecours(b.numero, b.code_secours)
     };
   });
 
@@ -60,7 +78,7 @@ export async function telechargerListe(supabase, evenement_id, secretEvenement =
 
   return {
     total: tous.length,
-    tailleKo: Math.round(serialized.length / 1024)
+    tailleKo: Math.max(1, Math.round(serialized.length / 1024))
   };
 }
 
@@ -68,9 +86,9 @@ export async function telechargerListe(supabase, evenement_id, secretEvenement =
 export function trouverBilletParCodeSecoursLocal(code4) {
   const clean = String(code4 || '').trim();
   if (!/^\d{4}$/.test(clean)) return null;
-  const liste = JSON.parse(localStorage.getItem(KEY_LISTE) || '{}');
+  const liste = lireObjetJSON(KEY_LISTE, {});
   for (const [numero, info] of Object.entries(liste)) {
-    const secoursLocal = info.code_secours || String(numero).replace(/\D/g, '').slice(-4).padStart(4, '0');
+    const secoursLocal = extraireCodeSecours(numero, info.code_secours);
     if (secoursLocal === clean) {
       return { numero, ...info };
     }
@@ -78,13 +96,29 @@ export function trouverBilletParCodeSecoursLocal(code4) {
   return null;
 }
 
-// --- 2. VÉRIFIER HORS-LIGNE ---
-export async function verifierHorsLigne(texteQR) {
-  const { numero, signature } = lireQR(texteQR);
-  const liste = JSON.parse(localStorage.getItem(KEY_LISTE) || '{}');
+// --- 2. VÉRIFIER HORS-LIGNE (QR complet ou code secours 4 chiffres) ---
+export async function verifierHorsLigne(texteOuCode) {
+  const brut = String(texteOuCode || '').trim();
+  const liste = lireObjetJSON(KEY_LISTE, {});
   const secret = localStorage.getItem(KEY_SECRET) || '';
-  const billet = liste[numero];
 
+  let numero = '';
+  let signature = '';
+
+  if (/^\d{4}$/.test(brut)) {
+    const trouve = trouverBilletParCodeSecoursLocal(brut);
+    if (!trouve) {
+      return { resultat: 'FAUX', numero: brut, raison: 'Code secours inconnu dans la liste locale' };
+    }
+    numero = trouve.numero;
+    signature = trouve.signature;
+  } else {
+    const parsed = lireQR(brut);
+    numero = parsed.numero;
+    signature = parsed.signature;
+  }
+
+  const billet = liste[numero];
   if (!billet) {
     return { resultat: 'FAUX', numero, raison: 'Numéro inconnu dans la liste locale' };
   }
@@ -106,7 +140,7 @@ export async function verifierHorsLigne(texteQR) {
   liste[numero] = billet;
   safeSetItem(KEY_LISTE, JSON.stringify(liste));
 
-  const file = JSON.parse(localStorage.getItem(KEY_FILE) || '[]');
+  const file = lireObjetJSON(KEY_FILE, []);
   file.push({
     numero,
     signature: billet.signature,
@@ -121,7 +155,7 @@ export async function verifierHorsLigne(texteQR) {
 
 // --- 3. SYNCHRONISER LE SOIR ---
 export async function synchroniserSoir(supabase) {
-  const file = JSON.parse(localStorage.getItem(KEY_FILE) || '[]');
+  const file = lireObjetJSON(KEY_FILE, []);
   if (file.length === 0) {
     localStorage.removeItem(KEY_SECRET);
     return { envoyes: 0, total: 0, restantsEnFile: 0 };
@@ -185,8 +219,8 @@ export async function synchroniserSoir(supabase) {
 
 // --- 4. INFOS LOCALES ---
 export function infosLocales() {
-  const liste = JSON.parse(localStorage.getItem(KEY_LISTE) || '{}');
-  const file = JSON.parse(localStorage.getItem(KEY_FILE) || '[]');
+  const liste = lireObjetJSON(KEY_LISTE, {});
+  const file = lireObjetJSON(KEY_FILE, []);
   const total = Object.keys(liste).length;
   let scannes = 0;
   Object.values(liste).forEach((b) => {
@@ -238,6 +272,7 @@ export async function demarrerCamera(videoElement, onDetect) {
       stop: () => {
         actif = false;
         stream.getTracks().forEach((t) => t.stop());
+        videoElement.srcObject = null;
       }
     };
   } catch (e) {
