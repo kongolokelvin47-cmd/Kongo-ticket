@@ -3,525 +3,694 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KongoTicket — DG Privé</title>
-<meta name="theme-color" content="#111827">
+<title>Kongo-Ticket — Espace DG</title>
+<meta name="theme-color" content="#08328E">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:#F9FAFB;color:#111827}
-header{background:#111827;color:#fff;padding:20px 16px;text-align:center}
-header h1{font-size:26px}
-header p{color:#9CA3AF;font-size:13px}
-header a{color:#fff}
-main{max-width:1100px;margin:auto;padding:16px}
-.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
-.grid{display:grid;gap:16px}
-@media(min-width:860px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}}
-.grid2{display:grid;gap:16px}
-@media(min-width:860px){.grid2{grid-template-columns:1fr 1fr}}
-label{font-weight:600;font-size:13px;display:block;margin:12px 0 4px}
-input,select,textarea{width:100%;padding:11px;border:1.5px solid #E5E7EB;border-radius:10px;font-size:15px}
-textarea{min-height:80px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{width:100%;border:0;padding:12px;border-radius:12px;font-weight:800;cursor:pointer;margin-top:10px}
-.btn-violet{background:#7C3AED;color:#fff}
-.btn-orange{background:#F97316;color:#fff}
-.btn-green{background:#16A34A;color:#fff}
-.btn-red{background:#DC2626;color:#fff}
-.btn-grey{background:#F3F4F6;color:#111}
-.small{font-size:13px;color:#6B7280}
-.big{font-size:28px;font-weight:900}
-.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
-.badge-ok{background:#DCFCE7;color:#166534}
-.badge-warn{background:#FEF3C7;color:#92400E}
-.badge-err{background:#FEE2E2;color:#991B1B}
-.badge-grey{background:#E5E7EB;color:#374151}
-.status{padding:10px;border-radius:10px;font-size:13px;font-weight:700;margin-top:10px;text-align:center}
-.status-ok{background:#DCFCE7;color:#166534}
-.status-err{background:#FEE2E2;color:#991B1B}
-.status-warn{background:#FEF3C7;color:#92400E}
-.hidden{display:none!important}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:10px;border-bottom:1px solid #E5E7EB;text-align:left;vertical-align:top}
-th{background:#F9FAFB}
-.event-card{border:1.5px solid #E5E7EB;border-radius:14px;padding:14px;margin-bottom:12px}
-.event-card h3{font-size:16px}
-.event-card a{color:#7C3AED;font-weight:700}
-.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.tabs button{border:2px solid #111827;background:#fff;color:#111827;padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer}
-.tabs button.active{background:#111827;color:#fff}
-footer{text-align:center;color:#6B7280;font-size:13px;padding:18px}
-footer a{color:#7C3AED;font-weight:700}
-.progress{height:18px;background:#E5E7EB;border-radius:999px;overflow:hidden;margin:10px 0}
-.progress>div{height:100%;background:#16A34A;transition:width .5s}
-.check-item{display:flex;gap:10px;align-items:flex-start;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px}
-.check-item input{width:22px;height:22px;flex-shrink:0;margin-top:2px}
-.avatar{width:44px;height:44px;border-radius:999px;object-fit:cover;background:#E5E7EB;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-@media print{ header,.tabs,.btn,footer{display:none!important} .card{box-shadow:none;border:1px solid #111} }
+:root {
+  --bleu-royal: #08328E;
+  --bleu-fonce: #051D58;
+  --orange: #F97316;
+  --orange-fonce: #EA580C;
+  --jaune: #FACC15;
+  --blanc: #FFFFFF;
+  --fond: #F1F5F9;
+  --texte: #0F172A;
+  --muted: #64748B;
+  --bordure: #E2E8F0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte); }
+header { background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu-royal)); color: var(--blanc); padding: 20px 16px; text-align: center; border-bottom: 4px solid var(--orange); }
+header h1 { font-size: 26px; color: var(--jaune); }
+header p { color: #E2E8F0; font-size: 13px; margin-top: 4px; }
+header a { color: var(--jaune); }
+main { max-width: 1120px; margin: 0 auto; padding: 16px; }
+.card { background: var(--blanc); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); border: 1px solid var(--bordure); }
+.grid { display: grid; gap: 16px; }
+@media (min-width: 860px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+.grid2 { display: grid; gap: 16px; }
+@media (min-width: 860px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+label { font-weight: 700; font-size: 13px; display: block; margin: 12px 0 4px; }
+input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 15px; background: var(--blanc); color: var(--texte); }
+textarea { min-height: 80px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+.btn { width: 100%; border: 0; padding: 12px 14px; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 10px; font-size: 14px; }
+.btn-bleu { background: var(--bleu-royal); color: var(--blanc); }
+.btn-orange { background: linear-gradient(90deg, #FF8C00, var(--orange-fonce)); color: var(--blanc); }
+.btn-green { background: #15803D; color: var(--blanc); }
+.btn-red { background: #DC2626; color: var(--blanc); }
+.btn-grey { background: #F1F5F9; color: var(--texte); border: 1px solid #CBD5E1; }
+.small { font-size: 13px; color: var(--muted); }
+.big { font-size: 28px; font-weight: 900; margin-top: 4px; }
+.badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.badge-ok { background: #DCFCE7; color: #166534; }
+.badge-warn { background: #FEF3C7; color: #92400E; }
+.badge-err { background: #FEE2E2; color: #991B1B; }
+.status { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; text-align: center; }
+.status-ok { background: #DCFCE7; color: #166534; }
+.status-err { background: #FEE2E2; color: #991B1B; }
+.status-warn { background: #FEF3C7; color: #92400E; }
+.hidden { display: none !important; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px; border-bottom: 1px solid var(--bordure); text-align: left; vertical-align: top; }
+th { background: #F8FAFC; }
+.event-card { border: 1.5px solid var(--bordure); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #FFFFFF; }
+.event-card h3 { font-size: 16px; }
+.event-card a { color: var(--bleu-royal); font-weight: 700; }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.tabs button { border: 1.5px solid var(--bleu-royal); background: var(--blanc); color: var(--bleu-royal); padding: 9px 14px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 13px; }
+.tabs button.active { background: var(--bleu-royal); color: var(--blanc); }
+footer { text-align: center; color: var(--muted); font-size: 13px; padding: 18px; }
+footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
+.progress { height: 18px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+.progress > div { height: 100%; background: #15803D; transition: width 0.5s; }
+.check-item { display: flex; gap: 10px; align-items: flex-start; background: #F8FAFC; border: 1px solid var(--bordure); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 14px; }
+.check-item input { width: 22px; height: 22px; flex-shrink: 0; margin-top: 2px; }
+.avatar { width: 44px; height: 44px; border-radius: 999px; object-fit: cover; background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: var(--bleu-royal); flex-shrink: 0; overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+@media print { header, .tabs, .btn, footer { display: none !important; } .card { box-shadow: none; border: 1px solid #111; } }
 </style>
 </head>
 <body>
 <header>
-<div style="font-size:32px">🔒</div>
-<h1>KONGOTICKET — DG PRIVÉ</h1>
-<p>DG seul • Ne partage jamais ce lien • Ne montre jamais ce code PIN • V2.0 — 10/10</p>
+  <div style="font-size:32px">🔒</div>
+  <h1>KONGOTICKET — ESPACE DG</h1>
+  <p>Direction Générale • Contrôle séquestre, validation, live &amp; concierge</p>
 </header>
+
 <main>
+  <!-- ÉCRAN PIN -->
+  <div id="lockScreen" class="card" style="max-width:480px;margin:36px auto;text-align:center">
+    <h2>🔐 Accès DG</h2>
+    <p class="small" style="margin-top:6px">Entre ton code PIN DG (démo : <b>7890</b> — à modifier avant mise en production).</p>
+    <label style="text-align:left">Code PIN DG</label>
+    <input id="dgPin" type="password" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px">
+    <button type="button" class="btn btn-bleu" onclick="unlockDG()">Déverrouiller</button>
+    <div id="pinMsg"></div>
+  </div>
 
-<!-- ECRAN PIN -->
-<div id="lockScreen" class="card" style="max-width:480px;margin:40px auto;text-align:center">
-<h2>🔐 Accès DG</h2>
-<p class="small">Entre ton code PIN DG.<br>Démo : <b>7890</b> — Change-le dans dg.html avant la vraie mise en ligne.</p>
-<label style="text-align:left">Code PIN DG</label>
-<input id="dgPin" type="password" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px">
-<button class="btn btn-violet" onclick="unlockDG()">Déverrouiller</button>
-<div id="pinMsg"></div>
-<p class="small" style="margin-top:12px">Si tu oublies ton PIN, tu dois le changer dans le fichier dg.html, ligne <b>DG_PIN_DEMO</b>. En production, on le mettra dans Vercel → DG_PIN, vérifié côté serveur.</p>
-</div>
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="hidden">
+    <div class="card" style="background:#FFF7ED;border-color:#FDBA74">
+      <b>📱 Statut :</b> <span id="supabaseStatus">Vérification...</span><br>
+      <button type="button" class="btn btn-grey" style="width:auto;padding:8px 14px;margin-top:8px" onclick="chargerTout()">↻ Actualiser tout</button>
+      <button type="button" class="btn btn-grey" style="width:auto;padding:8px 14px;margin-top:8px" onclick="lockDG()">🔒 Verrouiller</button>
+      <button type="button" class="btn btn-grey" style="width:auto;padding:8px 14px;margin-top:8px" onclick="dgExportCSV()">⬇️ Export CSV</button>
+      <a href="index.html" class="btn btn-grey" style="width:auto;padding:8px 14px;margin-top:8px;display:inline-block;text-decoration:none">← Retour accueil</a>
+    </div>
 
-<!-- DASHBOARD -->
-<div id="dashboard" class="hidden">
+    <div class="card" style="background:#EFF6FF;border-color:#BFDBFE">
+      <b>📞 Numéros officiels Kongo-Ticket :</b><br>
+      <a href="https://wa.me/243825888889" target="_blank" rel="noopener" style="display:inline-block;background:#15803D;color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;text-decoration:none;margin:8px 6px 0 0">💬 0825888889 — Principal</a>
+      <a href="https://wa.me/243985924965" target="_blank" rel="noopener" style="display:inline-block;background:#fff;color:#08328E;border:1.5px solid #08328E;padding:8px 14px;border-radius:999px;font-weight:800;text-decoration:none;margin:8px 6px 0 0">💬 0985924965</a>
+      <a href="https://wa.me/243808926170" target="_blank" rel="noopener" style="display:inline-block;background:#fff;color:#08328E;border:1.5px solid #08328E;padding:8px 14px;border-radius:999px;font-weight:800;text-decoration:none;margin:8px 6px 0 0">💬 0808926170</a>
+    </div>
 
-<div class="card" style="background:#FFF7ED"><b>📱 Statut :</b> <span id="supabaseStatus">Vérification...</span>
-<button class="btn btn-grey" style="width:auto;padding:8px 14px;margin-top:8px" onclick="chargerTout()">↻ Actualiser tout</button>
-<button class="btn btn-grey" style="width:auto;padding:8px 14px;margin-top:8px" onclick="lockDG()">🔒 Verrouiller</button>
-<button class="btn btn-grey" style="width:auto;padding:8px 14px;margin-top:8px" onclick="dgExportCSV()">⬇️ Export Excel (CSV) — Sauvegarde</button>
-</div>
+    <!-- STATS -->
+    <div class="grid">
+      <div class="card"><div class="small">Événements</div><div class="big" id="statEvents">—</div><div class="small" id="statEventsDetail">—</div></div>
+      <div class="card"><div class="small">Billets / Invitations</div><div class="big" id="statBillets">—</div><div class="small" id="statBilletsDetail">—</div></div>
+      <div class="card"><div class="small">En séquestre</div><div class="big" id="statSequestre">—</div><div class="small">30% avant / 70% après</div></div>
+      <div class="card"><div class="small">Revenus Kongo-Ticket</div><div class="big" id="statGains">—</div><div class="small">10% + 2,5% + 1 000 CDF/billet</div></div>
+    </div>
 
-<div class="card" style="background:#F5F3FF"><b>📞 Contact DG — Numéros KongoTicket :</b><br>
-<span class="small">Ces numéros sont ceux que les organisateurs et les invités voient dans index.html et sur la présentation.</span><br><br>
-<a href="https://wa.me/243825888889" style="display:inline-block;background:#16A34A;color:#fff;padding:10px 14px;border-radius:999px;font-weight:800;text-decoration:none;margin:4px 4px 0 0">💬 0825888889 — Principal</a>
-<a href="https://wa.me/243985924965" style="display:inline-block;background:#fff;color:#111827;border:2px solid #7C3AED;padding:9px 14px;border-radius:999px;font-weight:800;text-decoration:none;margin:4px 4px 0 0">💬 0985924965</a>
-<a href="https://wa.me/243808926170" style="display:inline-block;background:#fff;color:#111827;border:2px solid #7C3AED;padding:9px 14px;border-radius:999px;font-weight:800;text-decoration:none;margin:4px 4px 0 0">💬 0808926170</a>
-</div>
+    <div class="tabs">
+      <button type="button" class="active" onclick="showDGTab('validation', this)">✅ Validation Public</button>
+      <button type="button" onclick="showDGTab('live', this)">📡 Live Jour J</button>
+      <button type="button" onclick="showDGTab('events', this)">📅 Tous les événements</button>
+      <button type="button" onclick="showDGTab('sequestre', this)">🔒 Séquestre &amp; Versements</button>
+      <button type="button" onclick="showDGTab('concierge', this)">🤝 Concierge</button>
+      <button type="button" onclick="showDGTab('checklist', this)">📋 Checklist Jour J</button>
+      <button type="button" onclick="showDGTab('create', this)">➕ Créer événement</button>
+    </div>
 
-<!-- STATS -->
-<div class="grid">
-<div class="card"><div class="small">Événements</div><div class="big" id="statEvents">—</div><div class="small" id="statEventsDetail">—</div></div>
-<div class="card"><div class="small">Billets / Invitations</div><div class="big" id="statBillets">—</div><div class="small" id="statBilletsDetail">—</div></div>
-<div class="card"><div class="small">En séquestre (à verser)</div><div class="big" id="statSequestre">—</div><div class="small">30% + 70% restants</div></div>
-<div class="card"><div class="small">Gains KongoTicket</div><div class="big" id="statGains">—</div><div class="small">10% + 2,5% + frais 1 000 CDF</div></div>
-</div>
+    <!-- VALIDATION -->
+    <div id="dg-validation">
+      <div class="card">
+        <h2>✅ Événements publics à valider</h2>
+        <p class="small" style="margin-top:4px">Vérifie les pièces justificatives avant de valider l'événement.</p>
+        <div id="validationList" style="margin-top:12px"><p class="small">Chargement...</p></div>
+      </div>
+    </div>
 
-<div class="tabs">
-<button class="active" onclick="showDGTab('validation',this)">✅ Validation Public</button>
-<button onclick="showDGTab('live',this)">📡 Live Jour J</button>
-<button onclick="showDGTab('events',this)">📅 Tous les événements</button>
-<button onclick="showDGTab('sequestre',this)">🔒 Séquestre & Versements</button>
-<button onclick="showDGTab('concierge',this)">🤝 Concierge</button>
-<button onclick="showDGTab('checklist',this)">📋 Checklist Jour J</button>
-<button onclick="showDGTab('create',this)">➕ Créer événement</button>
-</div>
+    <!-- LIVE JOUR J -->
+    <div id="dg-live" class="hidden">
+      <div class="card">
+        <h2>📡 Live Jour J — Présents en temps réel</h2>
+        <label>Événement du jour</label>
+        <select id="liveEventId" onchange="dgLiveRefresh()"><option value="">— Choisis un événement —</option></select>
+        <div class="row">
+          <button type="button" class="btn btn-green" onclick="dgLiveRefresh()">↻ Actualiser maintenant</button>
+          <button type="button" class="btn btn-grey" onclick="dgLiveToggleAuto()">⏱️ Auto : <span id="liveAutoLabel">OFF</span></button>
+        </div>
+        <div id="liveBox" style="margin-top:12px"><p class="small">Choisis un événement pour voir le live.</p></div>
+        <div id="liveList"></div>
+      </div>
+    </div>
 
-<!-- VALIDATION -->
-<div id="dg-validation">
-<div class="card">
-<h2>✅ Événements publics à valider — 24h max</h2>
-<p class="small">L'organisateur a soumis une demande avec preuves (contrat salle, contrat artiste, pièce d'identité). Toi seul valides. Après validation, l'événement reçoit le badge <b>Vérifié par KongoTicket</b>.</p>
-<div id="validationList"><p class="small">Chargement...</p></div>
-</div>
-</div>
+    <!-- TOUS LES ÉVÉNEMENTS -->
+    <div id="dg-events" class="hidden">
+      <div class="card">
+        <h2>📅 Tous les événements</h2>
+        <div id="eventsList" style="margin-top:12px"><p class="small">Chargement...</p></div>
+      </div>
+      <div class="card" id="eventDetailCard" style="display:none">
+        <h2>🔍 Détail événement</h2>
+        <div id="eventDetail"></div>
+        <div id="eventBillets"></div>
+      </div>
+    </div>
 
-<!-- LIVE JOUR J -->
-<div id="dg-live" class="hidden">
-<div class="card">
-<h2>📡 Live Jour J — Présents en temps réel</h2>
-<p class="small">Choisis l'événement du jour. Le DG voit qui est entré, sans appeler l'agent. Actualisation auto toutes les 30 secondes.</p>
-<label>Événement du jour</label>
-<select id="liveEventId" onchange="dgLiveRefresh()"><option value="">— Choisis un événement —</option></select>
-<div class="row">
-<button class="btn btn-green" onclick="dgLiveRefresh()">↻ Actualiser maintenant</button>
-<button class="btn btn-grey" onclick="dgLiveToggleAuto()">⏱️ Auto : <span id="liveAutoLabel">OFF</span></button>
-</div>
-<div id="liveBox"><p class="small">Choisis un événement pour voir le live.</p></div>
-<div id="liveList"></div>
-</div>
-</div>
+    <!-- SÉQUESTRE -->
+    <div id="dg-sequestre" class="hidden">
+      <div class="card">
+        <h2>🔒 Séquestre &amp; Versements</h2>
+        <label>ID Événement pour versement / remboursement</label>
+        <input id="versementEventId" placeholder="Colle l'ID événement">
+        <div class="row">
+          <button type="button" class="btn btn-orange" onclick="dgVerserAvant()">📤 Verser 30% avant</button>
+          <button type="button" class="btn btn-bleu" onclick="dgVerserApres()">📤 Verser 70% après</button>
+        </div>
+        <button type="button" class="btn btn-red" onclick="dgRembourser()">↩️ Rembourser tout si annulation</button>
+        <div id="versementMsg"></div>
+        <hr style="margin:16px 0;border:0;border-top:1px solid var(--bordure)">
+        <h3>💰 Historique des paiements (50 derniers)</h3>
+        <div id="paiementsList" style="margin-top:10px"><p class="small">Chargement...</p></div>
+      </div>
+    </div>
 
-<!-- TOUS LES EVENEMENTS -->
-<div id="dg-events" class="hidden">
-<div class="card">
-<h2>📅 Tous les événements</h2>
-<p class="small">Public + Privé. Clique sur un événement pour voir ses billets, photos invités et codes secours.</p>
-<div id="eventsList"><p class="small">Chargement...</p></div>
-</div>
-<div class="card" id="eventDetailCard" style="display:none">
-<h2>🔍 Détail événement</h2>
-<div id="eventDetail"></div>
-<div id="eventBillets"></div>
-</div>
-</div>
+    <!-- CONCIERGE -->
+    <div id="dg-concierge" class="hidden">
+      <div class="card">
+        <h2>🤝 Demandes Concierge +20$</h2>
+        <div id="conciergeList" style="margin-top:12px"><p class="small">Chargement...</p></div>
+      </div>
+    </div>
 
-<!-- SEQUESTRE -->
-<div id="dg-sequestre" class="hidden">
-<div class="card">
-<h2>🔒 Séquestre & Versements</h2>
-<p class="small">Règle : 30% avant événement, 70% après, commissions déduites. Annulation = remboursement complet depuis le séquestre. DG seul peut verser.</p>
-<label>ID Événement pour versement / remboursement</label>
-<input id="versementEventId" placeholder="Colle l'ID événement">
-<div class="row">
-<button class="btn btn-orange" onclick="dgVerserAvant()">📤 Verser 30% avant</button>
-<button class="btn btn-violet" onclick="dgVerserApres()">📤 Verser 70% après</button>
-</div>
-<button class="btn btn-red" onclick="dgRembourser()">↩️ Rembourser tout si annulation — 1 clic</button>
-<div id="versementMsg"></div>
-<p class="small">Le remboursement marque tous les paiements de cet événement comme remboursés dans Supabase. Le vrai renvoi Mobile Money se fait par ton opérateur marchand — garde le reçu.</p>
-<hr>
-<h3>💰 Historique des paiements (derniers 50)</h3>
-<div id="paiementsList"><p class="small">Chargement...</p></div>
-</div>
-</div>
+    <!-- CHECKLIST JOUR J -->
+    <div id="dg-checklist" class="hidden">
+      <div class="card">
+        <h2>📋 Checklist Jour J</h2>
+        <div id="checklistBox" style="margin-top:12px"></div>
+        <div class="row">
+          <button type="button" class="btn btn-grey" onclick="window.print()">🖨️ Imprimer la checklist</button>
+          <button type="button" class="btn btn-orange" onclick="dgChecklistReset()">↻ Tout décocher</button>
+        </div>
+      </div>
+    </div>
 
-<!-- CONCIERGE -->
-<div id="dg-concierge" class="hidden">
-<div class="card">
-<h2>🤝 Demandes Concierge +20$</h2>
-<p class="small">L'organisateur a envoyé sa liste. L'équipe KongoTicket doit envoyer les WhatsApp à sa place. Quand c'est fait, marque comme Terminé.</p>
-<div id="conciergeList"><p class="small">Chargement...</p></div>
-</div>
-</div>
-
-<!-- CHECKLIST JOUR J -->
-<div id="dg-checklist" class="hidden">
-<div class="card">
-<h2>📋 Checklist Jour J — À donner à chaque agent</h2>
-<p class="small">Coche au fur et à mesure. Règle d'or : <b>1 agent = 1 entrée. Jamais d'exception à la porte. Si VERT = laisse passer. Si ORANGE / ROUGE = appelle le DG, ne discute pas.</b></p>
-<div id="checklistBox"></div>
-<div class="row">
-<button class="btn btn-grey" onclick="window.print()">🖨️ Imprimer la checklist</button>
-<button class="btn btn-orange" onclick="dgChecklistReset()">↻ Tout décocher</button>
-</div>
-<p class="small">À imprimer : 1 copie par agent + 1 copie pour le DG. Panneau à l'entrée : "Entrée contrôlée par KongoTicket — 0825888889"</p>
-</div>
-</div>
-
-<!-- CREER -->
-<div id="dg-create" class="hidden">
-<div class="card">
-<h2>➕ Créer un événement — DG seul</h2>
-<p class="small">C'est toi qui crées. Pas de création autonome pour éviter les arnaqueurs. Tu fixes le prix, tu valides.</p>
-<label>Type</label>
-<select id="newType"><option value="public">Public — Client paie</option><option value="prive">Privé — Organisateur paie crédit</option></select>
-<label>Nom événement</label><input id="newNom" placeholder="Ex : Mariage de Sarah & Kevin / Concert Live">
-<div class="row">
-<div><label>Date</label><input id="newDate" value="Samedi 20 Décembre 2026"></div>
-<div><label>Lieu</label><input id="newLieu" value="Gombe, Kinshasa"></div>
-</div>
-<label>Organisateur — Nom</label><input id="newOrgNom" placeholder="Nom complet organisateur">
-<label>Organisateur — Téléphone</label><input id="newOrgTel" placeholder="+243 900 000 000">
-<label>Prix / Crédit — Décris le pack (ex : Pack 300 = 50$)</label><input id="newPrix" placeholder="Pack 300 = 50$">
-<label>Preuves (pour public : contrat salle, contrat artiste, ID — colle les liens ou noms de fichiers)</label><textarea id="newPreuves" placeholder="Contrat salle : ...&#10;Contrat artiste : ...&#10;ID : ..."></textarea>
-<button class="btn btn-violet" onclick="dgCreerEvent()">✅ Créer l'événement</button>
-<div id="createMsg"></div>
-<p class="small">Après création, copie l'ID événement et colle-le dans l'onglet Invitation Privée de index.html pour créer les billets.<br>Contact DG : 0825888889 / 0985924965 / 0808926170</p>
-</div>
-</div>
-
-</div>
+    <!-- CRÉER ÉVÉNEMENT -->
+    <div id="dg-create" class="hidden">
+      <div class="card">
+        <h2>➕ Créer un événement</h2>
+        <label>Type</label>
+        <select id="newType">
+          <option value="public">Public — Client paie</option>
+          <option value="prive">Privé — Organisateur paie crédit</option>
+        </select>
+        <label>Nom événement</label>
+        <input id="newNom" placeholder="Ex : Mariage de Sarah & Kevin / Concert Live">
+        <div class="row">
+          <div><label>Date</label><input id="newDate" value="Samedi 20 Décembre 2026"></div>
+          <div><label>Lieu</label><input id="newLieu" value="Gombe, Kinshasa"></div>
+        </div>
+        <label>Organisateur — Nom</label>
+        <input id="newOrgNom" placeholder="Nom complet organisateur">
+        <label>Organisateur — Téléphone</label>
+        <input id="newOrgTel" placeholder="+243 900 000 000">
+        <label>Pack / Prix</label>
+        <input id="newPrix" placeholder="Ex : Pack 300 = 50$ ou Standard 20 000 CDF">
+        <label>Preuves / Notes</label>
+        <textarea id="newPreuves" placeholder="Contrat salle, contrat artiste, pièce d'identité..."></textarea>
+        <button type="button" class="btn btn-bleu" onclick="dgCreerEvent()">✅ Créer l'événement</button>
+        <div id="createMsg"></div>
+      </div>
+    </div>
+  </div>
 </main>
-<footer>KongoTicket DG Privé — DG seul • PIN + contrôle total • V2.0 DG Dashboard — 10/10<br>
-📞 Contact DG : <a href="https://wa.me/243825888889">0825888889</a> • <a href="https://wa.me/243985924965">0985924965</a> • <a href="https://wa.me/243808926170">0808926170</a></footer>
+
+<footer>
+  Kongo-Ticket by Technova Solution — Kinshasa, RDC •
+  <a href="https://wa.me/243825888889" target="_blank" rel="noopener">0825888889</a> •
+  <a href="https://wa.me/243985924965" target="_blank" rel="noopener">0985924965</a> •
+  <a href="https://wa.me/243808926170" target="_blank" rel="noopener">0808926170</a>
+</footer>
+
 <script type="module">
 import { supabase } from './supabase.js';
 import { calculerSequestre, verser30Avant, verser70Apres, rembourserAnnulation } from './paiements.js';
 
-// ⚠️ CHANGE CE PIN AVANT LA VRAIE MISE EN LIGNE
 const DG_PIN_DEMO = '7890';
-
-// --- NUMÉROS DG KONGOTICKET ---
 const DG_TEL_1 = '0825888889';
-const DG_TEL_2 = '0985924965';
-const DG_TEL_3 = '0808926170';
-const DG_WA_1 = '243825888889';
-const DG_WA_2 = '243985924965';
-const DG_WA_3 = '243808926170';
-function waLink(raw){
-  if(!raw) return null;
-  let n = String(raw).replace(/\D/g,'');
-  if(n.startsWith('0')) n = '243' + n.slice(1);
-  if(n.startsWith('243') && n.length === 12) return 'https://wa.me/' + n;
-  if(n.length === 9) return 'https://wa.me/243' + n;
-  return null;
-}
-function telLinkHTML(raw, label){
-  const link = waLink(raw);
-  if(!link) return (raw || '—');
-  return '<a href="' + link + '" target="_blank">💬 ' + (label || raw) + '</a>';
-}
-// --- V2.0 : helpers 10/10 ---
-function codeSecours(billet){
-  if(billet.code_secours) return String(billet.code_secours);
-  if(billet.code) return String(billet.code).slice(-4);
-  const n = String(billet.numero || '0000');
-  const digits = n.replace(/\D/g,'');
-  return (digits.slice(-4) || '0000').padStart(4,'0');
-}
-function photoHTML(billet){
-  const url = billet.photo_url || billet.photo || billet.avatar_url || '';
-  const nom = (billet.nom_invite || billet.nom || '?').trim();
-  const initial = nom ? nom.charAt(0).toUpperCase() : '?';
-  if(url) return '<div class="avatar"><img src="'+url+'" alt=""></div>';
-  return '<div class="avatar">'+initial+'</div>';
-}
-function estScanne(b){ return !!(b.scanne || b.statut==='scanne' || b.scanne_a); }
-function csvEscape(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }
 
 let ALL_EVENTS = [];
 let ALL_PAIEMENTS = [];
 let ALL_BILLETS = [];
 let LIVE_TIMER = null;
 
-function unlockDG(){
+function escapeHTML(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function waLink(raw) {
+  if (!raw) return null;
+  let n = String(raw).replace(/\D/g, '');
+  if (n.startsWith('0')) n = '243' + n.slice(1);
+  if (n.startsWith('243') && n.length === 12) return 'https://wa.me/' + n;
+  if (n.length === 9) return 'https://wa.me/243' + n;
+  return null;
+}
+
+function telLinkHTML(raw, label) {
+  const link = waLink(raw);
+  const safeLabel = escapeHTML(label || raw || '—');
+  if (!link) return safeLabel;
+  return `<a href="${escapeHTML(link)}" target="_blank" rel="noopener">💬 ${safeLabel}</a>`;
+}
+
+function codeSecours(billet) {
+  if (billet.code_secours) return String(billet.code_secours);
+  const digits = String(billet.numero || '0000').replace(/\D/g, '');
+  return (digits.slice(-4) || '0000').padStart(4, '0');
+}
+
+function photoHTML(billet) {
+  const url = billet.photo_url || '';
+  const nom = (billet.nom_invite || '?').trim();
+  const initial = escapeHTML(nom ? nom.charAt(0).toUpperCase() : '?');
+  if (url) return `<div class="avatar"><img src="${escapeHTML(url)}" alt=""></div>`;
+  return `<div class="avatar">${initial}</div>`;
+}
+
+function estScanne(b) {
+  return Boolean(b.statut === 'scanne' || b.scanne_a);
+}
+
+function csvEscape(v) {
+  return '"' + String(v ?? '').replace(/"/g, '""') + '"';
+}
+
+function unlockDG() {
   const pin = document.getElementById('dgPin').value.trim();
-  if(pin !== DG_PIN_DEMO){
-    document.getElementById('pinMsg').innerHTML='<div class="status status-err">❌ PIN incorrect</div>';
+  if (pin !== DG_PIN_DEMO) {
+    document.getElementById('pinMsg').innerHTML = '<div class="status status-err">❌ PIN incorrect</div>';
     return;
   }
   document.getElementById('lockScreen').classList.add('hidden');
   document.getElementById('dashboard').classList.remove('hidden');
   chargerTout();
 }
-function lockDG(){
+
+function lockDG() {
   document.getElementById('dashboard').classList.add('hidden');
   document.getElementById('lockScreen').classList.remove('hidden');
-  document.getElementById('dgPin').value='';
-  if(LIVE_TIMER){ clearInterval(LIVE_TIMER); LIVE_TIMER=null; }
+  document.getElementById('dgPin').value = '';
+  if (LIVE_TIMER) {
+    clearInterval(LIVE_TIMER);
+    LIVE_TIMER = null;
+  }
 }
-function showDGTab(id,btn){
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  ['validation','live','events','sequestre','concierge','checklist','create'].forEach(t=>{
-    document.getElementById('dg-'+t).classList.toggle('hidden', t!==id);
+
+function showDGTab(id, btn) {
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  ['validation', 'live', 'events', 'sequestre', 'concierge', 'checklist', 'create'].forEach((t) => {
+    document.getElementById('dg-' + t).classList.toggle('hidden', t !== id);
   });
-  if(id==='checklist') renderChecklist();
-  if(id==='live') dgLiveRefresh();
+  if (id === 'checklist') renderChecklist();
+  if (id === 'live') dgLiveRefresh();
 }
 
-async function chargerTout(){
+async function chargerTout() {
   const st = document.getElementById('supabaseStatus');
-  try{
-    const { data: events, error: e1 } = await supabase.from('evenements').select('*').order('cree_a',{ascending:false}).limit(100);
-    if(e1) throw e1;
+  try {
+    const { data: events, error: e1 } = await supabase
+      .from('evenements')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (e1) throw e1;
     ALL_EVENTS = events || [];
-    const { data: billets, error: e2 } = await supabase.from('billets').select('*').limit(1000);
-    if(e2) throw e2;
+
+    const { data: billets, error: e2 } = await supabase
+      .from('billets')
+      .select('*')
+      .limit(1000);
+    if (e2) throw e2;
     ALL_BILLETS = billets || [];
-    const { data: paiements, error: e3 } = await supabase.from('paiements').select('*').order('cree_a',{ascending:false}).limit(50);
-    if(e3) throw e3;
+
+    const { data: paiements, error: e3 } = await supabase
+      .from('paiements')
+      .select('*')
+      .order('paye_a', { ascending: false })
+      .limit(50);
+    if (e3) throw e3;
     ALL_PAIEMENTS = paiements || [];
-    const { data: concierge } = await supabase.from('demandes_concierge').select('*').order('cree_a',{ascending:false}).limit(50);
 
-    st.textContent='✅ Supabase connecté — '+ALL_EVENTS.length+' événements • '+(ALL_BILLETS.length||0)+' billets • '+(ALL_PAIEMENTS.length)+' paiements';
-    st.style.color='#166534';
+    const { data: concierge } = await supabase
+      .from('demandes_concierge')
+      .select('*')
+      .limit(50);
 
-    const totalRev = ALL_PAIEMENTS.filter(p=>p.statut==='paye').reduce((s,p)=>s+(p.montant||0),0);
-    const calc = calculerSequestre(totalRev, ALL_PAIEMENTS.filter(p=>p.statut==='paye').length);
+    st.textContent = `✅ Connecté — ${ALL_EVENTS.length} événements • ${ALL_BILLETS.length} billets • ${ALL_PAIEMENTS.length} paiements`;
+    st.style.color = '#166534';
+
+    const actifsSequestre = ALL_PAIEMENTS.filter((p) => p.statut === 'sequestre' || p.statut === 'verse_avant');
+    const totalSequestre = actifsSequestre.reduce((s, p) => s + Number(p.montant_billet || 0), 0);
+    const revTotal = ALL_PAIEMENTS.filter((p) => p.statut !== 'rembourse').reduce((s, p) => s + Number(p.montant_billet || 0), 0);
+    const nbPayes = ALL_PAIEMENTS.filter((p) => p.statut !== 'rembourse').length;
+    const calc = calculerSequestre(revTotal, nbPayes);
     const scannes = ALL_BILLETS.filter(estScanne).length;
-    document.getElementById('statEvents').textContent = ALL_EVENTS.length;
-    document.getElementById('statEventsDetail').textContent = ALL_EVENTS.filter(e=>e.type==='public').length+' publics • '+ALL_EVENTS.filter(e=>e.type==='prive').length+' privés';
-    document.getElementById('statBillets').textContent = ALL_BILLETS.length;
-    document.getElementById('statBilletsDetail').textContent = scannes+' scannés • '+(ALL_BILLETS.length-scannes)+' restants';
-    document.getElementById('statSequestre').textContent = totalRev.toLocaleString('fr-FR')+' CDF';
-    document.getElementById('statGains').textContent = calc.totalKongoTicket.toLocaleString('fr-FR')+' CDF';
 
-    // Remplir le select Live
+    document.getElementById('statEvents').textContent = ALL_EVENTS.length;
+    document.getElementById('statEventsDetail').textContent =
+      `${ALL_EVENTS.filter((e) => e.type === 'public' || e.mode === 'public').length} publics • ${ALL_EVENTS.filter((e) => e.type === 'prive' || e.mode === 'prive').length} privés`;
+    document.getElementById('statBillets').textContent = ALL_BILLETS.length;
+    document.getElementById('statBilletsDetail').textContent = `${scannes} scannés • ${ALL_BILLETS.length - scannes} restants`;
+    document.getElementById('statSequestre').textContent = `${totalSequestre.toLocaleString('fr-FR')} CDF`;
+    document.getElementById('statGains').textContent = `${calc.totalKongoTicket.toLocaleString('fr-FR')} CDF`;
+
     const sel = document.getElementById('liveEventId');
     const current = sel.value;
-    sel.innerHTML = '<option value="">— Choisis un événement —</option>' + ALL_EVENTS.map(e=>'<option value="'+e.id+'">'+(e.nom||'Sans nom')+' — '+(e.date||'')+'</option>').join('');
-    if(current) sel.value = current;
+    sel.innerHTML = '<option value="">— Choisis un événement —</option>' + ALL_EVENTS.map((e) =>
+      `<option value="${escapeHTML(e.id)}">${escapeHTML(e.nom || 'Sans nom')} — ${escapeHTML(e.date || e.date_event || '')}</option>`
+    ).join('');
+    if (current) sel.value = current;
 
     renderValidation();
     renderEvents();
     renderPaiements();
-    renderConcierge(concierge||[]);
-  }catch(e){
-    st.textContent='❌ Erreur : '+e.message+' — Vérifie supabase.js + schema.sql (tables evenements, billets, paiements, demandes_concierge)';
-    st.style.color='#991B1B';
+    renderConcierge(concierge || []);
+  } catch (e) {
+    st.textContent = `❌ Erreur : ${e.message}`;
+    st.style.color = '#991B1B';
   }
 }
 
-function renderValidation(){
+function renderValidation() {
   const el = document.getElementById('validationList');
-  const enAttente = ALL_EVENTS.filter(e=>e.statut==='en_attente' || e.statut==='demande' || !e.statut);
-  if(enAttente.length===0){ el.innerHTML='<p class="small">✅ Aucune demande en attente. Tout est validé.</p>'; return; }
-  el.innerHTML = enAttente.map(ev=>`
+  const enAttente = ALL_EVENTS.filter((e) => e.statut === 'en_attente' || e.statut === 'demande' || !e.statut);
+  if (enAttente.length === 0) {
+    el.innerHTML = '<p class="small">✅ Aucune demande en attente.</p>';
+    return;
+  }
+  el.innerHTML = enAttente.map((ev) => `
     <div class="event-card">
-      <h3>${ev.nom || 'Sans nom'} <span class="badge badge-warn">EN ATTENTE</span></h3>
-      <p class="small">${ev.date || ''} • ${ev.lieu || ''} • Type : ${ev.type || 'public'} • ID : ${ev.id}</p>
-      <p class="small">Organisateur : ${ev.organisateur_nom || '—'} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
-      <p class="small">Preuves : ${ev.preuves || ev.description || 'Aucune preuve collée'}</p>
+      <h3>${escapeHTML(ev.nom || 'Sans nom')} <span class="badge badge-warn">EN ATTENTE</span></h3>
+      <p class="small">${escapeHTML(ev.date || ev.date_event || '')} • ${escapeHTML(ev.lieu || '')} • ID : ${escapeHTML(ev.id)}</p>
+      <p class="small">Organisateur : ${escapeHTML(ev.organisateur_nom || '—')} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
+      <p class="small">Preuves : ${escapeHTML(ev.preuves || ev.description || 'Aucune preuve renseignée')}</p>
       <div class="row">
-        <button class="btn btn-green" onclick="dgValiderEvent('${ev.id}')">✅ Valider — Badge Vérifié</button>
-        <button class="btn btn-red" onclick="dgRefuserEvent('${ev.id}')">❌ Refuser / Supprimer</button>
+        <button type="button" class="btn btn-green" onclick="dgValiderEvent('${escapeHTML(ev.id)}')">✅ Valider</button>
+        <button type="button" class="btn btn-red" onclick="dgRefuserEvent('${escapeHTML(ev.id)}')">❌ Refuser / Supprimer</button>
       </div>
     </div>
   `).join('');
 }
 
-function renderEvents(){
+function renderEvents() {
   const el = document.getElementById('eventsList');
-  if(ALL_EVENTS.length===0){ el.innerHTML='<p class="small">Aucun événement. Crée-en un dans l\'onglet ➕ Créer événement.</p>'; return; }
-  el.innerHTML = ALL_EVENTS.map(ev=>{
-    const badge = ev.statut==='valide' ? '<span class="badge badge-ok">✅ VALIDÉ — Vérifié</span>' : ev.statut==='refuse' ? '<span class="badge badge-err">❌ REFUSÉ</span>' : '<span class="badge badge-warn">⏳ EN ATTENTE</span>';
-    const billetsEv = ALL_BILLETS.filter(b=>b.evenement_id===ev.id);
+  if (ALL_EVENTS.length === 0) {
+    el.innerHTML = '<p class="small">Aucun événement enregistré.</p>';
+    return;
+  }
+  el.innerHTML = ALL_EVENTS.map((ev) => {
+    const badge = ev.statut === 'valide'
+      ? '<span class="badge badge-ok">✅ VALIDÉ</span>'
+      : ev.statut === 'refuse'
+      ? '<span class="badge badge-err">❌ REFUSÉ</span>'
+      : '<span class="badge badge-warn">⏳ EN ATTENTE</span>';
+    const billetsEv = ALL_BILLETS.filter((b) => b.evenement_id === ev.id);
     const entres = billetsEv.filter(estScanne).length;
-    return `<div class="event-card">
-      <h3>${ev.nom || 'Sans nom'} ${badge}</h3>
-      <p class="small">${ev.date || ''} • ${ev.lieu || ''} • Type : ${ev.type || '—'} • ID : ${ev.id}</p>
-      <p class="small">Organisateur : ${ev.organisateur_nom || '—'} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
-      <p class="small">🎟️ ${billetsEv.length} billets • ✅ ${entres} entrés • ⏳ ${billetsEv.length-entres} restants</p>
-      <div class="row">
-        <button class="btn btn-violet" onclick="dgVoirEvent('${ev.id}')">👁️ Voir billets + photos</button>
-        <button class="btn btn-grey" onclick="dgCopierId('${ev.id}')">📋 Copier ID</button>
+    return `
+      <div class="event-card">
+        <h3>${escapeHTML(ev.nom || 'Sans nom')} ${badge}</h3>
+        <p class="small">${escapeHTML(ev.date || ev.date_event || '')} • ${escapeHTML(ev.lieu || '')} • ID : ${escapeHTML(ev.id)}</p>
+        <p class="small">Organisateur : ${escapeHTML(ev.organisateur_nom || '—')} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
+        <p class="small">🎟️ ${billetsEv.length} billets • ✅ ${entres} entrés • ⏳ ${billetsEv.length - entres} restants</p>
+        <div class="row">
+          <button type="button" class="btn btn-bleu" onclick="dgVoirEvent('${escapeHTML(ev.id)}')">👁️ Voir billets</button>
+          <button type="button" class="btn btn-grey" onclick="dgCopierId('${escapeHTML(ev.id)}')">📋 Copier ID</button>
+        </div>
       </div>
-    </div>`;
+    `;
   }).join('');
 }
-  async function dgVoirEvent(id){
-  const ev = ALL_EVENTS.find(e=>e.id===id);
-  document.getElementById('eventDetailCard').style.display='block';
-  document.getElementById('eventDetail').innerHTML = `<p><b>${ev.nom}</b><br>${ev.date} • ${ev.lieu}<br>ID : ${ev.id}<br>Organisateur : ${ev.organisateur_nom} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}<br><span class="small">Contact DG : ${DG_TEL_1} / ${DG_TEL_2} / ${DG_TEL_3}</span></p>
-  <button class="btn btn-grey" style="width:auto;padding:8px 14px" onclick="dgExportEvent('${ev.id}')">⬇️ Exporter cet événement (CSV)</button>`;
+
+async function dgVoirEvent(id) {
+  const ev = ALL_EVENTS.find((e) => e.id === id) || {};
+  document.getElementById('eventDetailCard').style.display = 'block';
+  document.getElementById('eventDetail').innerHTML = `
+    <p>
+      <b>${escapeHTML(ev.nom || 'Événement')}</b><br>
+      ${escapeHTML(ev.date || ev.date_event || '')} • ${escapeHTML(ev.lieu || '')}<br>
+      ID : ${escapeHTML(id)}<br>
+      Organisateur : ${escapeHTML(ev.organisateur_nom || '—')} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}
+    </p>
+    <button type="button" class="btn btn-grey" style="width:auto;padding:8px 14px" onclick="dgExportEvent('${escapeHTML(id)}')">⬇️ Exporter cet événement (CSV)</button>
+  `;
+
   const { data: billets } = await supabase.from('billets').select('*').eq('evenement_id', id).limit(500);
   const { data: pays } = await supabase.from('paiements').select('*').eq('evenement_id', id).limit(100);
-  const totalPaye = (pays||[]).filter(p=>p.statut==='paye').reduce((s,p)=>s+(p.montant||0),0);
+  const totalPaye = (pays || []).filter((p) => p.statut !== 'rembourse').reduce((s, p) => s + Number(p.montant_total || 0), 0);
   const list = billets || [];
+
   document.getElementById('eventBillets').innerHTML = `
-    <hr><p><b>Billets :</b> ${list.length} • Scannés : ${list.filter(estScanne).length} • Restants : ${list.filter(b=>!estScanne(b)).length}</p>
-    <p><b>Paiements payés :</b> ${totalPaye.toLocaleString('fr-FR')} CDF • ${ (pays||[]).filter(p=>p.statut==='paye').length} paiements</p>
-    <div style="max-height:320px;overflow:auto;margin-top:10px"><table><tr><th>Photo</th><th>Numéro</th><th>Nom</th><th>Code secours</th><th>Scanné</th></tr>${list.slice(0,200).map(b=>`<tr><td>${photoHTML(b)}</td><td>${b.numero}</td><td>${b.nom_invite||b.nom||''}</td><td><b>${codeSecours(b)}</b></td><td>${estScanne(b)?'✅':'—'}</td></tr>`).join('')}</table></div>
-    <p class="small">Code secours : si le QR ne scanne pas, l'agent tape ces 4 chiffres. Photo : si la colonne photo_url est vide dans Supabase, on affiche l'initiale — pour avoir la vraie photo, ajoute la colonne photo_url dans la table billets (voir note en bas).</p>
+    <hr style="margin:14px 0;border:0;border-top:1px solid var(--bordure)">
+    <p><b>Billets :</b> ${list.length} • Scannés : ${list.filter(estScanne).length} • Restants : ${list.filter((b) => !estScanne(b)).length}</p>
+    <p><b>Total encaissé :</b> ${totalPaye.toLocaleString('fr-FR')} CDF</p>
+    <div style="max-height:320px;overflow:auto;margin-top:10px">
+      <table>
+        <tr><th>Photo</th><th>Numéro</th><th>Nom</th><th>Code secours</th><th>Scanné</th></tr>
+        ${list.slice(0, 200).map((b) => `
+          <tr>
+            <td>${photoHTML(b)}</td>
+            <td>${escapeHTML(b.numero)}</td>
+            <td>${escapeHTML(b.nom_invite || '')}</td>
+            <td><b>${escapeHTML(codeSecours(b))}</b></td>
+            <td>${estScanne(b) ? '✅' : '—'}</td>
+          </tr>
+        `).join('')}
+      </table>
+    </div>
   `;
-  document.getElementById('eventDetailCard').scrollIntoView({behavior:'smooth'});
   document.getElementById('versementEventId').value = id;
-  const liveSel = document.getElementById('liveEventId'); if(liveSel) liveSel.value = id;
+  const liveSel = document.getElementById('liveEventId');
+  if (liveSel) liveSel.value = id;
 }
 
-// --- LIVE JOUR J ---
-async function dgLiveRefresh(){
+async function dgLiveRefresh() {
   const id = document.getElementById('liveEventId').value;
   const box = document.getElementById('liveBox');
   const listEl = document.getElementById('liveList');
-  if(!id){ box.innerHTML='<p class="small">Choisis un événement pour voir le live.</p>'; listEl.innerHTML=''; return; }
-  box.innerHTML='<p class="small">⏳ Actualisation...</p>';
-  try{
+  if (!id) {
+    box.innerHTML = '<p class="small">Choisis un événement pour voir le live.</p>';
+    listEl.innerHTML = '';
+    return;
+  }
+  box.innerHTML = '<p class="small">⏳ Actualisation...</p>';
+  try {
     const { data: billets } = await supabase.from('billets').select('*').eq('evenement_id', id).limit(1000);
     const list = billets || [];
     const entres = list.filter(estScanne).length;
     const total = list.length;
-    const pct = total ? Math.round(entres/total*100) : 0;
-    const ev = ALL_EVENTS.find(e=>e.id===id);
+    const pct = total ? Math.round((entres / total) * 100) : 0;
+    const ev = ALL_EVENTS.find((e) => e.id === id);
+
     box.innerHTML = `
-      <h3>${ev ? ev.nom : ''}</h3>
+      <h3>${escapeHTML(ev ? ev.nom : '')}</h3>
       <p class="small">Mis à jour : ${new Date().toLocaleTimeString('fr-FR')} • Contact DG : ${DG_TEL_1}</p>
-      <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
-        <div class="card" style="margin:0;text-align:center"><div class="small">✅ ENTRÉS</div><div class="big" style="color:#16A34A">${entres}</div></div>
-        <div class="card" style="margin:0;text-align:center"><div class="small">⏳ RESTANTS</div><div class="big">${total-entres}</div></div>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:10px">
+        <div class="card" style="margin:0;text-align:center"><div class="small">✅ ENTRÉS</div><div class="big" style="color:#15803D">${entres}</div></div>
+        <div class="card" style="margin:0;text-align:center"><div class="small">⏳ RESTANTS</div><div class="big">${total - entres}</div></div>
         <div class="card" style="margin:0;text-align:center"><div class="small">🎟️ TOTAL</div><div class="big">${total}</div></div>
       </div>
       <div class="progress"><div style="width:${pct}%"></div></div>
-      <p class="small">${pct}% entrés — Si le chiffre ne bouge plus depuis 30 min, appelle l'agent.</p>
+      <p class="small">${pct}% entrés</p>
     `;
+
     const derniers = [...list].filter(estScanne).slice(-10).reverse();
-    listEl.innerHTML = '<h3 style="margin-top:14px">🕐 Derniers entrés</h3>' + (derniers.length ? derniers.map(b=>`<div class="check-item">${photoHTML(b)}<div><b>${b.nom_invite||b.nom||''}</b><br><span class="small">${b.numero} • Code secours ${codeSecours(b)} • ${b.scanne_a ? new Date(b.scanne_a).toLocaleTimeString('fr-FR') : 'scanné'}</span></div></div>`).join('') : '<p class="small">Personne encore entré.</p>');
-  }catch(e){ box.innerHTML='<div class="status status-err">❌ '+e.message+'</div>'; }
-}
-function dgLiveToggleAuto(){
-  if(LIVE_TIMER){ clearInterval(LIVE_TIMER); LIVE_TIMER=null; document.getElementById('liveAutoLabel').textContent='OFF'; }
-  else { LIVE_TIMER=setInterval(dgLiveRefresh, 30000); document.getElementById('liveAutoLabel').textContent='ON — 30s'; dgLiveRefresh(); }
+    listEl.innerHTML = '<h3 style="margin-top:14px">🕐 Derniers entrés</h3>' + (derniers.length
+      ? derniers.map((b) => `
+          <div class="check-item">
+            ${photoHTML(b)}
+            <div>
+              <b>${escapeHTML(b.nom_invite || '')}</b><br>
+              <span class="small">${escapeHTML(b.numero)} • Code secours ${escapeHTML(codeSecours(b))}</span>
+            </div>
+          </div>
+        `).join('')
+      : '<p class="small">Aucune entrée enregistrée pour le moment.</p>');
+  } catch (e) {
+    box.innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
+  }
 }
 
-// --- CHECKLIST JOUR J ---
-const CHECKLIST = [
-  '2h avant : Agent arrivé, téléphone chargé à 100%, power bank + câble + 2ème téléphone chargé',
-  '2h avant : Liste papier imprimée (billets + codes secours) dans la poche',
-  '1h avant : Test scan avec 3 billets test — VERT / ORANGE / ROUGE',
-  'Ouverture : 1 file = 1 agent. Jamais 2 files pour 1 agent.',
-  'Chaque scan : regarder l\'ÉCRAN, pas la personne. VERT = laisse passer.',
-  'ORANGE / ROUGE : ne pas discuter, appeler le DG — 0825888889',
-  'Jamais d\'exception à la porte. Si c\'est un proche du DG, c\'est le DG qui vient le chercher.',
-  'Toutes les 30 min : envoyer au DG "X entrés, Y refusés, tout va bien"',
-  'Fin : bouton Synchroniser, attendre "✅ Envoyé", puis éteindre. Code secret effacé.',
-  'Panneau à l\'entrée : "Entrée contrôlée par KongoTicket — 0825888889"'
-];
-function renderChecklist(){
-  const el = document.getElementById('checklistBox');
-  const saved = JSON.parse(localStorage.getItem('kt_checklist')||'[]');
-  el.innerHTML = CHECKLIST.map((t,i)=>`<label class="check-item"><input type="checkbox" ${saved.includes(i)?'checked':''} onchange="dgChecklistSave()"><span>${t}</span></label>`).join('');
+function dgLiveToggleAuto() {
+  if (LIVE_TIMER) {
+    clearInterval(LIVE_TIMER);
+    LIVE_TIMER = null;
+    document.getElementById('liveAutoLabel').textContent = 'OFF';
+  } else {
+    LIVE_TIMER = setInterval(dgLiveRefresh, 30000);
+    document.getElementById('liveAutoLabel').textContent = 'ON — 30s';
+    dgLiveRefresh();
+  }
 }
-function dgChecklistSave(){
+
+const CHECKLIST = [
+  '2h avant : Agent arrivé, téléphone chargé à 100%, batterie externe + câble prêts',
+  '2h avant : Liste secours / codes secours prête',
+  '1h avant : Test scan effectué (VALIDE / DÉJÀ SCANNÉ / FAUX)',
+  'Ouverture : 1 poste = 1 agent.',
+  'À chaque scan : vérifier le résultat à l\'écran (VERT = entrée, ORANGE/ROUGE = blocage + appel DG).',
+  'Aucune exception à la porte sans validation DG.',
+  'Point régulier toutes les 30 min avec la coordination.',
+  'Clôture : synchroniser les scans puis effacer le code secret local.'
+];
+
+function renderChecklist() {
+  const el = document.getElementById('checklistBox');
+  const saved = JSON.parse(localStorage.getItem('kt_checklist') || '[]');
+  el.innerHTML = CHECKLIST.map((t, i) => `
+    <label class="check-item">
+      <input type="checkbox" ${saved.includes(i) ? 'checked' : ''} onchange="dgChecklistSave()">
+      <span>${escapeHTML(t)}</span>
+    </label>
+  `).join('');
+}
+
+function dgChecklistSave() {
   const boxes = document.querySelectorAll('#checklistBox input[type=checkbox]');
-  const checked = [...boxes].map((b,i)=>b.checked?i:-1).filter(i=>i>=0);
+  const checked = [...boxes].map((b, i) => (b.checked ? i : -1)).filter((i) => i >= 0);
   localStorage.setItem('kt_checklist', JSON.stringify(checked));
 }
-function dgChecklistReset(){ localStorage.removeItem('kt_checklist'); renderChecklist(); }
 
-// --- EXPORT CSV ---
-function dgExportCSV(){
-  if(!ALL_BILLETS.length){ alert('Aucun billet à exporter. Clique d\'abord sur Actualiser tout.'); return; }
-  const rows = [['evenement_id','numero','nom','telephone','statut','scanne','code_secours','signature']];
-  ALL_BILLETS.forEach(b=>rows.push([b.evenement_id||'', b.numero||'', b.nom_invite||b.nom||'', b.telephone||b.numero_tel||'', b.statut||'', estScanne(b)?'OUI':'NON', codeSecours(b), b.signature||'']));
-  const csv = rows.map(r=>r.map(csvEscape).join(';')).join('\n');
-  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kongoticket-billets-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
-}
-function dgExportEvent(id){
-  const list = ALL_BILLETS.filter(b=>b.evenement_id===id);
-  const useList = list.length ? list : [];
-  if(!useList.length){ alert('Aucun billet en mémoire pour cet événement. Clique sur Actualiser tout d\'abord.'); return; }
-  const rows = [['numero','nom','telephone','statut','scanne','code_secours','signature']];
-  useList.forEach(b=>rows.push([b.numero||'', b.nom_invite||b.nom||'', b.telephone||b.numero_tel||'', b.statut||'', estScanne(b)?'OUI':'NON', codeSecours(b), b.signature||'']));
-  const csv = rows.map(r=>r.map(csvEscape).join(';')).join('\n');
-  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kongoticket-'+id.slice(0,8)+'.csv'; a.click();
+function dgChecklistReset() {
+  localStorage.removeItem('kt_checklist');
+  renderChecklist();
 }
 
-function renderPaiements(){
+function dgExportCSV() {
+  if (!ALL_BILLETS.length) {
+    alert('Aucun billet à exporter. Clique d\'abord sur Actualiser tout.');
+    return;
+  }
+  const rows = [['evenement_id', 'numero', 'nom', 'telephone', 'statut', 'scanne', 'code_secours', 'signature']];
+  ALL_BILLETS.forEach((b) => rows.push([
+    b.evenement_id || '', b.numero || '', b.nom_invite || '', b.telephone || '',
+    b.statut || '', estScanne(b) ? 'OUI' : 'NON', codeSecours(b), b.signature || ''
+  ]));
+  const csv = rows.map((r) => r.map(csvEscape).join(';')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `kongoticket-billets-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+}
+
+function dgExportEvent(id) {
+  const list = ALL_BILLETS.filter((b) => b.evenement_id === id);
+  if (!list.length) {
+    alert('Aucun billet trouvé pour cet événement.');
+    return;
+  }
+  const rows = [['numero', 'nom', 'telephone', 'statut', 'scanne', 'code_secours', 'signature']];
+  list.forEach((b) => rows.push([
+    b.numero || '', b.nom_invite || '', b.telephone || '',
+    b.statut || '', estScanne(b) ? 'OUI' : 'NON', codeSecours(b), b.signature || ''
+  ]));
+  const csv = rows.map((r) => r.map(csvEscape).join(';')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `kongoticket-${id.slice(0, 8)}.csv`;
+  a.click();
+}
+
+function renderPaiements() {
   const el = document.getElementById('paiementsList');
-  if(ALL_PAIEMENTS.length===0){ el.innerHTML='<p class="small">Aucun paiement pour l\'instant.</p>'; return; }
-  el.innerHTML = `<table><tr><th>Montant</th><th>Opérateur</th><th>Numéro</th><th>Statut</th><th>Événement</th></tr>${ALL_PAIEMENTS.map(p=>`<tr><td>${(p.montant||0).toLocaleString('fr-FR')} CDF</td><td>${p.operateur||''}</td><td>${telLinkHTML(p.numero_tel, p.numero_tel)}</td><td>${p.statut==='paye'?'✅ paye':p.statut||''}</td><td style="font-size:11px">${p.evenement_id||''}</td></tr>`).join('')}</table>`;
+  if (ALL_PAIEMENTS.length === 0) {
+    el.innerHTML = '<p class="small">Aucun paiement enregistré.</p>';
+    return;
+  }
+  el.innerHTML = `
+    <table>
+      <tr><th>Montant</th><th>Opérateur</th><th>Numéro</th><th>Statut</th><th>Événement</th></tr>
+      ${ALL_PAIEMENTS.map((p) => `
+        <tr>
+          <td>${Number(p.montant_total || p.montant || 0).toLocaleString('fr-FR')} CDF</td>
+          <td>${escapeHTML(p.operateur || '')}</td>
+          <td>${telLinkHTML(p.numero_payeur || p.numero_tel, p.numero_payeur || p.numero_tel)}</td>
+          <td>${escapeHTML(p.statut || '')}</td>
+          <td style="font-size:11px">${escapeHTML(p.evenement_id || '')}</td>
+        </tr>
+      `).join('')}
+    </table>
+  `;
 }
 
-function renderConcierge(list){
+function renderConcierge(list) {
   const el = document.getElementById('conciergeList');
-  if(list.length===0){ el.innerHTML='<p class="small">Aucune demande Concierge.</p>'; return; }
-  el.innerHTML = list.map(d=>`
+  if (list.length === 0) {
+    el.innerHTML = '<p class="small">Aucune demande Concierge.</p>';
+    return;
+  }
+  el.innerHTML = list.map((d) => `
     <div class="event-card">
-      <h3>Concierge — ${d.organisateur_nom||'—'} <span class="badge ${d.statut==='termine'?'badge-ok':'badge-warn'}">${d.statut||'en_attente'}</span></h3>
-      <p class="small">Événement : ${d.evenement_id} • ${d.nb_invites} invités • ${d.nb_valides} valides • Prix : ${d.prix}$</p>
+      <h3>Concierge — ${escapeHTML(d.organisateur_nom || '—')} <span class="badge ${d.statut === 'termine' ? 'badge-ok' : 'badge-warn'}">${escapeHTML(d.statut || 'en_attente')}</span></h3>
+      <p class="small">Événement : ${escapeHTML(d.evenement_id)} • ${escapeHTML(d.nb_invites)} invités • ${escapeHTML(d.nb_valides)} valides • ${escapeHTML(d.prix)}$</p>
       <p class="small">Organisateur : ${telLinkHTML(d.organisateur_tel, d.organisateur_tel)}</p>
-      <p class="small" style="white-space:pre-line;background:#F9FAFB;padding:10px;border-radius:10px;margin-top:8px">${(d.liste_texte||'').slice(0,500)}</p>
+      <p class="small" style="white-space:pre-line;background:#F8FAFC;padding:10px;border-radius:10px;margin-top:8px">${escapeHTML((d.liste_texte || '').slice(0, 500))}</p>
       <div class="row">
-        <button class="btn btn-orange" onclick="dgConciergeStatut('${d.id}','en_cours')">▶️ En cours</button>
-        <button class="btn btn-green" onclick="dgConciergeStatut('${d.id}','termine')">✅ Terminé</button>
+        <button type="button" class="btn btn-orange" onclick="dgConciergeStatut('${escapeHTML(d.id)}', 'en_cours')">▶️ En cours</button>
+        <button type="button" class="btn btn-green" onclick="dgConciergeStatut('${escapeHTML(d.id)}', 'termine')">✅ Terminé</button>
       </div>
     </div>
   `).join('');
 }
 
-async function dgValiderEvent(id){
-  if(!confirm('Valider cet événement ? Il recevra le badge Vérifié par KongoTicket.')) return;
-  const { error } = await supabase.from('evenements').update({ statut:'valide' }).eq('id', id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  alert('✅ Événement validé — Badge Vérifié');
+async function dgValiderEvent(id) {
+  if (!confirm('Valider cet événement ?')) return;
+  const { error } = await supabase.from('evenements').update({ statut: 'valide' }).eq('id', id);
+  if (error) { alert('Erreur : ' + error.message); return; }
   chargerTout();
 }
-async function dgRefuserEvent(id){
-  if(!confirm('Refuser / Supprimer cet événement ? Cette action est définitive.')) return;
+
+async function dgRefuserEvent(id) {
+  if (!confirm('Refuser / Supprimer cet événement ?')) return;
   const { error } = await supabase.from('evenements').delete().eq('id', id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  alert('❌ Événement supprimé');
+  if (error) { alert('Erreur : ' + error.message); return; }
   chargerTout();
 }
-async function dgCopierId(id){ try{ await navigator.clipboard.writeText(id); alert('ID copié : '+id); }catch(e){ prompt('Copie cet ID :', id); } }
-async function dgConciergeStatut(id, statut){
+
+async function dgCopierId(id) {
+  try {
+    await navigator.clipboard.writeText(id);
+    alert('ID copié : ' + id);
+  } catch (_) {
+    prompt('Copie cet ID :', id);
+  }
+}
+
+async function dgConciergeStatut(id, statut) {
   const { error } = await supabase.from('demandes_concierge').update({ statut }).eq('id', id);
-  if(error){ alert('Erreur : '+error.message); return; }
+  if (error) { alert('Erreur : ' + error.message); return; }
   chargerTout();
 }
-async function dgCreerEvent(){
-  const nom=document.getElementById('newNom').value.trim();
-  if(!nom){ document.getElementById('createMsg').innerHTML='<div class="status status-err">❌ Mets un nom d\'événement</div>'; return; }
+
+async function dgCreerEvent() {
+  const nom = document.getElementById('newNom').value.trim();
+  if (!nom) {
+    document.getElementById('createMsg').innerHTML = '<div class="status status-err">❌ Renseigne un nom d\'événement</div>';
+    return;
+  }
   const payload = {
     nom,
     type: document.getElementById('newType').value,
@@ -529,43 +698,74 @@ async function dgCreerEvent(){
     lieu: document.getElementById('newLieu').value,
     organisateur_nom: document.getElementById('newOrgNom').value,
     organisateur_tel: document.getElementById('newOrgTel').value,
-    description: (document.getElementById('newPrix').value||'') + ' | Preuves : ' + (document.getElementById('newPreuves').value||''),
+    description: `${document.getElementById('newPrix').value || ''} | Preuves : ${document.getElementById('newPreuves').value || ''}`,
     statut: 'valide'
   };
   const { data, error } = await supabase.from('evenements').insert([payload]).select().single();
-  if(error){ document.getElementById('createMsg').innerHTML='<div class="status status-err">❌ '+error.message+'</div>'; return; }
-  document.getElementById('createMsg').innerHTML='<div class="status status-ok">✅ Événement créé ! ID : <b>'+data.id+'</b><br>Copie cet ID et colle-le dans index.html → onglet Invitation Privée pour créer les billets.</div>';
-  chargerTout();
-}
-async function dgVerserAvant(){
-  const id=document.getElementById('versementEventId').value.trim();
-  if(!id){ document.getElementById('versementMsg').innerHTML='<div class="status status-err">❌ Colle l\'ID événement</div>'; return; }
-  try{
-    const c=await verser30Avant(supabase, id);
-    document.getElementById('versementMsg').innerHTML='<div class="status status-ok">✅ 30% versé : '+c.avant30.toLocaleString('fr-FR')+' CDF. Reste : '+c.apres70.toLocaleString('fr-FR')+' CDF.</div>';
-    chargerTout();
-  }catch(e){ document.getElementById('versementMsg').innerHTML='<div class="status status-err">❌ '+e.message+'</div>'; }
-}
-async function dgVerserApres(){
-  const id=document.getElementById('versementEventId').value.trim();
-  if(!id){ document.getElementById('versementMsg').innerHTML='<div class="status status-err">❌ Colle l\'ID événement</div>'; return; }
-  try{
-    const c=await verser70Apres(supabase, id);
-    document.getElementById('versementMsg').innerHTML='<div class="status status-ok">✅ 70% versé : '+c.apres70.toLocaleString('fr-FR')+' CDF. Commissions : '+c.commission.toLocaleString('fr-FR')+' + '+c.technique.toLocaleString('fr-FR')+' CDF.</div>';
-    chargerTout();
-  }catch(e){ document.getElementById('versementMsg').innerHTML='<div class="status status-err">❌ '+e.message+'</div>'; }
-}
-async function dgRembourser(){
-  const id=document.getElementById('versementEventId').value.trim();
-  if(!id){ document.getElementById('versementMsg').innerHTML='<div class="status status-err">❌ Colle l\'ID événement</div>'; return; }
-  if(!confirm('Rembourser tous les clients de cet événement ? Cette action marque tous les paiements comme remboursés.')) return;
-  const r=await rembourserAnnulation(supabase, id);
-  document.getElementById('versementMsg').innerHTML='<div class="status status-ok">✅ '+r.rembourses+' clients remboursés, '+r.montantTotal.toLocaleString('fr-FR')+' CDF. Envoie ensuite les remboursements Mobile Money depuis ton compte marchand et garde les reçus.</div>';
+  if (error) {
+    document.getElementById('createMsg').innerHTML = `<div class="status status-err">❌ ${escapeHTML(error.message)}</div>`;
+    return;
+  }
+  document.getElementById('createMsg').innerHTML = `<div class="status status-ok">✅ Événement créé — ID : <b>${escapeHTML(data.id)}</b></div>`;
   chargerTout();
 }
 
-window.unlockDG=unlockDG;window.lockDG=lockDG;window.showDGTab=showDGTab;window.chargerTout=chargerTout;window.dgValiderEvent=dgValiderEvent;window.dgRefuserEvent=dgRefuserEvent;window.dgVoirEvent=dgVoirEvent;window.dgCopierId=dgCopierId;window.dgConciergeStatut=dgConciergeStatut;window.dgCreerEvent=dgCreerEvent;window.dgVerserAvant=dgVerserAvant;window.dgVerserApres=dgVerserApres;window.dgRembourser=dgRembourser;window.dgLiveRefresh=dgLiveRefresh;window.dgLiveToggleAuto=dgLiveToggleAuto;window.dgChecklistSave=dgChecklistSave;window.dgChecklistReset=dgChecklistReset;window.dgExportCSV=dgExportCSV;window.dgExportEvent=dgExportEvent;
-document.getElementById('dgPin').addEventListener('keydown', e=>{ if(e.key==='Enter') unlockDG(); });
+async function dgVerserAvant() {
+  const id = document.getElementById('versementEventId').value.trim();
+  if (!id) {
+    document.getElementById('versementMsg').innerHTML = '<div class="status status-err">❌ Colle l\'ID événement</div>';
+    return;
+  }
+  try {
+    const c = await verser30Avant(supabase, id);
+    document.getElementById('versementMsg').innerHTML = `<div class="status status-ok">✅ 30% versé : ${c.avant30.toLocaleString('fr-FR')} CDF (reste ${c.apres70.toLocaleString('fr-FR')} CDF).</div>`;
+    chargerTout();
+  } catch (e) {
+    document.getElementById('versementMsg').innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
+  }
+}
+
+async function dgVerserApres() {
+  const id = document.getElementById('versementEventId').value.trim();
+  if (!id) {
+    document.getElementById('versementMsg').innerHTML = '<div class="status status-err">❌ Colle l\'ID événement</div>';
+    return;
+  }
+  try {
+    const c = await verser70Apres(supabase, id);
+    document.getElementById('versementMsg').innerHTML = `<div class="status status-ok">✅ 70% versé : ${c.apres70.toLocaleString('fr-FR')} CDF.</div>`;
+    chargerTout();
+  } catch (e) {
+    document.getElementById('versementMsg').innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
+  }
+}
+
+async function dgRembourser() {
+  const id = document.getElementById('versementEventId').value.trim();
+  if (!id) {
+    document.getElementById('versementMsg').innerHTML = '<div class="status status-err">❌ Colle l\'ID événement</div>';
+    return;
+  }
+  if (!confirm('Confirmer le remboursement de tous les paiements liés à cet événement ?')) return;
+  try {
+    const r = await rembourserAnnulation(supabase, id);
+    document.getElementById('versementMsg').innerHTML = `<div class="status status-ok">✅ ${r.rembourses} paiements marqués remboursés (${r.montantTotal.toLocaleString('fr-FR')} CDF).</div>`;
+    chargerTout();
+  } catch (e) {
+    document.getElementById('versementMsg').innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
+  }
+}
+
+Object.assign(window, {
+  unlockDG, lockDG, showDGTab, chargerTout, dgValiderEvent, dgRefuserEvent,
+  dgVoirEvent, dgCopierId, dgConciergeStatut, dgCreerEvent, dgVerserAvant,
+  dgVerserApres, dgRembourser, dgLiveRefresh, dgLiveToggleAuto,
+  dgChecklistSave, dgChecklistReset, dgExportCSV, dgExportEvent
+});
+
+document.getElementById('dgPin').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') unlockDG();
+});
 </script>
 </body>
 </html>
