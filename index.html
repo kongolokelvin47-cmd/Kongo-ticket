@@ -178,6 +178,62 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 28px; }
 .grid { display: grid; gap: 18px; }
 @media (min-width: 880px) { .grid { grid-template-columns: 1fr 1fr; } }
 
+/* Fil d'accueil des événements publics */
+.feed-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin-top: 12px;
+  align-items: center;
+}
+@media (max-width: 640px) { .feed-toolbar { grid-template-columns: 1fr; } }
+.feed-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+@media (max-width: 960px) { .feed-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .feed-grid { grid-template-columns: 1fr; } }
+.event-card {
+  border: 1.5px solid var(--bordure);
+  border-radius: 14px;
+  padding: 14px;
+  background: #F8FAFC;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.event-card.selected {
+  border-color: var(--bleu-royal);
+  background: #EFF6FF;
+}
+.event-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #DBEAFE;
+  color: var(--bleu-royal);
+}
+.event-title { font-size: 17px; font-weight: 900; color: var(--texte); margin-top: 6px; }
+.event-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.event-prices {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--bleu-royal);
+  background: var(--blanc);
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--bordure);
+}
+
 label { font-weight: 700; font-size: 13px; display: block; margin: 12px 0 4px; color: var(--texte); }
 input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 15px; background: var(--blanc); color: var(--texte); }
 textarea { min-height: 110px; }
@@ -188,6 +244,7 @@ textarea { min-height: 110px; }
 .chip.active { background: var(--bleu-royal); color: var(--blanc); border-color: var(--bleu-royal); }
 
 .btn { width: 100%; border: 0; padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 10px; }
+.btn-sm { width: auto; margin-top: 0; padding: 9px 14px; font-size: 13px; }
 .btn-bleu { background: var(--bleu-royal); color: var(--blanc); }
 .btn-orange { background: linear-gradient(90deg, var(--orange-vif), var(--orange-fonce)); color: var(--blanc); }
 .btn-green { background: #15803D; color: var(--blanc); }
@@ -233,7 +290,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a href="#" class="brand" onclick="showTab('prive', document.querySelector('.nav-btn')); return false;">
+    <a href="#" class="brand" onclick="showTab('public', document.querySelectorAll('.nav-btn')[1]); return false;">
       <div class="brand-qr">QR</div>
       <div>
         <div class="brand-title">Kongo-Ticket</div>
@@ -242,8 +299,8 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </a>
 
     <nav class="topnav" aria-label="Navigation principale">
-      <button type="button" class="nav-btn active" onclick="showTab('prive', this)">Invitation Privée</button>
-      <button type="button" class="nav-btn" onclick="showTab('public', this)">Événement Public</button>
+      <button type="button" class="nav-btn" onclick="showTab('prive', this)">Invitation Privée</button>
+      <button type="button" class="nav-btn active" onclick="showTab('public', this)">Événements Publics</button>
       <button type="button" class="nav-btn" onclick="showTab('scanner', this)">Scanner Agent</button>
       <button type="button" class="nav-btn" onclick="showTab('aide', this)">Aide</button>
     </nav>
@@ -296,10 +353,10 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     <div class="dual-card dual-public">
       <div>
         <h2>Événements Publics</h2>
-        <p>Concerts, matchs, cérémonies, combats et spectacles avec billetterie structurée et contrôle d'entrée rapide.</p>
+        <p>Parcourez les événements publics disponibles et achetez votre billet (Standard ou VIP) directement sur la plateforme.</p>
       </div>
       <button type="button" class="dual-btn" onclick="showTab('public', document.querySelectorAll('.nav-btn')[1])">
-        Réserver maintenant →
+        Voir le fil & acheter →
       </button>
     </div>
 
@@ -321,7 +378,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
   </div>
 
   <!-- INVITATION PRIVÉE -->
-  <div id="tab-prive">
+  <div id="tab-prive" class="hidden">
     <div class="grid">
       <div class="card">
         <h2>🎉 Créer une invitation privée</h2>
@@ -435,11 +492,42 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
-  <!-- ÉVÉNEMENT PUBLIC -->
-  <div id="tab-public" class="hidden">
-    <div class="grid">
+  <!-- ÉVÉNEMENTS PUBLICS (FIL D'ACCUEIL + ACHAT DIRECT) -->
+  <div id="tab-public">
+    <div class="card" id="publicFeedSection">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <h2>🎟️ Fil des Événements Publics</h2>
+          <p class="small">Choisis un événement public et achète ton billet directement sur la plateforme.</p>
+        </div>
+        <button type="button" class="btn btn-light btn-sm" onclick="chargerEvenementsPublics()">↻ Actualiser la liste</button>
+      </div>
+
+      <div class="feed-toolbar">
+        <input id="feedSearch" placeholder="Rechercher un événement ou un lieu (ex: Stade des Martyrs, Concert...)" oninput="renderFeed()">
+        <span class="small" id="feedCount">Chargement...</span>
+      </div>
+
+      <div class="feed-filters" id="feedFilters">
+        <button type="button" class="chip active" onclick="setFeedCategory('Tous', this)">Tous</button>
+        <button type="button" class="chip" onclick="setFeedCategory('Concert', this)">Concerts</button>
+        <button type="button" class="chip" onclick="setFeedCategory('Match', this)">Matchs</button>
+        <button type="button" class="chip" onclick="setFeedCategory('Cérémonie', this)">Cérémonies</button>
+        <button type="button" class="chip" onclick="setFeedCategory('Combat', this)">Combats</button>
+        <button type="button" class="chip" onclick="setFeedCategory('Spectacle', this)">Spectacles</button>
+      </div>
+
+      <div class="feed-grid" id="publicFeedGrid"></div>
+    </div>
+
+    <div class="grid" id="publicBuySection">
       <div class="card">
-        <h2>🎤 Événement Public</h2>
+        <h2>💳 Acheter un billet — Événement Public</h2>
+        <p class="small">Sélectionne un événement dans le fil ci-dessus ou ajuste les paramètres ci-dessous.</p>
+
+        <label>ID Événement sélectionné (Supabase)</label>
+        <input id="pubEventId" placeholder="Sélectionné automatiquement depuis le fil (ou vide pour démo)" oninput="updatePublic()">
+
         <label>Nom de l'événement</label>
         <input id="pubName" value="Concert Live à Kinshasa" oninput="updatePublic()">
 
@@ -458,16 +546,16 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
           <div><label>Qté VIP</label><input type="number" id="vipQty" value="50" oninput="updatePublic()"></div>
         </div>
 
-        <p style="margin-top:12px">
-          Capacité : <b id="pubCap">350</b> | Revenu billets : <b id="pubRev">8 500 000 CDF</b><br>
-          <span class="small">Commission 10% + 2,5% après événement. Séquestre 30% / 70%. Frais service 1 000 CDF / billet.</span><br>
-          Revenu Kongo-Ticket : <b id="pubComm">1 412 500 CDF</b> | Organisateur net : <b id="pubNet">7 437 500 CDF</b><br>
-          Séquestre : <b id="pubAvant">2 231 250 CDF avant</b> | <b id="pubApres">5 206 500 CDF après</b>
+        <p class="small" style="margin-top:10px">
+          Capacité : <b id="pubCap">350</b> • Revenu estimé : <b id="pubRev">8 500 000 CDF</b> • Séquestre : <b id="pubAvant">2 231 250 CDF avant</b> / <b id="pubApres">5 206 500 CDF après</b>
         </p>
 
         <hr>
-        <h3>💳 Acheter un billet — Mobile Money</h3>
-        <label>Catégorie</label>
+        <h3>Finaliser l'achat</h3>
+        <label>Nom complet de l'acheteur / participant</label>
+        <input id="payNomClient" placeholder="Ex: Patrick Mukendi" value="Participant Kongo-Ticket">
+
+        <label>Catégorie de billet</label>
         <select id="payCategorie" onchange="updatePublic()">
           <option value="standard">Standard</option>
           <option value="vip">VIP</option>
@@ -484,7 +572,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         </select>
 
         <div id="payResume" class="status status-warn">Choisis une catégorie pour voir le total.</div>
-        <button type="button" class="btn btn-green" onclick="payerBillet()">💳 Payer par Mobile Money</button>
+        <button type="button" class="btn btn-green" onclick="payerBillet()">💳 Payer & obtenir mon billet signé</button>
         <div id="payMsg"></div>
       </div>
 
@@ -494,16 +582,17 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
           <div class="preview-bg concert"></div>
           <div class="preview-inner">
             <span style="background:#FFFFFF;color:#08328E;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800">BILLET PUBLIC — Vérifié</span>
-            <h3 id="pPubName" style="margin-top:10px;font-size:24px">Concert Live</h3>
+            <h3 id="pPubName" style="margin-top:10px;font-size:24px">Concert Live à Kinshasa</h3>
             <p id="pPubMeta"></p>
             <p style="margin-top:8px">Standard : <b id="pStd"></b> | VIP : <b id="pVip"></b></p>
 
             <div class="qr">
               <b>QR CODE</b>
               <div class="qr-box"></div>
-              <b>KTG-2026-2001</b><br>
-              <span class="small">Signature B7K9-X2M8-Y4Q1</span><br>
-              <span class="small">Code secours : <b>2001</b></span>
+              <b id="pPubCode">KTG-2026-2001</b><br>
+              <span class="small" id="pPubSign">Signature B7K9-X2M8-Y4Q1</span><br>
+              <span class="small" id="pPubQrContent" style="word-break:break-all">Contenu QR : KTG-2026-2001|B7K9-X2M8-Y4Q1</span><br>
+              <span class="small">Code secours : <b id="pPubSecours">2001</b></span>
             </div>
 
             <div class="row" style="margin-top:12px">
@@ -600,7 +689,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
 <section class="trust-strip">
   <div class="trust-inner">
-    <div class="trust-item">✅ Paiement Mobile Money manuel via WhatsApp</div>
+    <div class="trust-item">✅ Paiement Mobile Money via Kongo-Ticket</div>
     <div class="trust-item">⚡ Accès rapide sur tous vos appareils</div>
     <div class="trust-item">🎧 Assistance DG via WhatsApp : 0825888889, 0808926170</div>
     <div class="trust-item">🤝 Une solution fiable de Technova Solution</div>
@@ -638,6 +727,8 @@ let scanCooldown = false;
 let currentType = 'Mariage';
 let valide = 0, fraude = 0, rest = 350;
 let dernierBillet = null;
+let publicEventsCache = [];
+let feedCategory = 'Tous';
 
 function escapeHTML(str) {
   return String(str ?? '')
@@ -747,6 +838,125 @@ function showTab(id, btn) {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== id);
   });
   if (id !== 'scanner') stopCamera();
+  if (id === 'public') chargerEvenementsPublics();
+}
+
+// --- FIL DES ÉVÉNEMENTS PUBLICS ---
+function normaliserEvenementPublic(row) {
+  return {
+    id: row.id || '',
+    nom: row.nom || row.titre || 'Événement Public',
+    categorie: row.categorie || row.sous_type || 'Concert',
+    date: row.date_evenement || row.date || 'Date à confirmer',
+    lieu: row.lieu || 'Kinshasa, RDC',
+    prixStandard: Number(row.prix_standard ?? row.std_price ?? 20000),
+    qteStandard: Number(row.qte_standard ?? row.std_qty ?? 300),
+    prixVip: Number(row.prix_vip ?? row.vip_price ?? 50000),
+    qteVip: Number(row.qte_vip ?? row.vip_qty ?? 50)
+  };
+}
+
+async function chargerEvenementsPublics() {
+  const grid = document.getElementById('publicFeedGrid');
+  const countEl = document.getElementById('feedCount');
+  countEl.textContent = 'Chargement...';
+  try {
+    const { data, error } = await supabase.from('evenements').select('*');
+    if (error) throw error;
+    const publics = (data || [])
+      .filter((r) => {
+        const typeVal = String(r.type || r.mode || 'public').toLowerCase();
+        const statutVal = String(r.statut || 'actif').toLowerCase();
+        return typeVal.includes('public') && statutVal !== 'annule';
+      })
+      .map(normaliserEvenementPublic);
+
+    publicEventsCache = publics;
+    renderFeed();
+  } catch (_) {
+    publicEventsCache = [];
+    renderFeed();
+  }
+}
+
+function setFeedCategory(cat, el) {
+  feedCategory = cat;
+  document.querySelectorAll('#feedFilters .chip').forEach((c) => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderFeed();
+}
+
+function renderFeed() {
+  const q = String(document.getElementById('feedSearch')?.value || '').trim().toLowerCase();
+  const selectedId = String(document.getElementById('pubEventId')?.value || '').trim();
+  const grid = document.getElementById('publicFeedGrid');
+  const countEl = document.getElementById('feedCount');
+
+  const filtered = publicEventsCache.filter((ev) => {
+    const matchCat =
+      feedCategory === 'Tous' ||
+      String(ev.categorie).toLowerCase().includes(feedCategory.toLowerCase()) ||
+      String(ev.nom).toLowerCase().includes(feedCategory.toLowerCase());
+    const matchQuery =
+      !q ||
+      ev.nom.toLowerCase().includes(q) ||
+      ev.lieu.toLowerCase().includes(q) ||
+      ev.date.toLowerCase().includes(q);
+    return matchCat && matchQuery;
+  });
+
+  countEl.textContent = `${filtered.length} événement(s) public(s)`;
+
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <div class="event-card" style="grid-column:1/-1">
+        <div>
+          <span class="event-tag">Info</span>
+          <div class="event-title">Aucun événement public trouvé dans la base</div>
+          <div class="event-meta">Tu peux créer un événement public dans l'Espace DG ou utiliser le formulaire d'achat ci-dessous en mode démo.</div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((ev) => {
+    const isSel = selectedId && ev.id === selectedId;
+    return `
+      <div class="event-card ${isSel ? 'selected' : ''}">
+        <div>
+          <span class="event-tag">${escapeHTML(ev.categorie)}</span>
+          <div class="event-title">${escapeHTML(ev.nom)}</div>
+          <div class="event-meta">📅 ${escapeHTML(ev.date)}<br>📍 ${escapeHTML(ev.lieu)}</div>
+        </div>
+        <div>
+          <div class="event-prices">
+            <span>Std: ${ev.prixStandard.toLocaleString('fr-FR')} CDF</span>
+            <span>VIP: ${ev.prixVip.toLocaleString('fr-FR')} CDF</span>
+          </div>
+          <button type="button" class="btn btn-orange" onclick="selectionnerEvenementPublic('${escapeHTML(ev.id)}')">
+            🎟️ Acheter un billet
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectionnerEvenementPublic(eventId) {
+  const ev = publicEventsCache.find((item) => item.id === eventId);
+  if (!ev) return;
+  document.getElementById('pubEventId').value = ev.id;
+  document.getElementById('pubName').value = ev.nom;
+  document.getElementById('pubDate').value = ev.date;
+  document.getElementById('pubPlace').value = ev.lieu;
+  document.getElementById('stdPrice').value = ev.prixStandard;
+  document.getElementById('stdQty').value = ev.qteStandard;
+  document.getElementById('vipPrice').value = ev.prixVip;
+  document.getElementById('vipQty').value = ev.qteVip;
+  updatePublic();
+  renderFeed();
+  document.getElementById('publicBuySection').scrollIntoView({ behavior: 'smooth' });
 }
 
 function setType(t, el) {
@@ -961,8 +1171,6 @@ function updatePublic() {
   const calc = calculerSequestre(rev, cap);
   document.getElementById('pubCap').textContent = cap;
   document.getElementById('pubRev').textContent = `${rev.toLocaleString('fr-FR')} CDF`;
-  document.getElementById('pubComm').textContent = `${calc.totalKongoTicket.toLocaleString('fr-FR')} CDF`;
-  document.getElementById('pubNet').textContent = `${calc.netOrganisateur.toLocaleString('fr-FR')} CDF`;
   document.getElementById('pubAvant').textContent = `${calc.avant30.toLocaleString('fr-FR')} CDF avant`;
   document.getElementById('pubApres').textContent = `${calc.apres70.toLocaleString('fr-FR')} CDF après`;
   document.getElementById('pPubName').textContent = document.getElementById('pubName').value;
@@ -973,6 +1181,66 @@ function updatePublic() {
   const prix = cat === 'vip' ? vp : sp;
   const tot = calculerTotalClient(prix);
   document.getElementById('payResume').textContent = `Billet ${cat.toUpperCase()} : ${tot.prixBillet.toLocaleString('fr-FR')} CDF + Frais ${tot.fraisService.toLocaleString('fr-FR')} CDF = Total ${tot.totalAPayer.toLocaleString('fr-FR')} CDF`;
+}
+
+async function payerBillet() {
+  const eventId = document.getElementById('pubEventId').value.trim();
+  const cat = document.getElementById('payCategorie').value;
+  const numero = document.getElementById('payNumero').value.trim();
+  const operateur = document.getElementById('payOperateur').value;
+  const nomClient = document.getElementById('payNomClient').value.trim() || 'Participant';
+  const prix = cat === 'vip'
+    ? parseInt(document.getElementById('vipPrice').value || 0, 10)
+    : parseInt(document.getElementById('stdPrice').value || 0, 10);
+  const tot = calculerTotalClient(prix);
+  const msg = document.getElementById('payMsg');
+
+  msg.innerHTML = `<div class="status status-warn">⏳ Demande de paiement ${escapeHTML(operateur)}...</div>`;
+  const res = await demanderPaiement({
+    numeroTel: numero,
+    montant: tot.totalAPayer,
+    operateur,
+    evenementId: eventId || null,
+    billetId: null,
+    nomClient
+  });
+  if (!res.ok) {
+    msg.innerHTML = `<div class="status status-err">❌ ${escapeHTML(res.message)}</div>`;
+    return;
+  }
+
+  let billetGenere = null;
+  if (eventId) {
+    try {
+      billetGenere = await creerBillet(eventId, nomClient, numero, cat, prix);
+      const secours = codeSecoursDepuisNumero(billetGenere.numero);
+      try {
+        await supabase.from('billets').update({ code_secours: secours }).eq('id', billetGenere.id);
+      } catch (_) {}
+      try {
+        await supabase.from('paiements').insert([{
+          evenement_id: eventId,
+          billet_id: billetGenere.id,
+          montant: tot.totalAPayer,
+          operateur,
+          telephone: numero,
+          reference: res.transactionId,
+          statut: 'valide'
+        }]);
+      } catch (_) {}
+
+      document.getElementById('pPubCode').textContent = billetGenere.numero;
+      document.getElementById('pPubSign').textContent = `Signature ${billetGenere.signature}`;
+      document.getElementById('pPubQrContent').textContent = `Contenu QR : ${contenuQR(billetGenere.numero, billetGenere.signature)}`;
+      document.getElementById('pPubSecours').textContent = secours;
+    } catch (_) {}
+  }
+
+  const billetInfo = billetGenere
+    ? ` • Billet ${escapeHTML(billetGenere.numero)} (Code secours ${escapeHTML(codeSecoursDepuisNumero(billetGenere.numero))})`
+    : ' (Mode démo sans ID événement Supabase)';
+
+  msg.innerHTML = `<div class="status status-ok">✅ Paiement validé — Réf : ${escapeHTML(res.transactionId)} • Total : ${tot.totalAPayer.toLocaleString('fr-FR')} CDF${billetInfo}</div>`;
 }
 
 function loginAgent() {
@@ -1005,12 +1273,10 @@ async function downloadList() {
 }
 
 async function resoudreCodeSecours(code4) {
-  // 1) Recherche locale d'abord (fonctionne même sans internet)
   const localMatch = await verifierHorsLigne(code4).catch(() => null);
   if (localMatch && localMatch.resultat === 'VALIDE') {
     return contenuQR(localMatch.numero, localMatch.signature);
   }
-  // 2) Repli Supabase si en ligne
   if (navigator.onLine) {
     try {
       const { data } = await supabase.from('billets').select('*').eq('code_secours', code4).limit(1).maybeSingle();
@@ -1156,37 +1422,13 @@ async function syncEvening() {
   }
 }
 
-async function payerBillet() {
-  const cat = document.getElementById('payCategorie').value;
-  const numero = document.getElementById('payNumero').value.trim();
-  const operateur = document.getElementById('payOperateur').value;
-  const prix = cat === 'vip'
-    ? parseInt(document.getElementById('vipPrice').value || 0, 10)
-    : parseInt(document.getElementById('stdPrice').value || 0, 10);
-  const tot = calculerTotalClient(prix);
-  const msg = document.getElementById('payMsg');
-  msg.innerHTML = `<div class="status status-warn">⏳ Demande de paiement ${escapeHTML(operateur)}...</div>`;
-  const res = await demanderPaiement({
-    numeroTel: numero,
-    montant: tot.totalAPayer,
-    operateur,
-    evenementId: null,
-    billetId: null,
-    nomClient: 'Client'
-  });
-  if (!res.ok) {
-    msg.innerHTML = `<div class="status status-err">❌ ${escapeHTML(res.message)}</div>`;
-    return;
-  }
-  msg.innerHTML = `<div class="status status-ok">✅ Paiement validé — Réf : ${escapeHTML(res.transactionId)} • Total : ${tot.totalAPayer.toLocaleString('fr-FR')} CDF</div>`;
-}
-
 Object.assign(window, {
   showTab, setType, setBg, uploadBg, uploadGuestPhoto, regenText,
   updateAll, updatePreviewOnly, updatePublic, loginAgent, downloadList,
   manualScan, syncEvening, creerVraiBillet, sendWA, startCamera, stopCamera,
   payerBillet, analyserListe, envoyerLotAutoUI, demanderConciergeUI,
-  ajouterAgenda, ajouterAgendaPublic, ouvrirMaps, ouvrirMapsPublic, transfererBillet
+  ajouterAgenda, ajouterAgendaPublic, ouvrirMaps, ouvrirMapsPublic, transfererBillet,
+  chargerEvenementsPublics, setFeedCategory, renderFeed, selectionnerEvenementPublic
 });
 
 if ('serviceWorker' in navigator) {
@@ -1198,6 +1440,7 @@ if ('serviceWorker' in navigator) {
 regenText();
 updatePrice();
 updatePublic();
+chargerEvenementsPublics();
 </script>
 </body>
 </html>
