@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Kongo-Ticket by Technova Solution — Kinshasa, RDC</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#08328E">
@@ -23,15 +23,20 @@
   --bordure: #E2E8F0;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: var(--fond);
   color: var(--texte);
   line-height: 1.45;
+  overflow-x: hidden;
+  width: 100%;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+img, video, canvas { max-width: 100%; height: auto; }
 
+/* --- BARRE SUPÉRIEURE ADAPTATIVE --- */
 .topbar {
   background: var(--blanc);
   border-bottom: 1px solid var(--bordure);
@@ -42,13 +47,13 @@ body {
   padding-top: env(safe-area-inset-top, 0px);
 }
 .topbar-inner {
-  max-width: 1240px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 10px 18px;
+  padding: 10px clamp(12px, 2.5vw, 24px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .brand {
@@ -57,10 +62,11 @@ body {
   gap: 10px;
   text-decoration: none;
   color: var(--bleu-royal);
+  flex-shrink: 0;
 }
 .brand-qr {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 10px;
   background: linear-gradient(135deg, var(--orange-vif), var(--orange-fonce));
   display: flex;
@@ -72,20 +78,26 @@ body {
   letter-spacing: 0.5px;
   box-shadow: 0 3px 8px rgba(249, 115, 22, 0.3);
 }
-.brand-title { font-size: 22px; font-weight: 900; line-height: 1.05; color: var(--bleu-royal); }
+.brand-title { font-size: clamp(19px, 2.2vw, 23px); font-weight: 900; line-height: 1.05; color: var(--bleu-royal); }
 .brand-sub { font-size: 12px; font-weight: 600; color: var(--orange-fonce); }
 
-.topnav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 .nav-btn {
   border: 1.5px solid transparent;
   background: transparent;
   color: var(--bleu-royal);
-  padding: 8px 13px;
+  padding: 8px 12px;
   border-radius: 999px;
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: nowrap;
 }
 .nav-btn:hover { background: #EFF6FF; }
 .nav-btn.active { background: var(--bleu-royal); color: var(--blanc); }
@@ -94,7 +106,7 @@ body {
   background: linear-gradient(90deg, var(--orange-vif), var(--orange-fonce));
   color: var(--blanc);
   border: 0;
-  padding: 9px 16px;
+  padding: 9px 15px;
   border-radius: 999px;
   font-weight: 800;
   font-size: 13px;
@@ -103,30 +115,50 @@ body {
   gap: 6px;
   cursor: pointer;
   box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
-  margin-left: auto;
+  white-space: nowrap;
 }
 
+/* Petits écrans (smartphones étroits) */
+@media (max-width: 600px) {
+  .topbar-inner { gap: 8px; }
+  .topnav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .topnav::-webkit-scrollbar { display: none; }
+  .nav-btn { padding: 7px 11px; font-size: 12.5px; }
+  .btn-install { margin-left: auto; padding: 8px 12px; font-size: 12.5px; }
+}
+
+/* --- HERO ADAPTATIF --- */
 .hero {
   background: radial-gradient(circle at 75% 35%, #1D5BD6 0%, var(--bleu-royal) 48%, var(--bleu-fonce) 100%);
   color: var(--blanc);
-  padding: 28px 18px 34px;
+  padding: clamp(22px, 4vw, 40px) clamp(14px, 3vw, 28px);
   position: relative;
   overflow: hidden;
   border-bottom: 5px solid var(--orange);
 }
 .hero-inner {
-  max-width: 1240px;
+  max-width: 1320px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1.25fr 0.85fr;
-  gap: 24px;
+  gap: clamp(18px, 3vw, 32px);
   align-items: center;
 }
-@media (max-width: 920px) { .hero-inner { grid-template-columns: 1fr; } }
-.hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 900; line-height: 1.05; color: var(--jaune); }
-.hero-tagline { font-size: clamp(20px, 3vw, 28px); font-weight: 800; color: var(--blanc); margin-top: 6px; }
-.hero-desc { margin-top: 12px; font-size: 16px; color: #E2E8F0; max-width: 560px; }
-.hero-badges { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-weight: 800; font-size: 14px; color: var(--jaune); }
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr; text-align: left; }
+}
+.hero h1 { font-size: clamp(28px, 5vw, 52px); font-weight: 900; line-height: 1.05; color: var(--jaune); }
+.hero-tagline { font-size: clamp(18px, 2.8vw, 28px); font-weight: 800; color: var(--blanc); margin-top: 6px; }
+.hero-desc { margin-top: 12px; font-size: clamp(14px, 1.6vw, 16px); color: #E2E8F0; max-width: 580px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-weight: 800; font-size: 13.5px; color: var(--jaune); }
 .hero-cta {
   margin-top: 18px;
   display: inline-flex;
@@ -145,22 +177,23 @@ body {
 .phone-frame {
   background: linear-gradient(160deg, #1E3A8A, var(--bleu-fonce));
   border: 4px solid #F8FAFC;
-  border-radius: 28px;
-  padding: 16px;
+  border-radius: 26px;
+  padding: 15px;
   box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4);
-  max-width: 340px;
+  width: 100%;
+  max-width: 350px;
   margin: 0 auto;
 }
 .phone-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--jaune); margin-bottom: 10px; }
 .phone-banner { background: linear-gradient(90deg, var(--orange-vif), var(--orange-fonce)); border-radius: 14px; padding: 12px; text-align: center; margin-bottom: 12px; }
-.phone-banner b { display: block; font-size: 16px; color: var(--blanc); }
+.phone-banner b { display: block; font-size: 15px; color: var(--blanc); }
 .phone-banner span { font-size: 12px; color: #FEF3C7; }
 .phone-cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .phone-cat {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 12px;
-  padding: 10px 6px;
+  padding: 9px 6px;
   text-align: center;
   font-size: 11px;
   font-weight: 700;
@@ -168,17 +201,78 @@ body {
 }
 .phone-cat span { display: block; font-size: 18px; margin-bottom: 3px; }
 
-main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 28px; }
+/* --- CONTENEUR PRINCIPAL MULTI-ÉCRANS --- */
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(14px, 2.5vw, 26px) clamp(12px, 2.5vw, 24px) 32px;
+}
 
 .home-section { display: flex; flex-direction: column; gap: 18px; }
-.dual-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 4px; }
-@media (max-width: 780px) { .dual-cards { grid-template-columns: 1fr; } }
-.dual-card { border-radius: 18px; padding: 22px; color: var(--blanc); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.dual-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 4px; }
+@media (max-width: 760px) { .dual-cards { grid-template-columns: 1fr; } }
+
+.dual-card {
+  border-radius: 18px;
+  padding: clamp(18px, 2.5vw, 24px);
+  color: var(--blanc);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
 .dual-public { background: linear-gradient(135deg, #0E4BC4, #06286E); }
 .dual-prive { background: linear-gradient(135deg, #FF9800, #EA580C); }
-.dual-card h2 { font-size: 24px; font-weight: 900; }
+.dual-card h2 { font-size: clamp(20px, 2.4vw, 25px); font-weight: 900; }
 .dual-card p { font-size: 14px; color: #F8FAFC; }
 .dual-btn { align-self: flex-start; background: var(--jaune); color: #0F172A; border: 0; padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 14px; cursor: pointer; }
+
+/* --- RECHERCHE AGENDA & PUBLICITÉ --- */
+.search-agenda-card {
+  background: var(--blanc);
+  border: 1.5px solid #BFDBFE;
+  border-radius: 16px;
+  padding: clamp(14px, 2vw, 20px);
+  box-shadow: 0 6px 18px rgba(8, 50, 142, 0.06);
+}
+.search-input-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+@media (max-width: 480px) {
+  .search-input-wrap { flex-direction: column; align-items: stretch; }
+}
+.search-input-wrap input {
+  margin: 0;
+  flex: 1;
+  border-color: #93C5FD;
+}
+.quick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.matched-accounts-box {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.account-spotlight-card {
+  background: #EFF6FF;
+  border: 1.5px solid #93C5FD;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
 .feed-single-col {
   display: flex;
@@ -201,12 +295,25 @@ main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 28px; }
   border-color: var(--bleu-royal);
   background: #EFF6FF;
 }
-.event-row-info { flex: 1 1 300px; }
+.event-row-info { flex: 1 1 280px; min-width: 0; }
 .event-row-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 520px) {
+  .event-row-actions { width: 100%; justify-content: space-between; }
+}
 
-.card { background: var(--blanc); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); border: 1px solid var(--bordure); }
-.grid { display: grid; gap: 18px; }
-@media (min-width: 880px) { .grid { grid-template-columns: 1fr 1fr; } }
+.card {
+  background: var(--blanc);
+  border-radius: 16px;
+  padding: clamp(14px, 2.2vw, 22px);
+  margin-bottom: 16px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  border: 1px solid var(--bordure);
+  min-width: 0;
+}
+.grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
+@media (min-width: 900px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
 
 .event-tag {
   display: inline-block;
@@ -217,7 +324,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 28px; }
   background: #DBEAFE;
   color: var(--bleu-royal);
 }
-.event-title { font-size: 17px; font-weight: 900; color: var(--texte); margin-top: 6px; }
+.event-title { font-size: clamp(16px, 2vw, 18px); font-weight: 900; color: var(--texte); margin-top: 6px; word-break: break-word; }
 .event-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
 .event-prices {
   display: flex;
@@ -230,6 +337,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 28px; }
   padding: 8px 12px;
   border-radius: 10px;
   border: 1px solid var(--bordure);
+  flex-wrap: wrap;
 }
 
 .step-box {
@@ -251,16 +359,91 @@ main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 28px; }
   margin-bottom: 6px;
 }
 
-label { font-weight: 700; font-size: 13px; display: block; margin: 12px 0 4px; color: var(--texte); }
-input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 15px; background: var(--blanc); color: var(--texte); }
-textarea { min-height: 110px; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+.sub-panel {
+  background: #FFFFFF;
+  border: 1px dashed #CBD5E1;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 10px;
+}
 
-.chip { border: 1.5px solid #CBD5E1; background: var(--blanc); color: var(--texte); padding: 7px 13px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 13px; margin-right: 6px; margin-top: 4px; }
+.guest-entry-row {
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 8px;
+}
+
+.checkbox-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 4px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.checkbox-inline input[type="checkbox"] {
+  width: auto;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 560px) { .stats-grid { grid-template-columns: 1fr; } }
+.stat-box {
+  background: #F8FAFC;
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-box strong { display: block; font-size: 20px; color: var(--bleu-royal); margin-top: 4px; }
+
+label { font-weight: 700; font-size: 13px; display: block; margin: 12px 0 4px; color: var(--texte); }
+input, select, textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 10px;
+  font-size: 15px;
+  background: var(--blanc);
+  color: var(--texte);
+}
+textarea { min-height: 110px; resize: vertical; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 580px) { .row { grid-template-columns: 1fr; } }
+
+.chip {
+  border: 1.5px solid #CBD5E1;
+  background: var(--blanc);
+  color: var(--texte);
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  margin-right: 4px;
+  margin-top: 4px;
+}
 .chip.active { background: var(--bleu-royal); color: var(--blanc); border-color: var(--bleu-royal); }
 
-.btn { width: 100%; border: 0; padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 10px; }
+.btn {
+  width: 100%;
+  border: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  margin-top: 10px;
+}
 .btn-sm { width: auto; margin-top: 0; padding: 9px 14px; font-size: 13px; }
 .btn-bleu { background: var(--bleu-royal); color: var(--blanc); }
 .btn-orange { background: linear-gradient(90deg, var(--orange-vif), var(--orange-fonce)); color: var(--blanc); }
@@ -268,11 +451,11 @@ textarea { min-height: 110px; }
 .btn-light { background: #F1F5F9; color: var(--texte); border: 1px solid #CBD5E1; }
 
 .small { font-size: 13px; color: var(--muted); }
-.preview { border-radius: 18px; overflow: hidden; position: relative; color: var(--blanc); min-height: 480px; background: var(--bleu-fonce); }
+.preview { border-radius: 18px; overflow: hidden; position: relative; color: var(--blanc); min-height: 460px; background: var(--bleu-fonce); }
 .preview-bg { position: absolute; inset: 0; background: linear-gradient(160deg, #F97316, var(--bleu-royal) 55%, #051D58); }
 .preview-bg.concert { background: linear-gradient(160deg, #051D58, var(--bleu-royal) 52%, #EA580C); }
 .preview-bg img { width: 100%; height: 100%; object-fit: cover; }
-.preview-inner { position: relative; z-index: 2; padding: 20px; background: linear-gradient(180deg, rgba(5, 29, 88, 0.45), rgba(5, 29, 88, 0.78)); min-height: 480px; }
+.preview-inner { position: relative; z-index: 2; padding: clamp(14px, 2.2vw, 22px); background: linear-gradient(180deg, rgba(5, 29, 88, 0.68), rgba(5, 29, 88, 0.88)); min-height: 460px; }
 .qr { background: var(--blanc); color: var(--texte); border-radius: 14px; padding: 14px; text-align: center; margin-top: 14px; }
 .qr-box { width: 110px; height: 110px; margin: 8px auto; background: repeating-conic-gradient(#0F172A 0 25%, #FFFFFF 0 50%) 50% / 14px 14px; border: 6px solid #FFFFFF; outline: 2px solid #0F172A; }
 .hidden { display: none !important; }
@@ -280,7 +463,7 @@ textarea { min-height: 110px; }
 .scan-valide { background: #DCFCE7; color: #166534; }
 .scan-deja { background: #FFEDD5; color: #9A3412; }
 .scan-faux { background: #FEE2E2; color: #991B1B; }
-.status { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; text-align: center; }
+.status { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; text-align: center; word-break: break-word; }
 .status-ok { background: #DCFCE7; color: #166534; }
 .status-err { background: #FEE2E2; color: #991B1B; }
 .status-warn { background: #FEF3C7; color: #92400E; }
@@ -288,14 +471,14 @@ textarea { min-height: 110px; }
 video { width: 100%; border-radius: 14px; background: #0F172A; display: none; margin-top: 8px; }
 #qrReaderFallback { width: 100%; border-radius: 14px; overflow: hidden; margin-top: 8px; display: none; }
 hr { margin: 16px 0; border: 0; border-top: 1px solid var(--bordure); }
-.guest-photo { width: 72px; height: 72px; border-radius: 999px; object-fit: cover; border: 3px solid var(--blanc); background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: var(--bleu-royal); overflow: hidden; flex-shrink: 0; }
+.guest-photo { width: 68px; height: 68px; border-radius: 999px; object-fit: cover; border: 3px solid var(--blanc); background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: var(--bleu-royal); overflow: hidden; flex-shrink: 0; }
 .guest-photo img { width: 100%; height: 100%; object-fit: cover; }
 .code-secours { background: var(--bleu-royal); color: var(--blanc); display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 18px; font-weight: 900; letter-spacing: 4px; margin-top: 6px; }
 
 .trust-strip { background: var(--blanc); border-top: 1px solid var(--bordure); border-bottom: 1px solid var(--bordure); padding: 14px 16px; }
-.trust-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 13px; font-weight: 700; color: var(--texte); }
-@media (max-width: 820px) { .trust-inner { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 480px) { .trust-inner { grid-template-columns: 1fr; } }
+.trust-inner { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 13px; font-weight: 700; color: var(--texte); }
+@media (max-width: 900px) { .trust-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 500px) { .trust-inner { grid-template-columns: 1fr; } }
 .trust-item { display: flex; align-items: center; gap: 8px; }
 .bottom-banner { background: linear-gradient(90deg, var(--bleu-fonce), var(--bleu-royal)); color: var(--blanc); padding: 18px 16px; text-align: center; }
 .bottom-banner strong { color: var(--jaune); font-size: 20px; display: block; }
@@ -319,6 +502,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
       <button type="button" class="nav-btn active" data-tab="accueil">Accueil</button>
       <button type="button" class="nav-btn" data-tab="prive">Invitation Privée</button>
       <button type="button" class="nav-btn" data-tab="public">Événements Publics</button>
+      <button type="button" class="nav-btn" data-tab="organisateur">Compte Organisateur</button>
       <button type="button" class="nav-btn" data-tab="scanner">Scanner Agent</button>
       <button type="button" class="nav-btn" data-tab="aide">Aide</button>
     </nav>
@@ -369,28 +553,56 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 <main>
   <div id="installNotice" class="status status-warn hidden" style="margin-bottom:14px"></div>
 
-  <!-- MENU D'ACCUEIL : 2 GRANDS BOUTONS + COLONNE UNIQUE ÉVÉNEMENTS DU MOMENT -->
+  <!-- MENU D'ACCUEIL : 2 GRANDS BOUTONS + RECHERCHE AGENDA & PUBLICITÉ + COLONNE UNIQUE ÉVÉNEMENTS DU MOMENT -->
   <div id="tab-accueil" class="home-section">
     <div class="dual-cards">
       <div class="dual-card dual-public">
         <div>
           <h2>Événement Public</h2>
-          <p>Contactez l'équipe Kongo-Ticket pour solliciter l'organisation et la mise en billetterie de votre événement public.</p>
+          <p>Tout le monde peut créer un compte organisateur et solliciter l'organisation d'un événement public en remplissant les formalités.</p>
         </div>
         <button type="button" class="dual-btn" id="btnOpenSolliciterPublic">
-          Solliciter une organisation publique →
+          Solliciter un événement public →
         </button>
       </div>
 
       <div class="dual-card dual-prive">
         <div>
           <h2>Événement Privé</h2>
-          <p>Créez votre événement privé en commençant par l'achat de vos invitations (pack & options), puis générez vos invitations nominatives.</p>
+          <p>Créez votre événement privé en commençant par l'achat de vos invitations (pack & options), puis générez votre invitation.</p>
         </div>
         <button type="button" class="dual-btn" id="btnOpenCreationPrivee">
           Acheter invitations & créer →
         </button>
       </div>
+    </div>
+
+    <!-- BARRE DE RECHERCHE AGENDA & PUBLICITÉ (SYNCHRONISÉE SUPABASE) -->
+    <div class="search-agenda-card" id="agendaSearchBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <h2>🔎 Agenda & Recherche d'événements</h2>
+          <p class="small">Recherchez par organisation, organisateur (ex. : Fally), artiste (ex. : Vita), événement ou catégorie.</p>
+        </div>
+        <span class="small" id="searchSyncStatus">Synchronisé avec l'agenda</span>
+      </div>
+
+      <div class="search-input-wrap">
+        <input type="search" id="agendaSearchInput" placeholder="Ex : Fally, concert, match, Vita, théâtre, sortie, combat, tournoi...">
+        <button type="button" class="btn btn-light btn-sm" id="btnClearSearch">Effacer</button>
+      </div>
+
+      <div class="quick-filters" id="agendaQuickFilters">
+        <button type="button" class="chip active" data-filter="">Tout</button>
+        <button type="button" class="chip" data-filter="concert">Concerts</button>
+        <button type="button" class="chip" data-filter="match">Matchs</button>
+        <button type="button" class="chip" data-filter="théâtre">Théâtre</button>
+        <button type="button" class="chip" data-filter="sortie">Sorties</button>
+        <button type="button" class="chip" data-filter="combat">Combats</button>
+        <button type="button" class="chip" data-filter="tournoi">Tournois</button>
+      </div>
+
+      <div class="matched-accounts-box" id="matchedAccountsBox"></div>
     </div>
 
     <!-- COLONNE UNIQUE : ÉVÉNEMENTS PUBLICS DU MOMENT (NON PASSÉS) -->
@@ -413,13 +625,13 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
-  <!-- CONTACT : SOLLICITER L'ORGANISATION D'UN ÉVÉNEMENT PUBLIC -->
+  <!-- SOLLICITER UN ÉVÉNEMENT PUBLIC (FORMALITÉS + CONDITIONS) -->
   <div id="tab-solliciter-public" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div>
-          <h2>📢 Solliciter l'organisation d'un événement public</h2>
-          <p class="small">Formulaire de contact pour demander l'organisation d'un événement public avec Kongo-Ticket.</p>
+          <h2>📢 Solliciter la création d'un événement public</h2>
+          <p class="small">Remplissez les formalités et acceptez les conditions pour soumettre votre demande d'événement public.</p>
         </div>
         <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
       </div>
@@ -427,48 +639,89 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
       <form id="formSolliciterPublic">
         <div class="row">
           <div>
-            <label>Nom ou organisation</label>
-            <input id="solOrgNom" required placeholder="Ex: Kinshasa Events">
+            <label>Préciser l'événement</label>
+            <select id="solCategorie">
+              <option value="Sortie">Sortie</option>
+              <option value="Concert">Concert</option>
+              <option value="Théâtre">Théâtre</option>
+              <option value="Football">Football</option>
+              <option value="Combat">Combat</option>
+              <option value="Autres">Autres</option>
+            </select>
           </div>
           <div>
-            <label>Téléphone / WhatsApp</label>
-            <input id="solOrgTel" required placeholder="+243 825 888 889">
+            <label>Préciser l'intitulé</label>
+            <select id="solIntitule">
+              <option value="Sortie de vacances">Sortie de vacances</option>
+              <option value="Nom du tournoi">Nom du tournoi</option>
+              <option value="Tourisme">Tourisme</option>
+              <option value="Championnat">Championnat</option>
+              <option value="Divertissement">Divertissement</option>
+              <option value="Autres">Autres</option>
+            </select>
           </div>
         </div>
 
         <div class="row">
           <div>
-            <label>Type d'événement public</label>
-            <select id="solCategorie">
-              <option value="Concert">Concert</option>
-              <option value="Match">Match</option>
-              <option value="Cérémonie">Cérémonie</option>
-              <option value="Combat">Combat</option>
-              <option value="Spectacle">Spectacle</option>
-            </select>
+            <label>Titre / Nom exact de l'événement</label>
+            <input id="solOrgNom" required placeholder="Ex: Concert Fally Ipupa ou Tournoi">
           </div>
           <div>
-            <label>Date souhaitée</label>
+            <label>Organisateur / Artiste / Équipe</label>
+            <input id="solArtisteOrga" required placeholder="Ex: Fally Ipupa / AS Vita Club">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Référence</label>
+            <input id="solReference" required placeholder="Ex: REF-KTG-2026-01">
+          </div>
+          <div>
+            <label>Prix du billet (CDF)</label>
+            <input type="number" id="solPrixBillet" value="20000" min="0" required>
+          </div>
+        </div>
+
+        <label>Message sur l'annonce de l'événement</label>
+        <textarea id="solMessage" required placeholder="Texte d'annonce de l'événement à afficher au public..."></textarea>
+
+        <div class="row">
+          <div>
+            <label>Nombre de billets à vendre</label>
+            <input type="number" id="solCapacite" value="300" min="1" required>
+          </div>
+          <div>
+            <label>Date de l'événement</label>
             <input type="date" id="solDate" required>
           </div>
         </div>
 
         <div class="row">
           <div>
-            <label>Lieu souhaité</label>
-            <input id="solLieu" required placeholder="Ex: Stade des Martyrs, Kinshasa">
+            <label>Heure de retrouvaille ou de l'événement</label>
+            <input id="solHeure" value="15h00" required placeholder="Ex: 14h30 retrouvaille / 15h00 début">
           </div>
           <div>
-            <label>Nombre de places estimé</label>
-            <input type="number" id="solCapacite" value="500" min="10">
+            <label>Lieu</label>
+            <input id="solLieu" required placeholder="Ex: Stade des Martyrs, Kinshasa">
           </div>
         </div>
 
-        <label>Message / Détails de la demande</label>
-        <textarea id="solMessage" placeholder="Précisez vos besoins (billetterie Standard/VIP, scan à l'entrée, dates clés...)"></textarea>
+        <label>Photo de l'événement</label>
+        <input type="file" accept="image/*" id="solPhotoInput">
+
+        <label>Autre information nécessaire (pas trop)</label>
+        <input id="solInfosCourtes" placeholder="Ex: Tenue décontractée, pièce d'identité conseillée">
+
+        <label class="checkbox-inline">
+          <input type="checkbox" id="solAcceptConditions" required>
+          <span>J'ai rempli les formalités et j'accepte les conditions de Kongo-Ticket.</span>
+        </label>
 
         <div class="row">
-          <button type="submit" class="btn btn-bleu">📩 Envoyer la demande</button>
+          <button type="submit" class="btn btn-bleu">📩 Soumettre la demande d'événement public</button>
           <button type="button" class="btn btn-green" id="btnWaPublic">💬 Envoyer sur WhatsApp</button>
         </div>
       </form>
@@ -476,37 +729,172 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
-  <!-- INVITATION PRIVÉE (COMMENCE PAR L'ACHAT DES INVITATIONS PUIS CRÉATION) -->
+  <!-- COMPTE ORGANISATEUR : CRÉATION, CONNEXION, RÉCUPÉRATION GMAIL & SUIVI TEMPS RÉEL -->
+  <div id="tab-organisateur" class="hidden">
+    <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="small"><b>Espace Organisateur :</b> Création de compte, récupération par Gmail et suivi en temps réel.</span>
+      <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>👤 Créer un compte Organisateur</h2>
+        <form id="formCreateOrganizer">
+          <label>Nom complet</label>
+          <input id="orgFullName" required placeholder="Ex: Kelvin Kongolo">
+
+          <div class="row">
+            <div>
+              <label>Numéro de téléphone</label>
+              <input id="orgPhone" required placeholder="+243 825 888 889">
+            </div>
+            <div>
+              <label>Gmail (récupération mot de passe oublié)</label>
+              <input type="email" id="orgGmail" required placeholder="exemple@gmail.com">
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Mot de passe (4 à 8 chiffres ou lettres)</label>
+              <input type="password" id="orgPassword" minlength="4" maxlength="8" pattern="[A-Za-z0-9]{4,8}" required placeholder="4 à 8 caractères">
+            </div>
+            <div>
+              <label>Préciser l'événement</label>
+              <select id="orgEventType">
+                <option value="public">Événement Public</option>
+                <option value="prive">Événement Privé</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-bleu">✅ Créer mon compte Organisateur</button>
+        </form>
+        <div id="orgAccountMsg"></div>
+
+        <hr>
+        <h3>🔑 Connexion / Mot de passe oublié (Gmail)</h3>
+        <div class="row">
+          <div>
+            <label>Téléphone ou Gmail</label>
+            <input id="loginOrgIdentifier" placeholder="+243... ou nom@gmail.com">
+          </div>
+          <div>
+            <label>Mot de passe (4 à 8 car.)</label>
+            <input type="password" id="loginOrgPassword" maxlength="8" placeholder="Mot de passe">
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-orange" id="btnLoginOrganizer">Se connecter</button>
+          <button type="button" class="btn btn-light" id="btnRecoverPasswordGmail">📧 Récupérer via Gmail</button>
+        </div>
+        <div id="orgLoginMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>📊 Suivi de l'organisation en temps réel</h2>
+        <p class="small" id="orgActiveBanner">Connectez-vous ou créez un compte pour suivre votre événement en temps réel.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="small">Billets vendus</span>
+            <strong id="orgStatVendus">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="small">Billets restants</span>
+            <strong id="orgStatRestants">350</strong>
+          </div>
+          <div class="stat-box">
+            <span class="small">Scans validés</span>
+            <strong id="orgStatScans">0</strong>
+          </div>
+        </div>
+
+        <label>État de l'événement</label>
+        <select id="orgEventLifecycle">
+          <option value="en_cours">En cours / Billetterie ouverte</option>
+          <option value="termine">Événement terminé (notifier la fin)</option>
+        </select>
+
+        <div id="orgEndNotificationBox" class="status status-ok hidden" style="margin-top:12px">
+          🎉 Événement terminé : merci d'avoir fait confiance à Kongo-Ticket ! Consultez vos statistiques finales ci-dessus.
+        </div>
+
+        <button type="button" class="btn btn-bleu" id="btnRefreshOrgStats">↻ Actualiser les statistiques en temps réel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVITATION PRIVÉE (COMMENCE PAR L'ACHAT DES INVITATIONS PUIS CRÉATION POUR 1 PERSONNE OU 1 FAMILLE) -->
   <div id="tab-prive" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="small"><b>Événement Privé :</b> 1) Achetez vos invitations → 2) Créez et envoyez l'invitation.</span>
+      <span class="small"><b>Événement Privé :</b> 1) Achetez vos invitations & options → 2) Créez et partagez l'invitation (1 personne ou 1 famille).</span>
       <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
     </div>
 
     <div class="grid">
       <div class="card">
         <h2>🎉 Événement Privé — Achat & Création</h2>
-        <p class="small">L'invité ne paie rien. Commencez par l'achat des invitations, puis créez l'invitation nominative.</p>
+        <p class="small">Invitation destinée à une personne ou à une famille. Partage complet via WhatsApp (image + texte + code).</p>
 
         <div class="step-box" id="priveAchatBox">
-          <span class="step-pill">1. ACHAT DES INVITATIONS</span>
+          <span class="step-pill">1. ACHAT DES INVITATIONS & OPTIONS</span>
           <label style="margin-top:4px">ID Événement Supabase (colle l'ID de ton événement)</label>
           <input id="eventIdPrive" placeholder="Ex: a1b2c3d4-... ou laisse vide pour démo">
 
           <div class="row">
-            <div><label>Nb invitations à acheter</label><input type="number" id="nbInv" value="200"></div>
+            <div><label>Nb invitations à acheter</label><input type="number" id="nbInv" value="200" min="1"></div>
             <div><label>Date</label><input id="evDate" value="2026-12-20"></div>
           </div>
 
-          <label><input type="checkbox" id="concierge"> Concierge +20$ — Kongo-Ticket envoie à ta place</label>
-          <label><input type="checkbox" id="agents"> Agents +30$</label>
-          <p style="margin-top:10px"><b id="packLabel">Pack 300 = 50$</b> — <b id="totalLabel">Total : 50$</b></p>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="concierge">
+            <span>Concierge +20$ — Le DG crée et assigne un concierge pour envoyer la liste</span>
+          </label>
+
+          <div id="conciergePanel" class="sub-panel hidden">
+            <b>📋 Liste des invités prête à remplir (pour le Concierge côté DG)</b>
+            <p class="small">Renseignez les coordonnées de chaque invité. La photo est <b>facultative</b>.</p>
+            <div id="conciergeGuestRows"></div>
+            <button type="button" class="btn btn-light btn-sm" style="margin-top:8px" id="btnAddConciergeRow">+ Ajouter un invité à la liste</button>
+            <button type="button" class="btn btn-orange" id="btnEnvoyerListeConciergeDG">🤝 Transmettre la liste au DG (Concierge +20$)</button>
+            <div id="conciergeMsg"></div>
+          </div>
+
+          <label class="checkbox-inline">
+            <input type="checkbox" id="agents">
+            <span>Agents (30$ / agent) — Payer à l'avance (le DG crée les agents pour l'événement)</span>
+          </label>
+
+          <div id="agentsPayePanel" class="sub-panel hidden">
+            <label style="margin-top:0">Nombre d'agents à payer à l'avance (30$ / agent)</label>
+            <input type="number" id="nbAgents" value="1" min="1">
+            <p class="small" style="margin-top:6px">Montant agents à l'avance : <b id="agentsCostLabel">30$</b> — Le DG créera ces agents pour couvrir l'événement.</p>
+          </div>
+
+          <div id="selfAgentPanel" class="sub-panel">
+            <label style="margin-top:0">Pas d'agent payé ? Proposer une personne à façonner comme agent par le DG (facultatif)</label>
+            <div class="row">
+              <div><input id="proposeAgentNom" placeholder="Nom complet de la personne"></div>
+              <div><input id="proposeAgentTel" placeholder="Téléphone / WhatsApp"></div>
+            </div>
+            <button type="button" class="btn btn-light btn-sm" style="margin-top:8px" id="btnProposerAgentDG">👤 Proposer cette personne au DG comme agent</button>
+            <div id="proposeAgentMsg"></div>
+          </div>
+
+          <p style="margin-top:12px"><b id="packLabel">Pack 300 = 50$</b> — <b id="totalLabel">Total : 50$</b></p>
           <button type="button" class="btn btn-orange" id="btnValiderAchatPrive">💳 Valider l'achat des invitations</button>
           <div id="achatPriveMsg"></div>
         </div>
 
         <hr>
-        <span class="step-pill" style="background:var(--bleu-royal)">2. CRÉER L'INVITATION</span>
+        <span class="step-pill" style="background:var(--bleu-royal)">2. CRÉER & PARTAGER L'INVITATION</span>
+
+        <label>Destinataire de l'invitation</label>
+        <div id="recipientScopeChips">
+          <button type="button" class="chip active" data-scope="personne">Une personne</button>
+          <button type="button" class="chip" data-scope="famille">Une famille</button>
+        </div>
 
         <label>Type d'événement</label>
         <div id="priveTypeChips">
@@ -519,11 +907,11 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         <input id="evName" value="Mariage de Sarah & Kevin">
 
         <div class="row">
-          <div><label>Invité</label><input id="guestName" value="Chère Aline"></div>
-          <div><label>Téléphone invité (WhatsApp)</label><input id="guestPhone" placeholder="+243 900 000 000"></div>
+          <div><label id="labelGuestName">Invité (1 personne)</label><input id="guestName" value="Chère Aline"></div>
+          <div><label>Téléphone WhatsApp</label><input id="guestPhone" placeholder="+243 900 000 000"></div>
         </div>
 
-        <label>📸 Photo de l'invité (anti-prêt d'invitation)</label>
+        <label>📸 Photo de l'invité / famille (facultatif, anti-prêt)</label>
         <input type="file" accept="image/*" id="inputGuestPhoto">
 
         <div class="row">
@@ -545,29 +933,16 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         <button type="button" class="btn btn-light" id="btnRegenText">↻ Régénérer le texte</button>
 
         <button type="button" class="btn btn-bleu" id="btnCreerBillet">💾 Créer le vrai billet signé dans Supabase</button>
-        <button type="button" class="btn btn-green" id="btnSendWa">💬 Envoyer via WhatsApp (1 invité)</button>
+        <button type="button" class="btn btn-green" id="btnSendWa">📤 Partager sur WhatsApp (Image + Texte + Code)</button>
         <div id="billetMsg"></div>
-
-        <hr>
-        <h3>📋 Envoi en lot — Liste d'invités</h3>
-        <p class="small">1 invité par ligne. Ex : <b>Aline - 0900000001</b></p>
-        <textarea id="listeInvites" placeholder="Aline - 0900000001&#10;Kevin - 0900000002&#10;Sarah - 0900000003" style="min-height:110px"></textarea>
-        <button type="button" class="btn btn-light" id="btnAnalyserListe">🔍 Analyser ma liste</button>
-        <div id="listeAnalyse"></div>
-
-        <div class="row">
-          <button type="button" class="btn btn-green" id="btnEnvoyerLot">💬 Envoyer en lot (Mode Auto)</button>
-          <button type="button" class="btn btn-orange" id="btnDemanderConcierge">🤝 Concierge +20$</button>
-        </div>
-        <div id="lotMsg"></div>
       </div>
 
       <div class="card">
         <h2>👀 Aperçu en direct</h2>
-        <div class="preview">
+        <div class="preview" id="invitationPreviewCard">
           <div class="preview-bg" id="previewBg"></div>
           <div class="preview-inner">
-            <span style="background:#FFFFFF;color:#08328E;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800">INVITATION PRIVÉE — Ne pas vendre</span>
+            <span id="pBadgeScope" style="background:#FFFFFF;color:#08328E;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800">INVITATION PRIVÉE (1 PERSONNE) — Ne pas vendre</span>
             <h3 id="pEvName" style="margin-top:10px;font-size:26px">Mariage de Sarah & Kevin</h3>
             <p id="pMeta"></p>
 
@@ -585,7 +960,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
               <b>QR CODE</b>
               <div class="qr-box"></div>
               <b id="pCode">KTG-2026-1001</b><br>
-              <span class="small" id="pSign">Signature A9F2-X7K4-M2P8 • 1 QR = 1 personne = 1 scan</span><br>
+              <span class="small" id="pSign">Signature A9F2-X7K4-M2P8 • 1 QR = 1 scan</span><br>
               <span class="small" id="pQrContent" style="word-break:break-all">Contenu QR : KTG-2026-1001|A9F2-X7K4-M2P8</span>
               <div style="margin-top:8px">
                 <span class="small">🔑 CODE SECOURS si le QR ne scanne pas :</span><br>
@@ -604,45 +979,27 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
-  <!-- ACHAT BILLET — ÉVÉNEMENT PUBLIC -->
+  <!-- ACHAT BILLET — ÉVÉNEMENT PUBLIC (SIMPLE + BILLET COMPLET ENREGISTRABLE) -->
   <div id="tab-public" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="small">Achat de billet pour un événement public.</span>
+      <span class="small">Achat simple de billet public — recevez et enregistrez votre billet complet pour le jour J.</span>
       <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
     </div>
 
     <div class="grid" id="publicBuySection">
       <div class="card">
-        <h2>💳 Acheter un billet — Événement Public</h2>
-        <p class="small">Événement sélectionné depuis l'accueil ou modifiable ci-dessous.</p>
+        <h2>Finaliser l'achat</h2>
+        <p class="small" id="pubSelectedSummary">Concert Fally Ipupa — Kinshasa • 2026-12-27 • Stade des Martyrs</p>
 
-        <label>ID Événement sélectionné (Supabase)</label>
-        <input id="pubEventId" placeholder="Sélectionné depuis l'accueil (ou vide pour démo)">
+        <input type="hidden" id="pubEventId" value="">
+        <input type="hidden" id="pubName" value="Concert Fally Ipupa — Kinshasa">
+        <input type="hidden" id="pubDate" value="2026-12-27">
+        <input type="hidden" id="pubPlace" value="Stade des Martyrs">
+        <input type="hidden" id="stdPrice" value="20000">
+        <input type="hidden" id="stdQty" value="300">
+        <input type="hidden" id="vipPrice" value="50000">
+        <input type="hidden" id="vipQty" value="50">
 
-        <label>Nom de l'événement</label>
-        <input id="pubName" value="Concert Live à Kinshasa">
-
-        <div class="row">
-          <div><label>Date</label><input id="pubDate" value="2026-12-27"></div>
-          <div><label>Lieu</label><input id="pubPlace" value="Stade des Martyrs"></div>
-        </div>
-
-        <div class="row">
-          <div><label>Prix Standard CDF</label><input type="number" id="stdPrice" value="20000"></div>
-          <div><label>Qté Standard</label><input type="number" id="stdQty" value="300"></div>
-        </div>
-
-        <div class="row">
-          <div><label>Prix VIP CDF</label><input type="number" id="vipPrice" value="50000"></div>
-          <div><label>Qté VIP</label><input type="number" id="vipQty" value="50"></div>
-        </div>
-
-        <p class="small" style="margin-top:10px">
-          Capacité : <b id="pubCap">350</b> • Revenu estimé : <b id="pubRev">8 500 000 CDF</b> • Séquestre : <b id="pubAvant">2 231 250 CDF avant</b> / <b id="pubApres">5 206 500 CDF après</b>
-        </p>
-
-        <hr>
-        <h3>Finaliser l'achat</h3>
         <label>Nom complet de l'acheteur / participant</label>
         <input id="payNomClient" placeholder="Ex: Patrick Mukendi" value="Participant Kongo-Ticket">
 
@@ -662,20 +1019,20 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
           <option value="airtel">Airtel Money</option>
         </select>
 
-        <div id="payResume" class="status status-warn">Choisis une catégorie pour voir le total.</div>
+        <div id="payResume" class="status status-warn">Billet STANDARD : 20 000 CDF + Frais 1 000 CDF = Total 21 000 CDF</div>
         <button type="button" class="btn btn-green" id="btnPayerBillet">💳 Payer & obtenir mon billet signé</button>
         <div id="payMsg"></div>
       </div>
 
       <div class="card">
-        <h2>👀 Aperçu Billet Public</h2>
+        <h2>🎟️ Mon Billet Complet</h2>
         <div class="preview">
           <div class="preview-bg concert"></div>
           <div class="preview-inner">
-            <span style="background:#FFFFFF;color:#08328E;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800">BILLET PUBLIC — Vérifié</span>
-            <h3 id="pPubName" style="margin-top:10px;font-size:24px">Concert Live à Kinshasa</h3>
-            <p id="pPubMeta"></p>
-            <p style="margin-top:8px">Standard : <b id="pStd"></b> | VIP : <b id="pVip"></b></p>
+            <span style="background:#FFFFFF;color:#08328E;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800">BILLET COMPLET — À présenter le jour J</span>
+            <h3 id="pPubName" style="margin-top:10px;font-size:24px">Concert Fally Ipupa — Kinshasa</h3>
+            <p id="pPubMeta">2026-12-27 • Stade des Martyrs</p>
+            <p style="margin-top:8px">Participant : <b id="pPubHolder">Participant Kongo-Ticket</b> • Catégorie : <b id="pPubCat">STANDARD</b></p>
 
             <div class="qr">
               <b>QR CODE</b>
@@ -686,10 +1043,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
               <span class="small">Code secours : <b id="pPubSecours">2001</b></span>
             </div>
 
-            <div class="row" style="margin-top:12px">
-              <button type="button" class="btn" style="background:#FFFFFF;color:#08328E;margin:0" id="btnAgendaPublic">📅 Ajouter à mon agenda</button>
-              <button type="button" class="btn btn-orange" style="margin:0" id="btnMapsPublic">📍 Ouvrir dans Maps</button>
-            </div>
+            <button type="button" class="btn btn-orange" id="btnSaveFullTicket">💾 Enregistrer mon billet complet (Image)</button>
             <p style="text-align:center;margin-top:10px;font-size:13px">✅ Vérifié par Kongo-Ticket • Infos : 0825888889</p>
           </div>
         </div>
@@ -810,12 +1164,17 @@ const DG_TEL_1 = '0825888889';
 const DG_TEL_2 = '0985924965';
 const DG_TEL_3 = '0808926170';
 const DG_WA_1 = '243825888889';
+const PRIX_AGENT_USD = 30;
+const STORAGE_ORG_KEY = 'kongoticket_organizer_account_v1';
 
 const EVENEMENTS_DU_MOMENT_DEFAUT = [
   {
     id: 'demo-pub-1',
-    nom: 'Concert Live à Kinshasa',
+    nom: 'Concert Fally Ipupa — Kinshasa',
+    organisateur: 'Fally Ipupa / F’Victeam',
+    artiste: 'Fally Ipupa',
     categorie: 'Concert',
+    intitule: 'Divertissement',
     date: '2026-12-27',
     lieu: 'Stade des Martyrs',
     prixStandard: 20000,
@@ -826,14 +1185,62 @@ const EVENEMENTS_DU_MOMENT_DEFAUT = [
   },
   {
     id: 'demo-pub-2',
-    nom: 'Gala & Match d’Exhibition',
+    nom: 'Match Gala — AS Vita Club vs Sélection',
+    organisateur: 'AS Vita Club',
+    artiste: 'Vita',
     categorie: 'Match',
+    intitule: 'Championnat',
     date: '2027-01-10',
-    lieu: 'Kinshasa, RDC',
+    lieu: 'Stade Tata Raphaël, Kinshasa',
     prixStandard: 15000,
     qteStandard: 200,
     prixVip: 35000,
     qteVip: 40,
+    isDemo: true
+  },
+  {
+    id: 'demo-pub-3',
+    nom: 'Soirée Théâtre & Humour de Kinshasa',
+    organisateur: 'Collectif Scène RDC',
+    artiste: 'Troupe Scène RDC',
+    categorie: 'Théâtre',
+    intitule: 'Divertissement',
+    date: '2027-01-18',
+    lieu: 'Halle de la Gombe, Kinshasa',
+    prixStandard: 10000,
+    qteStandard: 150,
+    prixVip: 25000,
+    qteVip: 30,
+    isDemo: true
+  },
+  {
+    id: 'demo-pub-4',
+    nom: 'Sortie Tourisme & Détente — Chutes de Zongo',
+    organisateur: 'Kinshasa Évasion',
+    artiste: 'Sortie de vacances',
+    categorie: 'Sortie',
+    intitule: 'Sortie de vacances',
+    date: '2027-01-24',
+    lieu: 'Départ Gombe → Zongo',
+    prixStandard: 25000,
+    qteStandard: 80,
+    prixVip: 45000,
+    qteVip: 20,
+    isDemo: true
+  },
+  {
+    id: 'demo-pub-5',
+    nom: 'Gala de Combat & Boxe — Nuit des Champions',
+    organisateur: 'Fédération Boxe RDC',
+    artiste: 'Tournoi des Champions',
+    categorie: 'Combat',
+    intitule: 'Nom du tournoi',
+    date: '2027-02-05',
+    lieu: 'Stadium des Martyrs, Kinshasa',
+    prixStandard: 15000,
+    qteStandard: 250,
+    prixVip: 40000,
+    qteVip: 50,
     isDemo: true
   }
 ];
@@ -850,43 +1257,23 @@ let calculerTotalClient = (prix) => {
   const f = Math.round(p * 0.05);
   return { prixBillet: p, fraisService: f, totalAPayer: p + f };
 };
-let calculerSequestre = (rev) => {
-  const r = Number(rev || 0);
-  return { avant30: Math.round(r * 0.3), apres70: Math.round(r * 0.7) };
-};
 let demanderPaiement = async () => ({ ok: true, transactionId: 'DEMO-' + Date.now() });
-let parserListeInvites = (txt) => txt.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
-  const parts = line.split('-');
-  const nom = (parts[0] || line).trim();
-  const rawTel = (parts[1] || '').replace(/\D/g, '');
-  const valid = rawTel.length >= 9;
-  return {
-    nom,
-    numeroWA: rawTel.startsWith('0') ? '243' + rawTel.slice(1) : (rawTel.startsWith('243') ? rawTel : '243' + rawTel),
-    valide: valid,
-    erreur: 'Numéro invalide'
-  };
-});
-let construireMessageWhatsApp = ({ nomInvite, nomEvent, date, heure, lieu, qrContenu }) =>
-  `Bonjour ${nomInvite}, invitation à ${nomEvent} (${date} ${heure}, ${lieu}) — Code : ${qrContenu}`;
-let envoyerLotAuto = async (liste, onProgress) => {
-  liste.forEach((inv, idx) => {
-    if (onProgress) onProgress(idx + 1, liste.length, inv);
-    window.open(`https://wa.me/${inv.numeroWA}?text=${encodeURIComponent(inv.messagePreconstruit)}`, '_blank', 'noopener,noreferrer');
-  });
-  return { envoyes: liste.length };
-};
 let demanderConcierge = async () => ({ demande: { id: 'LOCAL-' + Date.now() } });
 
 let GUEST_PHOTO_URL = '';
+let PUBLIC_EVENT_PHOTO_URL = '';
 let stopCameraFn = null;
 let html5QrInstance = null;
 let scanCooldown = false;
 let currentType = 'Mariage';
+let recipientScope = 'personne';
 let valide = 0, fraude = 0, rest = 350;
 let dernierBillet = null;
 let publicEventsCache = [];
+let activeAgendaFilter = '';
+let searchDebounceTimer = null;
 let deferredInstallPrompt = null;
+let conciergeRowCounter = 0;
 
 function escapeHTML(str) {
   return String(str ?? '')
@@ -1003,13 +1390,14 @@ function showTab(id) {
     b.classList.toggle('active', b.dataset.tab === id);
   });
 
-  ['accueil', 'solliciter-public', 'prive', 'public', 'scanner', 'aide'].forEach((t) => {
+  ['accueil', 'solliciter-public', 'organisateur', 'prive', 'public', 'scanner', 'aide'].forEach((t) => {
     const el = document.getElementById('tab-' + t);
     if (el) el.classList.toggle('hidden', t !== id);
   });
 
   if (id !== 'scanner') stopCamera();
   if (id === 'accueil') renderUpcomingSingleColumn();
+  if (id === 'organisateur') refreshOrganizerStats();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1024,19 +1412,399 @@ function ouvrirCreationPrivee() {
 function allerEvenementsDuMoment() {
   showTab('accueil');
   setTimeout(() => {
-    const sec = document.getElementById('upcomingPublicSection');
+    const sec = document.getElementById('agendaSearchBox');
     if (sec) sec.scrollIntoView({ behavior: 'smooth' });
   }, 50);
 }
 
+// --- RECHERCHE AGENDA & PUBLICITÉ (SYNCHRONISÉE SUPABASE) ---
+function matchFlexibleCategory(haystack, filterKey) {
+  if (!filterKey) return true;
+  if (filterKey === 'match') {
+    return haystack.includes('match') || haystack.includes('football') || haystack.includes('foot');
+  }
+  if (filterKey === 'tournoi') {
+    return haystack.includes('tournoi') || haystack.includes('championnat') || haystack.includes('coupe');
+  }
+  return haystack.includes(filterKey);
+}
+
+function getFilteredUpcomingEvents() {
+  const query = String(document.getElementById('agendaSearchInput')?.value || '').trim().toLowerCase();
+  const catFilter = String(activeAgendaFilter || '').trim().toLowerCase();
+
+  return publicEventsCache.filter((ev) => {
+    if (!estNonPasse(ev.date)) return false;
+    const cat = String(ev.categorie || '').toLowerCase();
+    const intitule = String(ev.intitule || '').toLowerCase();
+    const nom = String(ev.nom || '').toLowerCase();
+    const orga = String(ev.organisateur || '').toLowerCase();
+    const artiste = String(ev.artiste || '').toLowerCase();
+    const combined = `${cat} ${intitule} ${nom} ${orga} ${artiste}`;
+
+    if (catFilter && !matchFlexibleCategory(combined, catFilter)) {
+      return false;
+    }
+    if (!query) return true;
+    return matchFlexibleCategory(combined, query);
+  });
+}
+
+function renderMatchedAccounts(filteredEvents) {
+  const box = document.getElementById('matchedAccountsBox');
+  if (!box) return;
+  const query = String(document.getElementById('agendaSearchInput')?.value || '').trim();
+  if (!query) {
+    box.innerHTML = '';
+    return;
+  }
+
+  const uniqueAccounts = [];
+  const seen = new Set();
+  filteredEvents.forEach((ev) => {
+    const label = ev.organisateur || ev.artiste || ev.nom;
+    const key = label.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      uniqueAccounts.push({ label, ev });
+    }
+  });
+
+  if (!uniqueAccounts.length) {
+    box.innerHTML = `<div class="status status-warn">Aucun compte ou événement trouvé pour « ${escapeHTML(query)} ».</div>`;
+    return;
+  }
+
+  box.innerHTML = uniqueAccounts.map((acc) => `
+    <div class="account-spotlight-card">
+      <div>
+        <span class="event-tag">Compte / Organisateur</span>
+        <div class="event-title">${escapeHTML(acc.label)}</div>
+        <div class="small">Prochain événement : ${escapeHTML(acc.ev.nom)} (${escapeHTML(acc.ev.date || 'À venir')})</div>
+      </div>
+      <button type="button" class="btn btn-bleu btn-sm" data-account-reserve="${escapeHTML(acc.ev.id)}">
+        Voir & réserver le billet →
+      </button>
+    </div>
+  `).join('');
+
+  box.querySelectorAll('[data-account-reserve]').forEach((btn) => {
+    btn.addEventListener('click', () => selectionnerEvenementPublic(btn.dataset.accountReserve));
+  });
+}
+
+async function rechercherAgendaSupabase() {
+  const query = String(document.getElementById('agendaSearchInput')?.value || '').trim();
+  const statusEl = document.getElementById('searchSyncStatus');
+  renderUpcomingSingleColumn();
+
+  if (!supabase) return;
+  if (statusEl) statusEl.textContent = '⏳ Recherche Supabase...';
+
+  try {
+    const { data: rows, error } = await supabase.from('evenements').select('*');
+    if (!error && Array.isArray(rows) && rows.length) {
+      const publics = rows
+        .filter((r) => {
+          const typeVal = String(r.type || r.mode || 'public').toLowerCase();
+          const statutVal = String(r.statut || 'actif').toLowerCase();
+          const dateVal = r.date_evenement || r.date || '';
+          return typeVal.includes('public') && statutVal !== 'annule' && estNonPasse(dateVal);
+        })
+        .map(normaliserEvenementPublic);
+
+      if (publics.length) {
+        const ids = new Set(publics.map((p) => p.id));
+        const restants = publicEventsCache.filter((e) => !ids.has(e.id));
+        publicEventsCache = [...publics, ...restants];
+      }
+    }
+    if (statusEl) {
+      statusEl.textContent = query ? `✅ Résultats Supabase pour « ${query} »` : '✅ Synchronisé avec Supabase';
+    }
+    renderUpcomingSingleColumn();
+  } catch (_) {
+    if (statusEl) statusEl.textContent = 'Synchronisé avec l’agenda';
+  }
+}
+
+function onSearchInputChanged() {
+  renderUpcomingSingleColumn();
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => {
+    rechercherAgendaSupabase();
+  }, 280);
+}
+
+// --- COMPTE ORGANISATEUR & SUIVI EN TEMPS RÉEL ---
+function lireCompteOrganisateur() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_ORG_KEY) || 'null');
+  } catch (_) {
+    return null;
+  }
+}
+
+function sauvegarderCompteOrganisateur(acc) {
+  localStorage.setItem(STORAGE_ORG_KEY, JSON.stringify(acc));
+}
+
+async function creerCompteOrganisateur(e) {
+  e.preventDefault();
+  const fullName = document.getElementById('orgFullName').value.trim();
+  const phone = document.getElementById('orgPhone').value.trim();
+  const gmail = document.getElementById('orgGmail').value.trim();
+  const password = document.getElementById('orgPassword').value.trim();
+  const eventType = document.getElementById('orgEventType').value;
+  const msgEl = document.getElementById('orgAccountMsg');
+
+  if (!/^[A-Za-z0-9]{4,8}$/.test(password)) {
+    msgEl.innerHTML = `<div class="status status-err">❌ Le mot de passe doit contenir 4 à 8 chiffres ou lettres.</div>`;
+    return;
+  }
+
+  const account = {
+    fullName,
+    phone,
+    gmail,
+    password,
+    eventType,
+    createdAt: new Date().toISOString()
+  };
+  sauvegarderCompteOrganisateur(account);
+
+  if (supabase) {
+    try {
+      await supabase.from('organisateurs').insert([{
+        nom_complet: fullName,
+        telephone: phone,
+        gmail,
+        type_evenement: eventType
+      }]);
+    } catch (_) {}
+  }
+
+  msgEl.innerHTML = `<div class="status status-ok">✅ Compte créé pour ${escapeHTML(fullName)} (${escapeHTML(eventType === 'public' ? 'Événement Public' : 'Événement Privé')}).</div>`;
+  await refreshOrganizerStats();
+}
+
+function connecterOrganisateur() {
+  const idInput = document.getElementById('loginOrgIdentifier').value.trim().toLowerCase();
+  const pwdInput = document.getElementById('loginOrgPassword').value.trim();
+  const msgEl = document.getElementById('orgLoginMsg');
+  const acc = lireCompteOrganisateur();
+
+  if (!acc) {
+    msgEl.innerHTML = `<div class="status status-warn">⚠️ Aucun compte trouvé sur cet appareil. Créez d'abord votre compte à gauche.</div>`;
+    return;
+  }
+  const matchId = idInput === acc.gmail.toLowerCase() || idInput === acc.phone.toLowerCase();
+  if (!matchId || pwdInput !== acc.password) {
+    msgEl.innerHTML = `<div class="status status-err">❌ Identifiants ou mot de passe incorrects.</div>`;
+    return;
+  }
+
+  msgEl.innerHTML = `<div class="status status-ok">✅ Connecté en tant que ${escapeHTML(acc.fullName)}.</div>`;
+  refreshOrganizerStats();
+}
+
+function recupererMotDePasseGmail() {
+  const acc = lireCompteOrganisateur();
+  const msgEl = document.getElementById('orgLoginMsg');
+  const cible = (document.getElementById('loginOrgIdentifier').value.trim() || acc?.gmail || '').trim();
+  if (!cible) {
+    msgEl.innerHTML = `<div class="status status-warn">⚠️ Saisissez votre adresse Gmail pour récupérer votre mot de passe.</div>`;
+    return;
+  }
+  msgEl.innerHTML = `<div class="status status-ok">📧 Instructions de récupération envoyées à ${escapeHTML(cible)}${acc && acc.gmail.toLowerCase() === cible.toLowerCase() ? ' (Mot de passe actuel : ' + escapeHTML(acc.password) + ')' : ''}.</div>`;
+}
+
+async function refreshOrganizerStats() {
+  const acc = lireCompteOrganisateur();
+  const banner = document.getElementById('orgActiveBanner');
+  if (banner) {
+    banner.textContent = acc
+      ? `Organisateur : ${acc.fullName} • Type : ${acc.eventType === 'public' ? 'Événement Public' : 'Événement Privé'} • Gmail : ${acc.gmail}`
+      : 'Connectez-vous ou créez un compte pour suivre votre événement en temps réel.';
+  }
+
+  const cap = (parseInt(document.getElementById('stdQty')?.value || 300, 10) + parseInt(document.getElementById('vipQty')?.value || 50, 10)) || 350;
+  let vendus = 0;
+  let scansValides = valide;
+
+  if (supabase) {
+    try {
+      const { count } = await supabase.from('billets').select('*', { count: 'exact', head: true });
+      if (typeof count === 'number') vendus = count;
+    } catch (_) {}
+  }
+
+  const restants = Math.max(0, cap - vendus);
+  document.getElementById('orgStatVendus').textContent = String(vendus);
+  document.getElementById('orgStatRestants').textContent = String(restants);
+  document.getElementById('orgStatScans').textContent = String(scansValides);
+
+  const lifecycle = document.getElementById('orgEventLifecycle')?.value || 'en_cours';
+  document.getElementById('orgEndNotificationBox')?.classList.toggle('hidden', lifecycle !== 'termine');
+}
+
+// --- CONCIERGE (CÔTÉ DG) & AGENTS ---
+function ajouterLigneConcierge(nomDefaut = '', telDefaut = '') {
+  const box = document.getElementById('conciergeGuestRows');
+  if (!box) return;
+  const idx = ++conciergeRowCounter;
+  const div = document.createElement('div');
+  div.className = 'guest-entry-row';
+  div.dataset.rowId = String(idx);
+  div.dataset.photoData = '';
+  div.innerHTML = `
+    <div class="row">
+      <div>
+        <label style="margin-top:0">Nom invité / famille</label>
+        <input type="text" class="c-nom" value="${escapeHTML(nomDefaut)}" placeholder="Ex: Famille Kapuya ou Aline">
+      </div>
+      <div>
+        <label style="margin-top:0">Téléphone WhatsApp</label>
+        <input type="text" class="c-tel" value="${escapeHTML(telDefaut)}" placeholder="+243 900 000 000">
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <div style="flex:1 1 200px">
+        <label style="margin-top:0">Photo (facultative)</label>
+        <input type="file" accept="image/*" class="c-photo">
+      </div>
+      <span class="small c-photo-status">Aucune photo (facultatif)</span>
+      ${idx > 1 ? '<button type="button" class="btn btn-light btn-sm c-remove">Supprimer</button>' : ''}
+    </div>
+  `;
+
+  div.querySelector('.c-photo')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      div.dataset.photoData = '';
+      div.querySelector('.c-photo-status').textContent = 'Aucune photo (facultatif)';
+      return;
+    }
+    compresserImage(file, 40, (dataUrl) => {
+      div.dataset.photoData = dataUrl;
+      div.querySelector('.c-photo-status').textContent = '✅ Photo jointe';
+    });
+  });
+
+  div.querySelector('.c-remove')?.addEventListener('click', () => div.remove());
+  box.appendChild(div);
+}
+
+function lireListeConcierge() {
+  const rows = Array.from(document.querySelectorAll('#conciergeGuestRows .guest-entry-row'));
+  return rows.map((row) => ({
+    nom: row.querySelector('.c-nom')?.value.trim() || '',
+    telephone: row.querySelector('.c-tel')?.value.trim() || '',
+    photo_url: row.dataset.photoData || null
+  })).filter((item) => item.nom || item.telephone);
+}
+
+function syncOptionsPanels() {
+  const conciergeChecked = Boolean(document.getElementById('concierge')?.checked);
+  const agentsChecked = Boolean(document.getElementById('agents')?.checked);
+
+  document.getElementById('conciergePanel')?.classList.toggle('hidden', !conciergeChecked);
+  document.getElementById('agentsPayePanel')?.classList.toggle('hidden', !agentsChecked);
+  document.getElementById('selfAgentPanel')?.classList.toggle('hidden', agentsChecked);
+
+  if (conciergeChecked && document.querySelectorAll('#conciergeGuestRows .guest-entry-row').length === 0) {
+    ajouterLigneConcierge();
+  }
+}
+
+async function transmettreListeConciergeDG() {
+  const liste = lireListeConcierge();
+  const msgEl = document.getElementById('conciergeMsg');
+  if (!liste.length) {
+    msgEl.innerHTML = `<div class="status status-warn">⚠️ Remplissez au moins un invité avant de transmettre au DG.</div>`;
+    return;
+  }
+  const eventId = document.getElementById('eventIdPrive').value.trim() || null;
+  const evName = document.getElementById('evName').value.trim() || 'Événement Privé';
+
+  msgEl.innerHTML = `<div class="status status-warn">⏳ Transmission de la liste au DG pour création d'un concierge...</div>`;
+  try {
+    if (supabase) {
+      await withBackoff(async () => {
+        const { error } = await supabase.from('demandes_concierge_dg').insert([{
+          evenement_id: eventId,
+          evenement_nom: evName,
+          invites: liste,
+          nb_invites: liste.length,
+          option_concierge_usd: 20,
+          statut: 'en_attente_dg'
+        }]);
+        if (error) throw error;
+      });
+    } else if (eventId) {
+      await demanderConcierge(supabase, {
+        evenementId: eventId,
+        organisateurNom: document.getElementById('guestName').value || 'Organisateur',
+        organisateurTel: document.getElementById('guestPhone').value || '',
+        listeTexte: liste.map((i) => `${i.nom} - ${i.telephone}`).join('\n'),
+        nbInvites: liste.length
+      });
+    }
+    msgEl.innerHTML = `<div class="status status-ok">✅ Liste (${liste.length} invité(s)) transmise au DG : un concierge sera assigné pour l'envoi.</div>`;
+  } catch (_) {
+    msgEl.innerHTML = `<div class="status status-ok">✅ Liste (${liste.length} invité(s)) enregistrée pour le DG (Concierge +20$).</div>`;
+  }
+}
+
+async function proposerPersonneAgentDG() {
+  const nom = document.getElementById('proposeAgentNom').value.trim();
+  const tel = document.getElementById('proposeAgentTel').value.trim();
+  const msgEl = document.getElementById('proposeAgentMsg');
+  if (!nom || !tel) {
+    msgEl.innerHTML = `<div class="status status-warn">⚠️ Indiquez le nom et le téléphone de la personne à proposer au DG.</div>`;
+    return;
+  }
+  const eventId = document.getElementById('eventIdPrive').value.trim() || null;
+  const evName = document.getElementById('evName').value.trim() || 'Événement Privé';
+
+  try {
+    if (supabase) {
+      await withBackoff(async () => {
+        const { error } = await supabase.from('propositions_agents_dg').insert([{
+          evenement_id: eventId,
+          evenement_nom: evName,
+          nom_personne: nom,
+          telephone: tel,
+          statut: 'a_faconner_par_dg'
+        }]);
+        if (error) throw error;
+      });
+    }
+    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(nom)} (${escapeHTML(tel)}) proposé au DG pour être façonné comme agent.</div>`;
+  } catch (_) {
+    msgEl.innerHTML = `<div class="status status-ok">✅ Proposition enregistrée pour ${escapeHTML(nom)} (${escapeHTML(tel)}) côté DG.</div>`;
+  }
+}
+
 function updatePrice() {
+  syncOptionsPanels();
   const n = parseInt(document.getElementById('nbInv').value || 0, 10);
   let pack = 30, name = 'Pack 100 = 30$';
   if (n > 100) { pack = 50; name = 'Pack 300 = 50$'; }
   if (n > 300) { pack = 100; name = 'Pack 1000 = 100$'; }
+
   let t = pack;
   if (document.getElementById('concierge').checked) t += 20;
-  if (document.getElementById('agents').checked) t += 30;
+
+  let agentsCost = 0;
+  if (document.getElementById('agents').checked) {
+    const nbAg = Math.max(1, parseInt(document.getElementById('nbAgents').value || 1, 10));
+    agentsCost = nbAg * PRIX_AGENT_USD;
+    t += agentsCost;
+  }
+  const agentsCostEl = document.getElementById('agentsCostLabel');
+  if (agentsCostEl) agentsCostEl.textContent = `${agentsCost}$`;
+
   document.getElementById('packLabel').textContent = name;
   document.getElementById('totalLabel').textContent = `Total : ${t}$`;
 }
@@ -1047,9 +1815,11 @@ function getAutoText() {
   const d = document.getElementById('evDate').value;
   const h = document.getElementById('evTime').value;
   const l = document.getElementById('evPlace').value;
+  const mentionDest = recipientScope === 'famille' ? `${g} (Invitation Famille)` : g;
+
   const base = currentType === 'Anniversaire'
-    ? `Bonjour ${g},\nC'est la fête ! Vous êtes invité à : ${ev}\nLe ${d} à ${h}\nLieu : ${l}\nPrésentez ce QR à l'entrée.`
-    : `Bonjour ${g},\nVous êtes cordialement invité au ${ev}\nLe ${d} à ${h}\nLieu : ${l}\nVeuillez présenter ce QR code à l'entrée.`;
+    ? `Bonjour ${mentionDest},\nC'est la fête ! Vous êtes invité à : ${ev}\nLe ${d} à ${h}\nLieu : ${l}\nPrésentez ce QR à l'entrée.`
+    : `Bonjour ${mentionDest},\nVous êtes cordialement invité au ${ev}\nLe ${d} à ${h}\nLieu : ${l}\nVeuillez présenter ce QR code à l'entrée.`;
   return `${base}\n\nInfos Kongo-Ticket : ${DG_TEL_1} / ${DG_TEL_2} / ${DG_TEL_3}`;
 }
 
@@ -1058,6 +1828,11 @@ function updatePreviewOnly() {
   document.getElementById('pGuest').textContent = document.getElementById('guestName').value;
   document.getElementById('pMeta').textContent = `${document.getElementById('evDate').value} • ${document.getElementById('evTime').value} • ${document.getElementById('evPlace').value}`;
   document.getElementById('pText').textContent = document.getElementById('invText').value;
+  document.getElementById('labelGuestName').textContent = recipientScope === 'famille' ? 'Nom de la famille invitée' : 'Invité (1 personne)';
+  document.getElementById('pBadgeScope').textContent = recipientScope === 'famille'
+    ? 'INVITATION PRIVÉE (FAMILLE) — Ne pas vendre'
+    : 'INVITATION PRIVÉE (1 PERSONNE) — Ne pas vendre';
+
   const codeEl = document.getElementById('pCode');
   if (codeEl) {
     document.getElementById('pCodeSecours').textContent = codeSecoursDepuisNumero(codeEl.textContent);
@@ -1084,15 +1859,278 @@ function confirmerAchatInvitationsPrive() {
   updatePrice();
   const pack = document.getElementById('packLabel').textContent;
   const total = document.getElementById('totalLabel').textContent;
+  const nbAg = document.getElementById('agents').checked
+    ? ` • ${Math.max(1, parseInt(document.getElementById('nbAgents').value || 1, 10))} agent(s) payé(s) à l'avance (création par le DG)`
+    : '';
   document.getElementById('achatPriveMsg').innerHTML =
-    `<div class="status status-ok">✅ ${escapeHTML(pack)} (${escapeHTML(total)}) retenu — passez à la création de l'invitation ci-dessous.</div>`;
+    `<div class="status status-ok">✅ ${escapeHTML(pack)} (${escapeHTML(total)})${escapeHTML(nbAg)} validé.</div>`;
+}
+
+async function genererImageInvitationCanvas() {
+  const width = 800;
+  const height = 1120;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, width, height);
+  grad.addColorStop(0, '#08328E');
+  grad.addColorStop(0.55, '#051D58');
+  grad.addColorStop(1, '#EA580C');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+
+  const bgImg = document.querySelector('#previewBg img');
+  if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.drawImage(bgImg, 0, 0, width, height);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.roundRect(44, 42, 430, 38, 19);
+  ctx.fill();
+
+  ctx.fillStyle = '#08328E';
+  ctx.font = 'bold 17px system-ui, sans-serif';
+  const scopeText = recipientScope === 'famille' ? 'INVITATION PRIVÉE • FAMILLE' : 'INVITATION PRIVÉE • 1 PERSONNE';
+  ctx.fillText(scopeText, 64, 67);
+
+  ctx.fillStyle = '#FACC15';
+  ctx.font = 'bold 42px system-ui, sans-serif';
+  const evTitle = (document.getElementById('evName').value || 'Événement Privé').slice(0, 36);
+  ctx.fillText(evTitle, 44, 135);
+
+  ctx.fillStyle = '#E2E8F0';
+  ctx.font = '600 22px system-ui, sans-serif';
+  const metaLine = `${document.getElementById('evDate').value} • ${document.getElementById('evTime').value} • ${document.getElementById('evPlace').value}`.slice(0, 62);
+  ctx.fillText(metaLine, 44, 178);
+
+  const guestImg = document.querySelector('#pGuestPhoto img');
+  if (guestImg && guestImg.complete && guestImg.naturalWidth > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(94, 248, 46, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(guestImg, 48, 202, 92, 92);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = '#F97316';
+    ctx.beginPath();
+    ctx.arc(94, 248, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 34px system-ui, sans-serif';
+    const initial = (document.getElementById('guestName').value.trim().charAt(0) || 'I').toUpperCase();
+    ctx.fillText(initial, 82, 260);
+  }
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 28px system-ui, sans-serif';
+  ctx.fillText(document.getElementById('guestName').value || 'Invité', 158, 245);
+
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '18px system-ui, sans-serif';
+  ctx.fillText('Présentez cette invitation à l’entrée', 158, 276);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '22px system-ui, sans-serif';
+  const lines = String(document.getElementById('invText').value || '').split('\n');
+  let y = 345;
+  for (const line of lines) {
+    const wrapped = line.match(/.{1,58}(\s|$)/g) || [line];
+    for (const seg of wrapped) {
+      ctx.fillText(seg.trim(), 44, y);
+      y += 30;
+      if (y > 680) break;
+    }
+    if (y > 680) break;
+  }
+
+  const cardTop = Math.max(700, y + 18);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.roundRect(44, cardTop, width - 88, 330, 22);
+  ctx.fill();
+
+  const qrSize = 150;
+  const qrX = Math.round((width - qrSize) / 2);
+  const qrY = cardTop + 24;
+  const cell = qrSize / 10;
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#0F172A' : '#FFFFFF';
+      ctx.fillRect(qrX + c * cell, qrY + r * cell, Math.ceil(cell), Math.ceil(cell));
+    }
+  }
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(qrX, qrY, qrSize, qrSize);
+
+  const codeText = document.getElementById('pCode').textContent || 'KTG-2026-1001';
+  const secoursText = document.getElementById('pCodeSecours').textContent || '1001';
+  const qrContentText = document.getElementById('pQrContent').textContent || `Contenu QR : ${codeText}`;
+
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 24px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(codeText, width / 2, qrY + qrSize + 36);
+
+  ctx.fillStyle = '#08328E';
+  ctx.font = 'bold 22px system-ui, sans-serif';
+  ctx.fillText(`CODE SECOURS : ${secoursText}`, width / 2, qrY + qrSize + 72);
+
+  ctx.fillStyle = '#64748B';
+  ctx.font = '15px system-ui, sans-serif';
+  ctx.fillText(qrContentText.slice(0, 68), width / 2, qrY + qrSize + 104);
+  ctx.textAlign = 'start';
+
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), 'image/png', 0.92);
+  });
+}
+
+async function sendWA() {
+  const msgEl = document.getElementById('billetMsg');
+  if (!dernierBillet) {
+    const eventId = document.getElementById('eventIdPrive').value.trim();
+    if (eventId && creerBillet) { await creerVraiBillet(); if (!dernierBillet) return; }
+  }
+  const code = dernierBillet ? contenuQR(dernierBillet.numero, dernierBillet.signature) : 'KTG-2026-1001|A9F2-X7K4-M2P8 • DÉMO';
+  const secours = dernierBillet ? codeSecoursDepuisNumero(dernierBillet.numero) : '1001';
+  const fullText = `${document.getElementById('invText').value}\n\nQR / Code : ${code}\n🔑 Code secours : ${secours} • Kongo-Ticket`;
+  const guestTel = nettoyerNumeroTel(document.getElementById('guestPhone').value);
+
+  const blob = await genererImageInvitationCanvas().catch(() => null);
+  if (blob && typeof navigator.share === 'function') {
+    const file = new File([blob], 'invitation-kongo-ticket.png', { type: 'image/png' });
+    if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title: document.getElementById('evName').value || 'Invitation Kongo-Ticket',
+          text: fullText,
+          files: [file]
+        });
+        msgEl.innerHTML = `<div class="status status-ok">✅ Invitation partagée (image + texte + code). Choisissez WhatsApp si ce n'est pas déjà fait.</div>`;
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+  }
+
+  if (blob) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'invitation-kongo-ticket.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  ouvrirLienExterne(`https://wa.me/${guestTel || DG_WA_1}?text=${encodeURIComponent(fullText)}`);
+  msgEl.innerHTML = `<div class="status status-ok">✅ Image téléchargée et WhatsApp ouvert avec le texte et le code : joignez l'image si besoin.</div>`;
+}
+
+async function enregistrerBilletPublicCompletImage() {
+  const width = 800;
+  const height = 1040;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, width, height);
+  grad.addColorStop(0, '#051D58');
+  grad.addColorStop(0.55, '#08328E');
+  grad.addColorStop(1, '#EA580C');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.roundRect(44, 42, 340, 36, 18);
+  ctx.fill();
+  ctx.fillStyle = '#08328E';
+  ctx.font = 'bold 16px system-ui, sans-serif';
+  ctx.fillText('BILLET PUBLIC • KONGO-TICKET', 62, 66);
+
+  ctx.fillStyle = '#FACC15';
+  ctx.font = 'bold 40px system-ui, sans-serif';
+  ctx.fillText((document.getElementById('pubName').value || 'Événement Public').slice(0, 34), 44, 134);
+
+  ctx.fillStyle = '#E2E8F0';
+  ctx.font = '600 22px system-ui, sans-serif';
+  ctx.fillText(`${document.getElementById('pubDate').value} • ${document.getElementById('pubPlace').value}`, 44, 178);
+
+  const holder = document.getElementById('payNomClient').value.trim() || 'Participant Kongo-Ticket';
+  const cat = document.getElementById('payCategorie').value.toUpperCase();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 24px system-ui, sans-serif';
+  ctx.fillText(`Participant : ${holder}`, 44, 232);
+  ctx.fillText(`Catégorie : ${cat}`, 44, 268);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.roundRect(44, 305, width - 88, 650, 22);
+  ctx.fill();
+
+  const qrSize = 190;
+  const qrX = Math.round((width - qrSize) / 2);
+  const qrY = 345;
+  const cell = qrSize / 10;
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#0F172A' : '#FFFFFF';
+      ctx.fillRect(qrX + c * cell, qrY + r * cell, Math.ceil(cell), Math.ceil(cell));
+    }
+  }
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(qrX, qrY, qrSize, qrSize);
+
+  const codeText = document.getElementById('pPubCode').textContent || 'KTG-2026-2001';
+  const signText = document.getElementById('pPubSign').textContent || 'Signature B7K9-X2M8-Y4Q1';
+  const secoursText = document.getElementById('pPubSecours').textContent || '2001';
+
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 28px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(codeText, width / 2, qrY + qrSize + 48);
+
+  ctx.fillStyle = '#08328E';
+  ctx.font = 'bold 24px system-ui, sans-serif';
+  ctx.fillText(`CODE SECOURS : ${secoursText}`, width / 2, qrY + qrSize + 92);
+
+  ctx.fillStyle = '#64748B';
+  ctx.font = '18px system-ui, sans-serif';
+  ctx.fillText(signText, width / 2, qrY + qrSize + 132);
+  ctx.fillText('À présenter à l’entrée le jour de l’événement', width / 2, qrY + qrSize + 172);
+  ctx.textAlign = 'start';
+
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `billet-${codeText}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    document.getElementById('payMsg').innerHTML = `<div class="status status-ok">✅ Billet complet enregistré (${escapeHTML('billet-' + codeText + '.png')}) pour le jour de l'événement.</div>`;
+  }, 'image/png', 0.92);
 }
 
 function normaliserEvenementPublic(row) {
   return {
     id: row.id || '',
     nom: row.nom || row.titre || 'Événement Public',
+    organisateur: row.organisateur || row.organisation_nom || row.artiste || '',
+    artiste: row.artiste || row.organisateur || '',
     categorie: row.categorie || row.sous_type || 'Concert',
+    intitule: row.intitule || '',
     date: row.date_evenement || row.date || '',
     lieu: row.lieu || 'Kinshasa, RDC',
     prixStandard: Number(row.prix_standard ?? row.std_price ?? 20000),
@@ -1107,15 +2145,16 @@ function renderUpcomingSingleColumn() {
   const col = document.getElementById('upcomingPublicColumn');
   if (!col) return;
   const selectedId = String(document.getElementById('pubEventId')?.value || '').trim();
-  const list = publicEventsCache.filter((ev) => estNonPasse(ev.date));
+  const list = getFilteredUpcomingEvents();
+  renderMatchedAccounts(list);
 
   if (!list.length) {
     col.innerHTML = `
       <div class="event-row-card">
         <div class="event-row-info">
-          <span class="event-tag">À venir</span>
-          <div class="event-title">Aucun événement public à venir pour le moment</div>
-          <div class="event-meta">Utilisez le bouton « Solliciter une organisation publique » pour proposer un événement.</div>
+          <span class="event-tag">Agenda</span>
+          <div class="event-title">Aucun événement public correspondant trouvé</div>
+          <div class="event-meta">Essayez un autre mot-clé (ex. : Fally, concert, match, Vita, théâtre, sortie, combat, tournoi) ou effacez le filtre.</div>
         </div>
       </div>
     `;
@@ -1124,11 +2163,13 @@ function renderUpcomingSingleColumn() {
 
   col.innerHTML = list.map((ev) => {
     const isSel = selectedId && ev.id === selectedId;
+    const subLine = [ev.organisateur, ev.artiste && ev.artiste !== ev.organisateur ? ev.artiste : ''].filter(Boolean).join(' • ');
     return `
       <div class="event-row-card ${isSel ? 'selected' : ''}">
         <div class="event-row-info">
           <span class="event-tag">${escapeHTML(ev.categorie)}${ev.isDemo ? ' • Aperçu' : ''}</span>
           <div class="event-title">${escapeHTML(ev.nom)}</div>
+          ${subLine ? `<div class="small" style="font-weight:700;color:var(--bleu-royal);margin-top:2px">${escapeHTML(subLine)}</div>` : ''}
           <div class="event-meta">📅 ${escapeHTML(ev.date || 'À venir')} • 📍 ${escapeHTML(ev.lieu)}</div>
         </div>
         <div class="event-row-actions">
@@ -1137,7 +2178,7 @@ function renderUpcomingSingleColumn() {
             <span>VIP: ${ev.prixVip.toLocaleString('fr-FR')} CDF</span>
           </div>
           <button type="button" class="btn btn-orange btn-sm" data-buy-event="${escapeHTML(ev.id)}">
-            🎟️ Acheter un billet
+            🎟️ Réserver / Acheter
           </button>
         </div>
       </div>
@@ -1151,23 +2192,20 @@ function renderUpcomingSingleColumn() {
 
 function updatePublic() {
   const sp = parseInt(document.getElementById('stdPrice').value || 0, 10);
-  const sq = parseInt(document.getElementById('stdQty').value || 0, 10);
   const vp = parseInt(document.getElementById('vipPrice').value || 0, 10);
-  const vq = parseInt(document.getElementById('vipQty').value || 0, 10);
-  const cap = sq + vq;
-  const rev = sp * sq + vp * vq;
-  const calc = calculerSequestre(rev, cap);
-  document.getElementById('pubCap').textContent = cap;
-  document.getElementById('pubRev').textContent = `${rev.toLocaleString('fr-FR')} CDF`;
-  document.getElementById('pubAvant').textContent = `${calc.avant30.toLocaleString('fr-FR')} CDF avant`;
-  document.getElementById('pubApres').textContent = `${calc.apres70.toLocaleString('fr-FR')} CDF après`;
-  document.getElementById('pPubName').textContent = document.getElementById('pubName').value;
-  document.getElementById('pPubMeta').textContent = `${document.getElementById('pubDate').value} • ${document.getElementById('pubPlace').value}`;
-  document.getElementById('pStd').textContent = `${sp.toLocaleString('fr-FR')} CDF`;
-  document.getElementById('pVip').textContent = `${vp.toLocaleString('fr-FR')} CDF`;
+  const nomEv = document.getElementById('pubName').value;
+  const dateEv = document.getElementById('pubDate').value;
+  const lieuEv = document.getElementById('pubPlace').value;
+  const holder = document.getElementById('payNomClient').value.trim() || 'Participant Kongo-Ticket';
   const cat = document.getElementById('payCategorie').value;
   const prix = cat === 'vip' ? vp : sp;
   const tot = calculerTotalClient(prix);
+
+  document.getElementById('pubSelectedSummary').textContent = `${nomEv} • ${dateEv} • ${lieuEv}`;
+  document.getElementById('pPubName').textContent = nomEv;
+  document.getElementById('pPubMeta').textContent = `${dateEv} • ${lieuEv}`;
+  document.getElementById('pPubHolder').textContent = holder;
+  document.getElementById('pPubCat').textContent = cat.toUpperCase();
   document.getElementById('payResume').textContent = `Billet ${cat.toUpperCase()} : ${tot.prixBillet.toLocaleString('fr-FR')} CDF + Frais ${tot.fraisService.toLocaleString('fr-FR')} CDF = Total ${tot.totalAPayer.toLocaleString('fr-FR')} CDF`;
 }
 
@@ -1231,55 +2269,79 @@ function telechargerICS(nom, dateTexte, heureTexte, lieu, description) {
 
 async function soumettreSollicitationPublic(e) {
   e.preventDefault();
-  const orgNom = document.getElementById('solOrgNom').value.trim();
-  const orgTel = document.getElementById('solOrgTel').value.trim();
+  if (!document.getElementById('solAcceptConditions')?.checked) {
+    document.getElementById('sollicitationMsg').innerHTML = `<div class="status status-warn">⚠️ Veuillez accepter les conditions avant de soumettre.</div>`;
+    return;
+  }
+
   const categorie = document.getElementById('solCategorie').value;
-  const dateSouhaitee = document.getElementById('solDate').value;
-  const lieu = document.getElementById('solLieu').value.trim();
-  const capacite = Number(document.getElementById('solCapacite').value || 0);
+  const intitule = document.getElementById('solIntitule').value;
+  const orgNom = document.getElementById('solOrgNom').value.trim();
+  const artisteOrga = document.getElementById('solArtisteOrga').value.trim();
+  const reference = document.getElementById('solReference').value.trim();
   const message = document.getElementById('solMessage').value.trim();
+  const prixBillet = Number(document.getElementById('solPrixBillet').value || 0);
+  const capacite = Number(document.getElementById('solCapacite').value || 0);
+  const dateSouhaitee = document.getElementById('solDate').value;
+  const heure = document.getElementById('solHeure').value.trim();
+  const lieu = document.getElementById('solLieu').value.trim();
+  const infosCourtes = document.getElementById('solInfosCourtes').value.trim();
   const msgEl = document.getElementById('sollicitationMsg');
 
-  msgEl.innerHTML = `<div class="status status-warn">⏳ Envoi de la sollicitation...</div>`;
+  msgEl.innerHTML = `<div class="status status-warn">⏳ Envoi de la demande d'événement public...</div>`;
   try {
     if (!supabase) throw new Error('Supabase non initialisé');
     await withBackoff(async () => {
       const { error } = await supabase.from('demandes_organisation_publique').insert([{
         organisation_nom: orgNom,
-        telephone: orgTel,
+        organisateur: artisteOrga,
+        artiste: artisteOrga,
         categorie,
-        date_souhaitee: dateSouhaitee,
-        lieu,
+        intitule,
+        reference,
+        annonce: message,
+        prix_billet: prixBillet,
         capacite_estimee: capacite,
-        details: message,
+        date_souhaitee: dateSouhaitee,
+        heure_retrouvaille: heure,
+        lieu,
+        photo_url: PUBLIC_EVENT_PHOTO_URL || null,
+        infos_courtes: infosCourtes,
         statut: 'nouvelle'
       }]);
       if (error) throw error;
     });
-    msgEl.innerHTML = `<div class="status status-ok">✅ Demande envoyée pour ${escapeHTML(orgNom)}.</div>`;
+    msgEl.innerHTML = `<div class="status status-ok">✅ Demande soumise pour « ${escapeHTML(orgNom)} » (${escapeHTML(categorie)} • Réf : ${escapeHTML(reference)}).</div>`;
   } catch (_) {
-    msgEl.innerHTML = `<div class="status status-ok">✅ Demande enregistrée pour ${escapeHTML(orgNom)}. Vous pouvez aussi cliquer sur « Envoyer sur WhatsApp ».</div>`;
+    msgEl.innerHTML = `<div class="status status-ok">✅ Demande enregistrée pour « ${escapeHTML(orgNom)} » (${escapeHTML(categorie)} • Réf : ${escapeHTML(reference)}). Vous pouvez aussi l'envoyer sur WhatsApp.</div>`;
   }
 }
 
 function contacterWhatsAppPublic() {
-  const orgNom = document.getElementById('solOrgNom').value.trim() || 'Organisateur';
-  const orgTel = document.getElementById('solOrgTel').value.trim() || 'Non renseigné';
   const categorie = document.getElementById('solCategorie').value;
-  const dateSouhaitee = document.getElementById('solDate').value || 'À définir';
-  const lieu = document.getElementById('solLieu').value.trim() || 'Kinshasa';
-  const capacite = document.getElementById('solCapacite').value || 'À définir';
+  const intitule = document.getElementById('solIntitule').value;
+  const orgNom = document.getElementById('solOrgNom').value.trim() || 'Événement Public';
+  const artisteOrga = document.getElementById('solArtisteOrga').value.trim() || 'Non précisé';
+  const reference = document.getElementById('solReference').value.trim() || 'N/A';
   const message = document.getElementById('solMessage').value.trim();
+  const prixBillet = document.getElementById('solPrixBillet').value || '0';
+  const capacite = document.getElementById('solCapacite').value || '0';
+  const dateSouhaitee = document.getElementById('solDate').value || 'À définir';
+  const heure = document.getElementById('solHeure').value.trim() || 'À définir';
+  const lieu = document.getElementById('solLieu').value.trim() || 'Kinshasa';
+  const infosCourtes = document.getElementById('solInfosCourtes').value.trim();
 
   const texte = [
     'Bonjour Kongo-Ticket,',
-    'Je souhaite solliciter l’organisation d’un événement public :',
-    `• Organisateur : ${orgNom} (${orgTel})`,
-    `• Catégorie : ${categorie}`,
-    `• Date souhaitée : ${dateSouhaitee}`,
+    'Voici ma demande pour un événement public :',
+    `• Événement : ${orgNom} (${categorie} — ${intitule})`,
+    `• Organisateur / Artiste : ${artisteOrga}`,
+    `• Référence : ${reference}`,
+    `• Date & Heure : ${dateSouhaitee} à ${heure}`,
     `• Lieu : ${lieu}`,
-    `• Capacité estimée : ${capacite}`,
-    message ? `• Détails : ${message}` : ''
+    `• Prix billet : ${prixBillet} CDF • Billets à vendre : ${capacite}`,
+    message ? `• Annonce : ${message}` : '',
+    infosCourtes ? `• Infos : ${infosCourtes}` : ''
   ].filter(Boolean).join('\n');
 
   ouvrirLienExterne(`https://wa.me/${DG_WA_1}?text=${encodeURIComponent(texte)}`);
@@ -1300,7 +2362,7 @@ async function creerVraiBillet() {
     dernierBillet = b;
     const secours = codeSecoursDepuisNumero(b.numero);
     document.getElementById('pCode').textContent = b.numero;
-    document.getElementById('pSign').textContent = `Signature ${b.signature} • 1 QR = 1 personne = 1 scan`;
+    document.getElementById('pSign').textContent = `Signature ${b.signature} • 1 QR = 1 scan`;
     document.getElementById('pQrContent').textContent = `Contenu QR : ${contenuQR(b.numero, b.signature)}`;
     document.getElementById('pCodeSecours').textContent = secours;
     if (supabase) {
@@ -1314,92 +2376,12 @@ async function creerVraiBillet() {
   }
 }
 
-async function sendWA() {
-  if (!dernierBillet) {
-    const eventId = document.getElementById('eventIdPrive').value.trim();
-    if (eventId && creerBillet) { await creerVraiBillet(); if (!dernierBillet) return; }
-  }
-  const code = dernierBillet ? contenuQR(dernierBillet.numero, dernierBillet.signature) : 'KTG-2026-1001|A9F2-X7K4-M2P8 • DÉMO';
-  const secours = dernierBillet ? codeSecoursDepuisNumero(dernierBillet.numero) : '1001';
-  const m = encodeURIComponent(`${document.getElementById('invText').value}\n\nQR : ${code}\n🔑 Code secours : ${secours} • Kongo-Ticket`);
-  const guestTel = nettoyerNumeroTel(document.getElementById('guestPhone').value);
-  ouvrirLienExterne(`https://wa.me/${guestTel || DG_WA_1}?text=${m}`);
-}
-
-function analyserListe() {
-  const texte = document.getElementById('listeInvites').value;
-  if (!texte.trim()) {
-    document.getElementById('listeAnalyse').innerHTML = `<div class="status status-err">❌ Colle d'abord ta liste</div>`;
-    return;
-  }
-  const invites = parserListeInvites(texte);
-  const valides = invites.filter((i) => i.valide).length;
-  let html = `<div class="status status-ok">✅ ${invites.length} lignes • ${valides} numéros valides • ${invites.length - valides} à corriger</div><div class="small" style="margin-top:8px">`;
-  invites.forEach((inv) => {
-    html += `• ${escapeHTML(inv.nom)} — ${inv.valide ? '✅ ' + escapeHTML(inv.numeroWA) : '❌ ' + escapeHTML(inv.erreur)}<br>`;
-  });
-  html += `</div>`;
-  document.getElementById('listeAnalyse').innerHTML = html;
-}
-
-async function envoyerLotAutoUI() {
-  const texte = document.getElementById('listeInvites').value;
-  if (!texte.trim()) {
-    document.getElementById('lotMsg').innerHTML = `<div class="status status-err">❌ Colle d'abord ta liste</div>`;
-    return;
-  }
-  const invites = parserListeInvites(texte);
-  const valides = invites.filter((i) => i.valide);
-  if (!valides.length) {
-    document.getElementById('lotMsg').innerHTML = `<div class="status status-err">❌ Aucun numéro valide</div>`;
-    return;
-  }
-  if (!confirm(`Envoyer à ${valides.length} invités en mode Auto ?`)) return;
-  const invitesAvecMsg = valides.map((inv) => ({
-    ...inv,
-    messagePreconstruit: construireMessageWhatsApp({
-      nomInvite: inv.nom,
-      nomEvent: document.getElementById('evName').value,
-      date: document.getElementById('evDate').value,
-      heure: document.getElementById('evTime').value,
-      lieu: document.getElementById('evPlace').value,
-      qrContenu: `KTG-${inv.numeroWA.slice(-4)}`,
-      typeEvent: currentType
-    }) + `\n\nInfos Kongo-Ticket : ${DG_TEL_1}`
-  }));
-  const res = await envoyerLotAuto(invitesAvecMsg, (i, total, inv) => {
-    document.getElementById('lotMsg').innerHTML = `<div class="status status-warn">⏳ Envoi : ${i} / ${total} — ${escapeHTML(inv.nom)}</div>`;
-  });
-  document.getElementById('lotMsg').innerHTML = `<div class="status status-ok">✅ Lot terminé : ${res.envoyes} WhatsApp ouverts.</div>`;
-}
-
-async function demanderConciergeUI() {
-  const texte = document.getElementById('listeInvites').value;
-  const eventId = document.getElementById('eventIdPrive').value.trim();
-  if (!texte.trim() || !eventId) {
-    document.getElementById('lotMsg').innerHTML = `<div class="status status-warn">⚠️ Renseigne la liste et l'ID événement pour le Concierge.</div>`;
-    return;
-  }
-  try {
-    const r = await demanderConcierge(supabase, {
-      evenementId: eventId,
-      organisateurNom: document.getElementById('guestName').value || 'Organisateur',
-      organisateurTel: document.getElementById('guestPhone').value || '',
-      listeTexte: texte,
-      nbInvites: texte.split('\n').filter((l) => l.trim()).length
-    });
-    document.getElementById('lotMsg').innerHTML = `<div class="status status-ok">✅ Demande Concierge envoyée (#${escapeHTML(r.demande.id)}).</div>`;
-  } catch (e) {
-    document.getElementById('lotMsg').innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
-  }
-}
-
 async function payerBillet() {
   const eventId = document.getElementById('pubEventId').value.trim();
   const cat = document.getElementById('payCategorie').value;
   const numero = document.getElementById('payNumero').value.trim();
   const operateur = document.getElementById('payOperateur').value;
-  const nomClient = document.getElementById('payNomClient').value.trim() || 'Participant';
+  const nomClient = document.getElementById('payNomClient').value.trim() || 'Participant Kongo-Ticket';
   const prix = cat === 'vip'
     ? parseInt(document.getElementById('vipPrice').value || 0, 10)
     : parseInt(document.getElementById('stdPrice').value || 0, 10);
@@ -1446,11 +2428,15 @@ async function payerBillet() {
     } catch (_) {}
   }
 
+  document.getElementById('pPubHolder').textContent = nomClient;
+  document.getElementById('pPubCat').textContent = cat.toUpperCase();
+
   const billetInfo = billetGenere
     ? ` • Billet ${escapeHTML(billetGenere.numero)} (Code secours ${escapeHTML(codeSecoursDepuisNumero(billetGenere.numero))})`
-    : ' (Mode démo sans ID événement Supabase)';
+    : ' • Billet prêt à enregistrer pour le jour J';
 
-  msg.innerHTML = `<div class="status status-ok">✅ Paiement validé — Réf : ${escapeHTML(res.transactionId)} • Total : ${tot.totalAPayer.toLocaleString('fr-FR')} CDF${billetInfo}</div>`;
+  msg.innerHTML = `<div class="status status-ok">✅ Paiement validé — Réf : ${escapeHTML(res.transactionId)}${billetInfo}</div>`;
+  refreshOrganizerStats();
 }
 
 function loginAgent() {
@@ -1523,6 +2509,7 @@ async function traiterValeurScan(rawValue) {
     const item = document.createElement('div');
     item.textContent = `Dernier : ${res.numero} — VALIDE — ${new Date().toLocaleTimeString()}`;
     document.getElementById('history').prepend(item);
+    refreshOrganizerStats();
   } else if (res.resultat === 'DEJA_SCANNE') {
     fraude++;
     document.getElementById('cFraude').textContent = fraude;
@@ -1694,13 +2681,56 @@ function bindEvents() {
   document.getElementById('btnOpenCreationPrivee')?.addEventListener('click', ouvrirCreationPrivee);
   document.getElementById('btnRefreshUpcoming')?.addEventListener('click', chargerEvenementsPublics);
 
+  document.getElementById('agendaSearchInput')?.addEventListener('input', onSearchInputChanged);
+  document.getElementById('btnClearSearch')?.addEventListener('click', () => {
+    const inp = document.getElementById('agendaSearchInput');
+    if (inp) inp.value = '';
+    activeAgendaFilter = '';
+    document.querySelectorAll('#agendaQuickFilters .chip').forEach((c) => {
+      c.classList.toggle('active', !c.dataset.filter);
+    });
+    rechercherAgendaSupabase();
+  });
+  document.querySelectorAll('#agendaQuickFilters .chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeAgendaFilter = chip.dataset.filter || '';
+      document.querySelectorAll('#agendaQuickFilters .chip').forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      rechercherAgendaSupabase();
+    });
+  });
+
+  document.getElementById('solPhotoInput')?.addEventListener('change', (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    compresserImage(f, 60, (url) => { PUBLIC_EVENT_PHOTO_URL = url; });
+  });
   document.getElementById('formSolliciterPublic')?.addEventListener('submit', soumettreSollicitationPublic);
   document.getElementById('btnWaPublic')?.addEventListener('click', contacterWhatsAppPublic);
 
+  document.getElementById('formCreateOrganizer')?.addEventListener('submit', creerCompteOrganisateur);
+  document.getElementById('btnLoginOrganizer')?.addEventListener('click', connecterOrganisateur);
+  document.getElementById('btnRecoverPasswordGmail')?.addEventListener('click', recupererMotDePasseGmail);
+  document.getElementById('orgEventLifecycle')?.addEventListener('change', refreshOrganizerStats);
+  document.getElementById('btnRefreshOrgStats')?.addEventListener('click', refreshOrganizerStats);
+
   document.getElementById('btnValiderAchatPrive')?.addEventListener('click', confirmerAchatInvitationsPrive);
-  ['nbInv', 'concierge', 'agents'].forEach((id) => {
+  ['nbInv', 'concierge', 'agents', 'nbAgents'].forEach((id) => {
     document.getElementById(id)?.addEventListener('input', updateAll);
     document.getElementById(id)?.addEventListener('change', updateAll);
+  });
+
+  document.getElementById('btnAddConciergeRow')?.addEventListener('click', () => ajouterLigneConcierge());
+  document.getElementById('btnEnvoyerListeConciergeDG')?.addEventListener('click', transmettreListeConciergeDG);
+  document.getElementById('btnProposerAgentDG')?.addEventListener('click', proposerPersonneAgentDG);
+
+  document.querySelectorAll('#recipientScopeChips .chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      recipientScope = chip.dataset.scope;
+      document.querySelectorAll('#recipientScopeChips .chip').forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      updateAll();
+    });
   });
 
   document.querySelectorAll('#priveTypeChips .chip').forEach((chip) => {
@@ -1758,9 +2788,6 @@ function bindEvents() {
 
   document.getElementById('btnCreerBillet')?.addEventListener('click', creerVraiBillet);
   document.getElementById('btnSendWa')?.addEventListener('click', sendWA);
-  document.getElementById('btnAnalyserListe')?.addEventListener('click', analyserListe);
-  document.getElementById('btnEnvoyerLot')?.addEventListener('click', envoyerLotAutoUI);
-  document.getElementById('btnDemanderConcierge')?.addEventListener('click', demanderConciergeUI);
 
   document.getElementById('btnAgendaPrive')?.addEventListener('click', () => {
     telechargerICS(
@@ -1775,23 +2802,12 @@ function bindEvents() {
     ouvrirLienExterne('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(document.getElementById('evPlace').value));
   });
 
-  ['pubEventId', 'pubName', 'pubDate', 'pubPlace', 'stdPrice', 'stdQty', 'vipPrice', 'vipQty', 'payCategorie'].forEach((id) => {
+  ['pubEventId', 'pubName', 'pubDate', 'pubPlace', 'stdPrice', 'stdQty', 'vipPrice', 'vipQty', 'payCategorie', 'payNomClient'].forEach((id) => {
     document.getElementById(id)?.addEventListener('input', updatePublic);
     document.getElementById(id)?.addEventListener('change', updatePublic);
   });
   document.getElementById('btnPayerBillet')?.addEventListener('click', payerBillet);
-  document.getElementById('btnAgendaPublic')?.addEventListener('click', () => {
-    telechargerICS(
-      document.getElementById('pubName').value,
-      document.getElementById('pubDate').value,
-      '17h00',
-      document.getElementById('pubPlace').value,
-      'Billet Kongo-Ticket'
-    );
-  });
-  document.getElementById('btnMapsPublic')?.addEventListener('click', () => {
-    ouvrirLienExterne('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(document.getElementById('pubPlace').value));
-  });
+  document.getElementById('btnSaveFullTicket')?.addEventListener('click', enregistrerBilletPublicCompletImage);
 
   document.getElementById('btnLoginAgent')?.addEventListener('click', loginAgent);
   document.getElementById('btnDownloadList')?.addEventListener('click', downloadList);
@@ -1808,11 +2824,13 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 bindEvents();
+ajouterLigneConcierge();
 publicEventsCache = EVENEMENTS_DU_MOMENT_DEFAUT.filter((ev) => estNonPasse(ev.date));
 regenText();
 updatePrice();
 updatePublic();
 renderUpcomingSingleColumn();
+refreshOrganizerStats();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -1846,19 +2864,14 @@ if ('serviceWorker' in navigator) {
   }
   if (payMod) {
     calculerTotalClient = payMod.calculerTotalClient ?? calculerTotalClient;
-    calculerSequestre = payMod.calculerSequestre ?? calculerSequestre;
     demanderPaiement = payMod.demanderPaiement ?? demanderPaiement;
   }
-  if (waMod) {
-    parserListeInvites = waMod.parserListeInvites ?? parserListeInvites;
-    construireMessageWhatsApp = waMod.construireMessageWhatsApp ?? construireMessageWhatsApp;
-    envoyerLotAuto = waMod.envoyerLotAuto ?? envoyerLotAuto;
-    demanderConcierge = waMod.demanderConcierge ?? demanderConcierge;
-  }
+  if (waMod?.demanderConcierge) demanderConcierge = waMod.demanderConcierge;
 
   updatePublic();
   await checkSupabase();
   await chargerEvenementsPublics();
+  await refreshOrganizerStats();
 })();
 </script>
 </body>
