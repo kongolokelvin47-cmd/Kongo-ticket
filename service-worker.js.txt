@@ -2,10 +2,11 @@
    À placer à la racine sous le nom : service-worker.js
 */
 
-const CACHE_NAME = 'kongoticket-v2.3-pwa';
+const CACHE_NAME = 'kongoticket-v2.4-pwa';
 const CORE_FILES = [
   './',
   './index.html',
+  './dg.html',
   './manifest.json',
   './supabase.js',
   './qr-sign.js',
@@ -14,11 +15,13 @@ const CORE_FILES = [
   './whatsapp.js'
 ];
 
-// Installation : mise en cache des fichiers essentiels
+// Installation : mise en cache tolérante des fichiers essentiels
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_FILES))
+      .then((cache) => Promise.allSettled(
+        CORE_FILES.map((file) => cache.add(file).catch(() => null))
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -36,7 +39,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch : Cache First pour les assets locaux GET, Network First pour le reste
+// Fetch : Cache First pour les assets locaux GET, Network First pour l'API/externe
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
@@ -46,15 +49,47 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Requêtes externes (CDN, API Supabase, etc.) : réseau prioritaire
+  // Requêtes externes (API Supabase, CDN) : réseau prioritaire sans casser le JSON hors-ligne
   if (url.origin !== self.location.origin || url.pathname.includes('/api/')) {
     event.respondWith(
-      fetch(req).catch(() => caches.match('./index.html'))
+      fetch(req).catch(() => {
+        if (req.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        return new Response(
+          JSON.stringify({ error: 'offline', message: 'Connexion internet indisponible' }),
+          {
+            status: 503,
+            statusText: 'Service Unavailable',
+            headers: { 'Content-Type': 'application/json' }
+          }
+        );
+      })
     );
     return;
   }
 
-  // Fichiers locaux : Cache First + mise à jour en arrière-plan
+  // Navigation locale (index.html, dg.html) : Cache First + fallback index.html hors-ligne
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const networkFetch = fetch(req)
+          .then((res) => {
+            if (res && res.ok) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            }
+            return res;
+          })
+          .catch(() => cached || caches.match('./index.html'));
+
+        return cached || networkFetch;
+      })
+    );
+    return;
+  }
+
+  // Autres fichiers locaux (JS, JSON, icônes) : Cache First + mise à jour en arrière-plan
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
@@ -76,7 +111,9 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'CLEAR_SECRET') {
     event.waitUntil(
-      caches.delete(CACHE_NAME).then(() => caches.open(CACHE_NAME).then((c) => c.addAll(CORE_FILES)))
+      caches.delete(CACHE_NAME)
+        .then(() => caches.open(CACHE_NAME))
+        .then((c) => Promise.allSettled(CORE_FILES.map((file) => c.add(file).catch(() => null))))
     );
   }
 });
