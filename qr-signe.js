@@ -18,6 +18,17 @@ function bytesToHex(bytes) {
     .join('');
 }
 
+export function codeSecoursDepuisNumero(numero) {
+  const digits = String(numero || '0000').replace(/\D/g, '');
+  return (digits.slice(-4) || '0000').padStart(4, '0');
+}
+
+function ensureCryptoSubtle() {
+  if (typeof crypto === 'undefined' || !crypto.subtle) {
+    throw new Error('Web Crypto API (crypto.subtle) indisponible : utilisez HTTPS ou localhost.');
+  }
+}
+
 // --- 1. SIGNER un billet ---
 // Entrée : numero (ex: KTG-2026-1001), secret
 // Sortie : signature (ex: A9F2-X7K4-M2P8)
@@ -25,6 +36,8 @@ export async function signerQR(numero, secret = QR_SECRET_DEMO) {
   if (!numero || !secret) {
     throw new Error('Numéro de billet ou secret manquant pour la signature.');
   }
+  ensureCryptoSubtle();
+
   const key = await crypto.subtle.importKey(
     'raw',
     strToBytes(secret),
@@ -38,11 +51,31 @@ export async function signerQR(numero, secret = QR_SECRET_DEMO) {
   return `${short.substring(0, 4)}-${short.substring(4, 8)}-${short.substring(8, 12)}`;
 }
 
+// Alias compatible avec supabase.js
+export async function signerBillet(numero, _evenement_id = '', secret = QR_SECRET_DEMO) {
+  return signerQR(numero, secret);
+}
+
 // --- 2. VÉRIFIER un QR ---
-export async function verifierSignature(numero, signature, secret) {
+export async function verifierSignature(numero, signature, secret = QR_SECRET_DEMO) {
   if (!numero || !signature || !secret) return false;
-  const attendue = await signerQR(String(numero).trim(), secret);
-  return attendue === String(signature).trim().toUpperCase();
+  try {
+    const attendue = await signerQR(String(numero).trim(), secret);
+    return attendue === String(signature).trim().toUpperCase();
+  } catch (_) {
+    return false;
+  }
+}
+
+// Vérification contre une liste de secrets possibles (ex: secret événement + secret démo)
+export async function verifierSignatureMulti(numero, signature, secrets = [QR_SECRET_DEMO]) {
+  const liste = Array.isArray(secrets) && secrets.length ? secrets : [QR_SECRET_DEMO];
+  for (const sec of liste) {
+    if (sec && await verifierSignature(numero, signature, sec)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // --- 3. CRÉER le contenu du QR ---
@@ -74,25 +107,30 @@ export async function genererNuit(
   secret = QR_SECRET_DEMO,
   offsetStart = 0
 ) {
+  if (!supabase) throw new Error('Instance Supabase manquante pour genererNuit.');
+  if (!evenement_id) throw new Error("ID d'événement manquant pour genererNuit.");
+
+  const nbTotal = Math.max(0, Number(total || 0));
   const LOT = 500;
   let crees = 0;
   const debut = Date.now();
-  const tagEvent = String(evenement_id || 'EVT').replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase() || 'EV00';
+  const tagEvent = String(evenement_id).replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase() || 'EV00';
 
-  for (let i = 0; i < total; i += LOT) {
+  for (let i = 0; i < nbTotal; i += LOT) {
     const lot = [];
-    const fin = Math.min(i + LOT, total);
+    const fin = Math.min(i + LOT, nbTotal);
     for (let j = i; j < fin; j++) {
-      const seq = String(100000 + offsetStart + j).padStart(6, '0');
+      const seq = String(100000 + Number(offsetStart || 0) + j).padStart(6, '0');
       const numero = `KTG-2026-${tagEvent}-${seq}`;
       const signature = await signerQR(numero, secret);
       lot.push({
         evenement_id,
         numero,
+        code_secours: codeSecoursDepuisNumero(numero),
         nom_invite: 'À attribuer',
         telephone: '',
         type_billet,
-        prix_paye,
+        prix_paye: Number(prix_paye || 0),
         signature,
         statut: 'valide'
       });
@@ -100,7 +138,9 @@ export async function genererNuit(
     const { error } = await supabase.from('billets').insert(lot);
     if (error) throw error;
     crees += lot.length;
-    await new Promise((r) => setTimeout(r, 200));
+    if (fin < nbTotal) {
+      await new Promise((r) => setTimeout(r, 200));
+    }
   }
 
   const duree = ((Date.now() - debut) / 1000 / 60).toFixed(1);
@@ -111,7 +151,13 @@ export async function genererNuit(
 export function genererCodeSecret() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
   let s = '';
   for (let i = 0; i < 24; i++) {
     s += chars[bytes[i] % chars.length];
