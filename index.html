@@ -29,6 +29,7 @@ body {
   background: var(--fond);
   color: var(--texte);
   line-height: 1.45;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .topbar {
@@ -38,6 +39,7 @@ body {
   top: 0;
   z-index: 40;
   box-shadow: 0 2px 10px rgba(8, 50, 142, 0.06);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 .topbar-inner {
   max-width: 1240px;
@@ -663,9 +665,9 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         <p><b>Jour J (même sans internet) :</b> Vérification instantanée par caméra QR ou code secours à 4 chiffres.</p>
         <p><b>Soir (internet revient) :</b> Synchronisation des scans vers Supabase.</p>
         <p class="small" style="margin-top:10px">
-          Assistance DG : <a href="https://wa.me/243825888889" target="_blank" rel="noopener">0825888889</a> •
-          <a href="https://wa.me/243985924965" target="_blank" rel="noopener">0985924965</a> •
-          <a href="https://wa.me/243808926170" target="_blank" rel="noopener">0808926170</a>
+          Assistance DG : <a href="https://wa.me/243825888889" target="_blank" rel="noopener noreferrer">0825888889</a> •
+          <a href="https://wa.me/243985924965" target="_blank" rel="noopener noreferrer">0985924965</a> •
+          <a href="https://wa.me/243808926170" target="_blank" rel="noopener noreferrer">0808926170</a>
         </p>
       </div>
     </div>
@@ -679,9 +681,9 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         Pour toute assistance sur vos billets, invitations privées, paiements Mobile Money ou demandes organisateurs :
       </p>
       <p style="margin-top:10px">
-        📞 WhatsApp DG : <a href="https://wa.me/243825888889" target="_blank" rel="noopener">0825888889</a> •
-        <a href="https://wa.me/243985924965" target="_blank" rel="noopener">0985924965</a> •
-        <a href="https://wa.me/243808926170" target="_blank" rel="noopener">0808926170</a>
+        📞 WhatsApp DG : <a href="https://wa.me/243825888889" target="_blank" rel="noopener noreferrer">0825888889</a> •
+        <a href="https://wa.me/243985924965" target="_blank" rel="noopener noreferrer">0985924965</a> •
+        <a href="https://wa.me/243808926170" target="_blank" rel="noopener noreferrer">0808926170</a>
       </p>
     </div>
   </div>
@@ -703,9 +705,9 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
 <footer>
   Kongo-Ticket by Technova Solution — Kinshasa, RDC •
-  <a href="https://wa.me/243825888889" target="_blank" rel="noopener">0825888889</a> •
-  <a href="https://wa.me/243985924965" target="_blank" rel="noopener">0985924965</a> •
-  <a href="https://wa.me/243808926170" target="_blank" rel="noopener">0808926170</a>
+  <a href="https://wa.me/243825888889" target="_blank" rel="noopener noreferrer">0825888889</a> •
+  <a href="https://wa.me/243985924965" target="_blank" rel="noopener noreferrer">0985924965</a> •
+  <a href="https://wa.me/243808926170" target="_blank" rel="noopener noreferrer">0808926170</a>
 </footer>
 
 <script type="module">
@@ -739,6 +741,26 @@ function escapeHTML(str) {
     .replace(/'/g, '&#39;');
 }
 
+function ouvrirLienExterne(url) {
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+async function withBackoff(fn, retries = 2, baseDelayMs = 350) {
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      const msg = String(err?.message || err?.status || '');
+      const isTransient = msg.includes('429') || msg.includes('409') || msg.includes('Failed to fetch') || msg.includes('network');
+      if (!isTransient || attempt === retries) break;
+      await new Promise((r) => setTimeout(r, baseDelayMs * Math.pow(2, attempt)));
+    }
+  }
+  throw lastError;
+}
+
 function nettoyerNumeroTel(raw) {
   if (!raw) return null;
   let n = String(raw).replace(/\D/g, '');
@@ -760,8 +782,8 @@ function compresserImage(file, maxKo, cb) {
     img.onload = () => {
       const canvas = document.createElement('canvas');
       const scale = Math.min(1, 800 / img.width);
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
       let q = 0.8;
       let out = canvas.toDataURL('image/jpeg', q);
@@ -778,7 +800,7 @@ function compresserImage(file, maxKo, cb) {
 
 function telechargerICS(nom, dateTexte, heureTexte, lieu, description) {
   const dt = '20261220T150000';
-  const clean = (v) => String(v || '').replace(/\r?\n/g, ' ');
+  const clean = (v) => String(v || '').replace(/\r?\n/g, ' ').replace(/[,;]/g, ' ');
   const ics = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KongoTicket//FR',
     'BEGIN:VEVENT', 'UID:' + Date.now() + '@kongoticket',
@@ -788,10 +810,12 @@ function telechargerICS(nom, dateTexte, heureTexte, lieu, description) {
     'END:VEVENT', 'END:VCALENDAR'
   ].join('\r\n');
   const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = 'kongoticket-' + String(nom || 'evenement').replace(/[^a-zA-Z0-9]/g, '-') + '.ics';
   a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function ajouterAgenda() {
@@ -810,18 +834,20 @@ function ajouterAgendaPublic() {
 }
 
 function ouvrirMaps() {
-  window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(document.getElementById('evPlace').value), '_blank');
+  ouvrirLienExterne('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(document.getElementById('evPlace').value));
 }
 
 function ouvrirMapsPublic() {
-  window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(document.getElementById('pubPlace').value), '_blank');
+  ouvrirLienExterne('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(document.getElementById('pubPlace').value));
 }
 
 async function checkSupabase() {
   const el = document.getElementById('supabaseStatus');
   try {
-    const { error } = await supabase.from('billets').select('id').limit(1);
-    if (error) throw error;
+    await withBackoff(async () => {
+      const { error } = await supabase.from('billets').select('id').limit(1);
+      if (error) throw error;
+    });
     el.className = 'status status-ok';
     el.textContent = '✅ Supabase connecté — billets + scan hors-ligne + WhatsApp prêts';
   } catch (_) {
@@ -861,9 +887,12 @@ async function chargerEvenementsPublics() {
   const countEl = document.getElementById('feedCount');
   countEl.textContent = 'Chargement...';
   try {
-    const { data, error } = await supabase.from('evenements').select('*');
-    if (error) throw error;
-    const publics = (data || [])
+    const data = await withBackoff(async () => {
+      const { data: rows, error } = await supabase.from('evenements').select('*');
+      if (error) throw error;
+      return rows || [];
+    });
+    const publics = data
       .filter((r) => {
         const typeVal = String(r.type || r.mode || 'public').toLowerCase();
         const statutVal = String(r.statut || 'actif').toLowerCase();
@@ -876,6 +905,9 @@ async function chargerEvenementsPublics() {
   } catch (_) {
     publicEventsCache = [];
     renderFeed();
+    if (grid) {
+      grid.insertAdjacentHTML('afterbegin', `<div class="status status-warn" style="grid-column:1/-1">⚠️ Chargement distant indisponible — mode démo actif.</div>`);
+    }
   }
 }
 
@@ -1065,7 +1097,7 @@ async function creerVraiBillet() {
   const tel = document.getElementById('guestPhone').value || '';
   msg.innerHTML = `<div class="status status-warn">⏳ Création + signature dans Supabase...</div>`;
   try {
-    const b = await creerBillet(eventId, nom, tel, 'invitation', 0);
+    const b = await withBackoff(() => creerBillet(eventId, nom, tel, 'invitation', 0));
     dernierBillet = b;
     const secours = codeSecoursDepuisNumero(b.numero);
     document.getElementById('pCode').textContent = b.numero;
@@ -1090,7 +1122,7 @@ async function sendWA() {
   const secours = dernierBillet ? codeSecoursDepuisNumero(dernierBillet.numero) : '1001';
   const m = encodeURIComponent(`${document.getElementById('invText').value}\n\nQR : ${code}\n🔑 Code secours : ${secours} • Kongo-Ticket`);
   const guestTel = nettoyerNumeroTel(document.getElementById('guestPhone').value);
-  window.open(`https://wa.me/${guestTel || DG_WA_1}?text=${m}`, '_blank');
+  ouvrirLienExterne(`https://wa.me/${guestTel || DG_WA_1}?text=${m}`);
 }
 
 function analyserListe() {
@@ -1212,7 +1244,7 @@ async function payerBillet() {
   let billetGenere = null;
   if (eventId) {
     try {
-      billetGenere = await creerBillet(eventId, nomClient, numero, cat, prix);
+      billetGenere = await withBackoff(() => creerBillet(eventId, nomClient, numero, cat, prix));
       const secours = codeSecoursDepuisNumero(billetGenere.numero);
       try {
         await supabase.from('billets').update({ code_secours: secours }).eq('id', billetGenere.id);
@@ -1261,7 +1293,7 @@ async function downloadList() {
   }
   document.getElementById('dlStatus').textContent = '⏳ Téléchargement...';
   try {
-    const res = await telechargerListe(supabase, eventId);
+    const res = await withBackoff(() => telechargerListe(supabase, eventId));
     document.getElementById('dlStatus').textContent = '✅ Téléchargée — Hors-ligne ON';
     document.getElementById('dlInfos').textContent = `${res.total} billets • ~${res.tailleKo} Ko`;
     document.getElementById('cRest').textContent = res.total;
@@ -1415,7 +1447,7 @@ function stopCamera() {
 async function syncEvening() {
   document.getElementById('syncMsg').textContent = '⏳ Synchronisation...';
   try {
-    const res = await synchroniserSoir(supabase);
+    const res = await withBackoff(() => synchroniserSoir(supabase));
     document.getElementById('syncMsg').textContent = `✅ ${res.envoyes} scans synchronisés.`;
   } catch (e) {
     document.getElementById('syncMsg').textContent = `❌ Erreur : ${e.message}`;
