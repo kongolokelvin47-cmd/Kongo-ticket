@@ -1,14 +1,27 @@
 // ============================================
 // Kongo-Ticket - Brique 2 - Connexion Supabase
 // Remplace SUPABASE_URL et SUPABASE_KEY par les valeurs de ton projet
+// ou définis window.__KONGO_CONFIG__ = { url, anonKey }
 // ============================================
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const SUPABASE_URL = 'https://TON-PROJET.supabase.co';
-const SUPABASE_KEY = 'TA-CLE-ANON-PUBLIQUE';
+const runtimeConfig = typeof window !== 'undefined' ? (window.__KONGO_CONFIG__ || {}) : {};
+
+const SUPABASE_URL = runtimeConfig.url || 'https://TON-PROJET.supabase.co';
+const SUPABASE_KEY = runtimeConfig.anonKey || 'TA-CLE-ANON-PUBLIQUE';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let signerBilletExterne = null;
+(async () => {
+  try {
+    const qrMod = await import('./qr-sign.js');
+    if (typeof qrMod.signerBillet === 'function') {
+      signerBilletExterne = qrMod.signerBillet;
+    }
+  } catch (_) {}
+})();
 
 function genererNumeroBillet() {
   const alea = Math.floor(1000 + Math.random() * 9000);
@@ -51,7 +64,55 @@ export async function listerEvenements() {
     .select('*, organisations(nom)')
     .order('created_at', { ascending: false });
   if (error) throw error;
+  return data || [];
+}
+
+export async function mettreAJourStatutEvenement(id, statut) {
+  if (!id) throw new Error("ID d'événement manquant.");
+  const { data, error } = await supabase
+    .from('evenements')
+    .update({ statut })
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw error;
   return data;
+}
+
+export async function rechercherEvenementsPublics(terme = '') {
+  const rows = await listerEvenements().catch(() => []);
+  const q = String(terme || '').trim().toLowerCase();
+
+  return rows.filter((r) => {
+    const typeVal = String(r.type || r.mode || 'public').toLowerCase();
+    const statutVal = String(r.statut || 'actif').toLowerCase();
+    if (!typeVal.includes('public') || statutVal === 'annule') return false;
+    if (!q) return true;
+
+    const orgaNom = Array.isArray(r.organisations)
+      ? r.organisations.map((o) => o?.nom || '').join(' ')
+      : (r.organisations?.nom || '');
+
+    const haystack = [
+      r.nom,
+      r.titre,
+      r.organisateur,
+      r.organisation_nom,
+      r.artiste,
+      r.categorie,
+      r.intitule,
+      r.lieu,
+      orgaNom
+    ].filter(Boolean).join(' ').toLowerCase();
+
+    if (q === 'match' || q === 'foot' || q === 'football') {
+      return haystack.includes('match') || haystack.includes('foot');
+    }
+    if (q === 'tournoi' || q === 'championnat') {
+      return haystack.includes('tournoi') || haystack.includes('championnat') || haystack.includes('coupe');
+    }
+    return haystack.includes(q);
+  });
 }
 
 // ---------- BILLETS / INVITATIONS ----------
@@ -63,8 +124,20 @@ export async function creerBillet(
   prix_paye,
   signatureCustom = null
 ) {
+  if (!evenement_id) {
+    throw new Error("L'identifiant de l'événement (evenement_id) est requis.");
+  }
+
   const numero = genererNumeroBillet();
-  const signature = signatureCustom || genererSignatureFallback();
+  let signature = signatureCustom;
+  if (!signature && signerBilletExterne) {
+    try {
+      signature = await signerBilletExterne(numero, evenement_id);
+    } catch (_) {}
+  }
+  if (!signature) {
+    signature = genererSignatureFallback();
+  }
 
   const { data, error } = await supabase
     .from('billets')
@@ -74,7 +147,7 @@ export async function creerBillet(
       nom_invite,
       telephone,
       type_billet,
-      prix_paye,
+      prix_paye: Number(prix_paye || 0),
       signature,
       statut: 'valide'
     }])
@@ -122,6 +195,37 @@ export async function enregistrerScan(billet_id, evenement_id, agent_id, resulta
   return data;
 }
 
+// ---------- PAIEMENTS & CONCIERGE / AGENTS ----------
+export async function enregistrerPaiement(paiement) {
+  const { data, error } = await supabase
+    .from('paiements')
+    .insert([paiement])
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function listerDemandesConciergeDG() {
+  const { data, error } = await supabase
+    .from('demandes_concierge_dg')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) return [];
+  return data || [];
+}
+
+export async function listerPropositionsAgentsDG() {
+  const { data, error } = await supabase
+    .from('propositions_agents_dg')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) return [];
+  return data || [];
+}
+
 // ---------- CREDIT ----------
 export async function acheterCredit(organisation_id, evenement_id, pack_nom, quantite, prix_usd) {
   const expiration = new Date();
@@ -133,8 +237,8 @@ export async function acheterCredit(organisation_id, evenement_id, pack_nom, qua
       organisation_id,
       evenement_id,
       pack_nom,
-      quantite_achetee: quantite,
-      prix_paye_usd: prix_usd,
+      quantite_achetee: Number(quantite || 0),
+      prix_paye_usd: Number(prix_usd || 0),
       date_expiration: expiration.toISOString().split('T')[0]
     }])
     .select()
