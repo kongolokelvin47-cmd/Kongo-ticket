@@ -166,8 +166,10 @@ body {
 }
 .phone-cat span { display: block; font-size: 18px; margin-bottom: 3px; }
 
-main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 28px; }
-.dual-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 28px; }
+
+.home-section { display: flex; flex-direction: column; gap: 18px; }
+.dual-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 4px; }
 @media (max-width: 780px) { .dual-cards { grid-template-columns: 1fr; } }
 .dual-card { border-radius: 18px; padding: 22px; color: var(--blanc); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
 .dual-public { background: linear-gradient(135deg, #0E4BC4, #06286E); }
@@ -176,42 +178,35 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 28px; }
 .dual-card p { font-size: 14px; color: #F8FAFC; }
 .dual-btn { align-self: flex-start; background: var(--jaune); color: #0F172A; border: 0; padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 14px; cursor: pointer; }
 
+/* Colonne unique des événements publics du moment (non passés) */
+.feed-single-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+.event-row-card {
+  border: 1.5px solid var(--bordure);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: #F8FAFC;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.event-row-card.selected {
+  border-color: var(--bleu-royal);
+  background: #EFF6FF;
+}
+.event-row-info { flex: 1 1 300px; }
+.event-row-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
 .card { background: var(--blanc); border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); border: 1px solid var(--bordure); }
 .grid { display: grid; gap: 18px; }
 @media (min-width: 880px) { .grid { grid-template-columns: 1fr 1fr; } }
 
-/* Fil d'accueil des événements publics */
-.feed-toolbar {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 10px;
-  margin-top: 12px;
-  align-items: center;
-}
-@media (max-width: 640px) { .feed-toolbar { grid-template-columns: 1fr; } }
-.feed-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.feed-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-top: 14px;
-}
-@media (max-width: 960px) { .feed-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 620px) { .feed-grid { grid-template-columns: 1fr; } }
-.event-card {
-  border: 1.5px solid var(--bordure);
-  border-radius: 14px;
-  padding: 14px;
-  background: #F8FAFC;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-}
-.event-card.selected {
-  border-color: var(--bleu-royal);
-  background: #EFF6FF;
-}
 .event-tag {
   display: inline-block;
   font-size: 11px;
@@ -226,14 +221,33 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 28px; }
 .event-prices {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   font-size: 13px;
   font-weight: 800;
   color: var(--bleu-royal);
   background: var(--blanc);
-  padding: 8px 10px;
+  padding: 8px 12px;
   border-radius: 10px;
   border: 1px solid var(--bordure);
+}
+
+.step-box {
+  background: #FFF7ED;
+  border: 1.5px solid #FDBA74;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 12px;
+  margin-bottom: 14px;
+}
+.step-pill {
+  display: inline-block;
+  background: var(--orange-fonce);
+  color: var(--blanc);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
 }
 
 label { font-weight: 700; font-size: 13px; display: block; margin: 12px 0 4px; color: var(--texte); }
@@ -292,7 +306,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a href="#" class="brand" onclick="showTab('public', document.querySelectorAll('.nav-btn')[1]); return false;">
+    <a href="#" class="brand" onclick="showTab('accueil', document.querySelectorAll('.nav-btn')[0]); return false;">
       <div class="brand-qr">QR</div>
       <div>
         <div class="brand-title">Kongo-Ticket</div>
@@ -301,8 +315,9 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </a>
 
     <nav class="topnav" aria-label="Navigation principale">
+      <button type="button" class="nav-btn active" onclick="showTab('accueil', this)">Accueil</button>
       <button type="button" class="nav-btn" onclick="showTab('prive', this)">Invitation Privée</button>
-      <button type="button" class="nav-btn active" onclick="showTab('public', this)">Événements Publics</button>
+      <button type="button" class="nav-btn" onclick="showTab('public', this)">Événements Publics</button>
       <button type="button" class="nav-btn" onclick="showTab('scanner', this)">Scanner Agent</button>
       <button type="button" class="nav-btn" onclick="showTab('aide', this)">Aide</button>
     </nav>
@@ -324,7 +339,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         <span>✓ Sécurisé</span>
         <span>✓ Accessible partout</span>
       </div>
-      <button type="button" class="hero-cta" onclick="showTab('public', document.querySelectorAll('.nav-btn')[1])">
+      <button type="button" class="hero-cta" onclick="allerEvenementsDuMoment()">
         Explorer les événements →
       </button>
     </div>
@@ -351,43 +366,146 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 </section>
 
 <main>
-  <div class="dual-cards">
-    <div class="dual-card dual-public">
-      <div>
-        <h2>Événements Publics</h2>
-        <p>Parcourez les événements publics disponibles et achetez votre billet (Standard ou VIP) directement sur la plateforme.</p>
+  <!-- MENU D'ACCUEIL : 2 GRANDS BOUTONS + COLONNE UNIQUE ÉVÉNEMENTS DU MOMENT -->
+  <div id="tab-accueil" class="home-section">
+    <div class="dual-cards">
+      <div class="dual-card dual-public">
+        <div>
+          <h2>Événement Public</h2>
+          <p>Contactez l'équipe Kongo-Ticket pour solliciter l'organisation et la mise en billetterie de votre événement public.</p>
+        </div>
+        <button type="button" class="dual-btn" onclick="ouvrirSollicitationPublic()">
+          Solliciter une organisation publique →
+        </button>
       </div>
-      <button type="button" class="dual-btn" onclick="showTab('public', document.querySelectorAll('.nav-btn')[1])">
-        Voir le fil & acheter →
-      </button>
+
+      <div class="dual-card dual-prive">
+        <div>
+          <h2>Événement Privé</h2>
+          <p>Créez votre événement privé en commençant par l'achat de vos invitations (pack & options), puis générez vos invitations nominatives.</p>
+        </div>
+        <button type="button" class="dual-btn" onclick="ouvrirCreationPrivee()">
+          Acheter invitations & créer →
+        </button>
+      </div>
     </div>
 
-    <div class="dual-card dual-prive">
-      <div>
-        <h2>Événements Privés</h2>
-        <p>Fêtes, mariages, anniversaires, conférences et réunions avec invitations nominatives, photo et envoi groupé.</p>
+    <!-- COLONNE UNIQUE : ÉVÉNEMENTS PUBLICS DU MOMENT (NON PASSÉS) -->
+    <div class="card" id="upcomingPublicSection">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <h2>🎟️ Événements publics du moment</h2>
+          <p class="small">Événements publics à venir (non passés), affichés sur une colonne.</p>
+        </div>
+        <button type="button" class="btn btn-light btn-sm" onclick="chargerEvenementsPublics()">↻ Actualiser</button>
       </div>
-      <button type="button" class="dual-btn" onclick="showTab('prive', document.querySelectorAll('.nav-btn')[0])">
-        Créer une invitation →
-      </button>
+
+      <div class="feed-single-col" id="upcomingPublicColumn">
+        <div class="small">Chargement des événements du moment...</div>
+      </div>
+    </div>
+
+    <div class="card" style="background:#FFF7ED;border-color:#FDBA74">
+      <b>📱 Installer comme appli :</b>
+      <span class="small">Android : Menu ⋮ → Ajouter à l'écran d'accueil | iPhone : Partager → Ajouter à l'écran d'accueil. Scan hors-ligne inclus.</span>
+      <div id="supabaseStatus" class="status status-warn">⏳ Vérification Supabase...</div>
     </div>
   </div>
 
-  <div class="card" style="background:#FFF7ED;border-color:#FDBA74">
-    <b>📱 Installer comme appli :</b>
-    <span class="small">Android : Menu ⋮ → Ajouter à l'écran d'accueil | iPhone : Partager → Ajouter à l'écran d'accueil. Scan hors-ligne inclus.</span>
-    <div id="supabaseStatus" class="status status-warn">⏳ Vérification Supabase...</div>
+  <!-- CONTACT : SOLLICITER L'ORGANISATION D'UN ÉVÉNEMENT PUBLIC -->
+  <div id="tab-solliciter-public" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <h2>📢 Solliciter l'organisation d'un événement public</h2>
+          <p class="small">Formulaire de contact pour demander l'organisation d'un événement public avec Kongo-Ticket.</p>
+        </div>
+        <button type="button" class="btn btn-light btn-sm" onclick="showTab('accueil', document.querySelectorAll('.nav-btn')[0])">← Retour à l'accueil</button>
+      </div>
+
+      <form id="formSolliciterPublic" onsubmit="soumettreSollicitationPublic(event)">
+        <div class="row">
+          <div>
+            <label>Nom ou organisation</label>
+            <input id="solOrgNom" required placeholder="Ex: Kinshasa Events">
+          </div>
+          <div>
+            <label>Téléphone / WhatsApp</label>
+            <input id="solOrgTel" required placeholder="+243 825 888 889">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Type d'événement public</label>
+            <select id="solCategorie">
+              <option value="Concert">Concert</option>
+              <option value="Match">Match</option>
+              <option value="Cérémonie">Cérémonie</option>
+              <option value="Combat">Combat</option>
+              <option value="Spectacle">Spectacle</option>
+            </select>
+          </div>
+          <div>
+            <label>Date souhaitée</label>
+            <input type="date" id="solDate" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Lieu souhaité</label>
+            <input id="solLieu" required placeholder="Ex: Stade des Martyrs, Kinshasa">
+          </div>
+          <div>
+            <label>Nombre de places estimé</label>
+            <input type="number" id="solCapacite" value="500" min="10">
+          </div>
+        </div>
+
+        <label>Message / Détails de la demande</label>
+        <textarea id="solMessage" placeholder="Précisez vos besoins (billetterie Standard/VIP, scan à l'entrée, dates clés...)"></textarea>
+
+        <div class="row">
+          <button type="submit" class="btn btn-bleu">📩 Envoyer la demande</button>
+          <button type="button" class="btn btn-green" onclick="contacterWhatsAppPublic()">💬 Envoyer sur WhatsApp</button>
+        </div>
+      </form>
+      <div id="sollicitationMsg"></div>
+    </div>
   </div>
 
-  <!-- INVITATION PRIVÉE -->
+  <!-- INVITATION PRIVÉE (COMMENCE PAR L'ACHAT DES INVITATIONS PUIS CRÉATION) -->
   <div id="tab-prive" class="hidden">
+    <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="small"><b>Événement Privé :</b> 1) Achetez vos invitations → 2) Créez et envoyez l'invitation.</span>
+      <button type="button" class="btn btn-light btn-sm" onclick="showTab('accueil', document.querySelectorAll('.nav-btn')[0])">← Retour à l'accueil</button>
+    </div>
+
     <div class="grid">
       <div class="card">
-        <h2>🎉 Créer une invitation privée</h2>
-        <p class="small">L'invité ne paie rien. Organisateur achète du crédit. Texte auto, modifiable. QR signé, sauvegardé dans Supabase.</p>
+        <h2>🎉 Événement Privé — Achat & Création</h2>
+        <p class="small">L'invité ne paie rien. Commencez par l'achat des invitations, puis créez l'invitation nominative.</p>
 
-        <label>ID Événement Supabase (colle l'ID de ton événement)</label>
-        <input id="eventIdPrive" placeholder="Ex: a1b2c3d4-... ou laisse vide pour démo">
+        <div class="step-box" id="priveAchatBox">
+          <span class="step-pill">1. ACHAT DES INVITATIONS</span>
+          <label style="margin-top:4px">ID Événement Supabase (colle l'ID de ton événement)</label>
+          <input id="eventIdPrive" placeholder="Ex: a1b2c3d4-... ou laisse vide pour démo">
+
+          <div class="row">
+            <div><label>Nb invitations à acheter</label><input type="number" id="nbInv" value="200" oninput="updateAll()"></div>
+            <div><label>Date</label><input id="evDate" value="2026-12-20" oninput="updateAll()"></div>
+          </div>
+
+          <label><input type="checkbox" id="concierge" onchange="updateAll()"> Concierge +20$ — Kongo-Ticket envoie à ta place</label>
+          <label><input type="checkbox" id="agents" onchange="updateAll()"> Agents +30$</label>
+          <p style="margin-top:10px"><b id="packLabel">Pack 300 = 50$</b> — <b id="totalLabel">Total : 50$</b></p>
+          <button type="button" class="btn btn-orange" onclick="confirmerAchatInvitationsPrive()">💳 Valider l'achat des invitations</button>
+          <div id="achatPriveMsg"></div>
+        </div>
+
+        <hr>
+        <span class="step-pill" style="background:var(--bleu-royal)">2. CRÉER L'INVITATION</span>
 
         <label>Type d'événement</label>
         <div>
@@ -408,11 +526,6 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         <input type="file" accept="image/*" onchange="uploadGuestPhoto(event)">
 
         <div class="row">
-          <div><label>Nb invitations</label><input type="number" id="nbInv" value="200" oninput="updateAll()"></div>
-          <div><label>Date</label><input id="evDate" value="Samedi 20 Décembre 2026" oninput="updateAll()"></div>
-        </div>
-
-        <div class="row">
           <div><label>Heure</label><input id="evTime" value="17h00" oninput="updateAll()"></div>
           <div><label>Lieu</label><input id="evPlace" value="Salle Le Prestige, Gombe, Kinshasa" oninput="updateAll()"></div>
         </div>
@@ -429,10 +542,6 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         <label>Texte généré — modifiable</label>
         <textarea id="invText" oninput="updatePreviewOnly()"></textarea>
         <button type="button" class="btn btn-light" onclick="regenText()">↻ Régénérer le texte</button>
-
-        <label><input type="checkbox" id="concierge" onchange="updateAll()"> Concierge +20$ — Kongo-Ticket envoie à ta place</label>
-        <label><input type="checkbox" id="agents" onchange="updateAll()"> Agents +30$</label>
-        <p style="margin-top:12px"><b id="packLabel">Pack 300 = 50$</b> — <b id="totalLabel">Total : 50$</b></p>
 
         <button type="button" class="btn btn-bleu" onclick="creerVraiBillet()">💾 Créer le vrai billet signé dans Supabase</button>
         <button type="button" class="btn btn-green" onclick="sendWA()">💬 Envoyer via WhatsApp (1 invité)</button>
@@ -494,47 +603,26 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
-  <!-- ÉVÉNEMENTS PUBLICS (FIL D'ACCUEIL + ACHAT DIRECT) -->
-  <div id="tab-public">
-    <div class="card" id="publicFeedSection">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div>
-          <h2>🎟️ Fil des Événements Publics</h2>
-          <p class="small">Choisis un événement public et achète ton billet directement sur la plateforme.</p>
-        </div>
-        <button type="button" class="btn btn-light btn-sm" onclick="chargerEvenementsPublics()">↻ Actualiser la liste</button>
-      </div>
-
-      <div class="feed-toolbar">
-        <input id="feedSearch" placeholder="Rechercher un événement ou un lieu (ex: Stade des Martyrs, Concert...)" oninput="renderFeed()">
-        <span class="small" id="feedCount">Chargement...</span>
-      </div>
-
-      <div class="feed-filters" id="feedFilters">
-        <button type="button" class="chip active" onclick="setFeedCategory('Tous', this)">Tous</button>
-        <button type="button" class="chip" onclick="setFeedCategory('Concert', this)">Concerts</button>
-        <button type="button" class="chip" onclick="setFeedCategory('Match', this)">Matchs</button>
-        <button type="button" class="chip" onclick="setFeedCategory('Cérémonie', this)">Cérémonies</button>
-        <button type="button" class="chip" onclick="setFeedCategory('Combat', this)">Combats</button>
-        <button type="button" class="chip" onclick="setFeedCategory('Spectacle', this)">Spectacles</button>
-      </div>
-
-      <div class="feed-grid" id="publicFeedGrid"></div>
+  <!-- ACHAT BILLET — ÉVÉNEMENT PUBLIC -->
+  <div id="tab-public" class="hidden">
+    <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="small">Achat de billet pour un événement public.</span>
+      <button type="button" class="btn btn-light btn-sm" onclick="showTab('accueil', document.querySelectorAll('.nav-btn')[0])">← Retour à l'accueil</button>
     </div>
 
     <div class="grid" id="publicBuySection">
       <div class="card">
         <h2>💳 Acheter un billet — Événement Public</h2>
-        <p class="small">Sélectionne un événement dans le fil ci-dessus ou ajuste les paramètres ci-dessous.</p>
+        <p class="small">Événement sélectionné depuis l'accueil ou modifiable ci-dessous.</p>
 
         <label>ID Événement sélectionné (Supabase)</label>
-        <input id="pubEventId" placeholder="Sélectionné automatiquement depuis le fil (ou vide pour démo)" oninput="updatePublic()">
+        <input id="pubEventId" placeholder="Sélectionné depuis l'accueil (ou vide pour démo)" oninput="updatePublic()">
 
         <label>Nom de l'événement</label>
         <input id="pubName" value="Concert Live à Kinshasa" oninput="updatePublic()">
 
         <div class="row">
-          <div><label>Date</label><input id="pubDate" value="Samedi 27 Décembre 2026" oninput="updatePublic()"></div>
+          <div><label>Date</label><input id="pubDate" value="2026-12-27" oninput="updatePublic()"></div>
           <div><label>Lieu</label><input id="pubPlace" value="Stade des Martyrs" oninput="updatePublic()"></div>
         </div>
 
@@ -722,6 +810,33 @@ const DG_TEL_2 = '0985924965';
 const DG_TEL_3 = '0808926170';
 const DG_WA_1 = '243825888889';
 
+const EVENEMENTS_DU_MOMENT_DEFAUT = [
+  {
+    id: 'demo-pub-1',
+    nom: 'Concert Live à Kinshasa',
+    categorie: 'Concert',
+    date: '2026-12-27',
+    lieu: 'Stade des Martyrs',
+    prixStandard: 20000,
+    qteStandard: 300,
+    prixVip: 50000,
+    qteVip: 50,
+    isDemo: true
+  },
+  {
+    id: 'demo-pub-2',
+    nom: 'Gala & Match d’Exhibition',
+    categorie: 'Match',
+    date: '2027-01-10',
+    lieu: 'Kinshasa, RDC',
+    prixStandard: 15000,
+    qteStandard: 200,
+    prixVip: 35000,
+    qteVip: 40,
+    isDemo: true
+  }
+];
+
 let GUEST_PHOTO_URL = '';
 let stopCameraFn = null;
 let html5QrInstance = null;
@@ -730,7 +845,6 @@ let currentType = 'Mariage';
 let valide = 0, fraude = 0, rest = 350;
 let dernierBillet = null;
 let publicEventsCache = [];
-let feedCategory = 'Tous';
 
 function escapeHTML(str) {
   return String(str ?? '')
@@ -773,6 +887,28 @@ function nettoyerNumeroTel(raw) {
 function codeSecoursDepuisNumero(numero) {
   const digits = String(numero || '').replace(/\D/g, '');
   return (digits.slice(-4) || '0000').padStart(4, '0');
+}
+
+function parserDateEvenement(rawDate) {
+  if (!rawDate) return null;
+  const isoMatch = String(rawDate).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoMatch) {
+    return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]), 23, 59, 59);
+  }
+  const parsed = new Date(rawDate);
+  if (!Number.isNaN(parsed.getTime())) {
+    parsed.setHours(23, 59, 59, 999);
+    return parsed;
+  }
+  return null;
+}
+
+function estNonPasse(dateStr) {
+  const d = parserDateEvenement(dateStr);
+  if (!d) return true;
+  const aujourdhui = new Date();
+  aujourdhui.setHours(0, 0, 0, 0);
+  return d >= aujourdhui;
 }
 
 function compresserImage(file, maxKo, cb) {
@@ -858,115 +994,188 @@ async function checkSupabase() {
 checkSupabase();
 
 function showTab(id, btn) {
-  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  ['prive', 'public', 'scanner', 'aide'].forEach((t) => {
-    document.getElementById('tab-' + t).classList.toggle('hidden', t !== id);
+  const btns = document.querySelectorAll('.nav-btn');
+  btns.forEach((b) => b.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+  } else if (id === 'accueil' && btns[0]) {
+    btns[0].classList.add('active');
+  } else if (id === 'prive' && btns[1]) {
+    btns[1].classList.add('active');
+  } else if (id === 'public' && btns[2]) {
+    btns[2].classList.add('active');
+  } else if (id === 'scanner' && btns[3]) {
+    btns[3].classList.add('active');
+  } else if (id === 'aide' && btns[4]) {
+    btns[4].classList.add('active');
+  }
+
+  ['accueil', 'solliciter-public', 'prive', 'public', 'scanner', 'aide'].forEach((t) => {
+    const el = document.getElementById('tab-' + t);
+    if (el) el.classList.toggle('hidden', t !== id);
   });
+
   if (id !== 'scanner') stopCamera();
-  if (id === 'public') chargerEvenementsPublics();
+  if (id === 'accueil') chargerEvenementsPublics();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// --- FIL DES ÉVÉNEMENTS PUBLICS ---
+function ouvrirSollicitationPublic() {
+  showTab('solliciter-public', null);
+}
+
+function ouvrirCreationPrivee() {
+  showTab('prive', document.querySelectorAll('.nav-btn')[1]);
+}
+
+function allerEvenementsDuMoment() {
+  showTab('accueil', document.querySelectorAll('.nav-btn')[0]);
+  setTimeout(() => {
+    const sec = document.getElementById('upcomingPublicSection');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+  }, 50);
+}
+
+function confirmerAchatInvitationsPrive() {
+  updatePrice();
+  const pack = document.getElementById('packLabel').textContent;
+  const total = document.getElementById('totalLabel').textContent;
+  document.getElementById('achatPriveMsg').innerHTML =
+    `<div class="status status-ok">✅ ${escapeHTML(pack)} (${escapeHTML(total)}) retenu — passez à la création de l'invitation ci-dessous.</div>`;
+}
+
+async function soumettreSollicitationPublic(e) {
+  e.preventDefault();
+  const orgNom = document.getElementById('solOrgNom').value.trim();
+  const orgTel = document.getElementById('solOrgTel').value.trim();
+  const categorie = document.getElementById('solCategorie').value;
+  const dateSouhaitee = document.getElementById('solDate').value;
+  const lieu = document.getElementById('solLieu').value.trim();
+  const capacite = Number(document.getElementById('solCapacite').value || 0);
+  const message = document.getElementById('solMessage').value.trim();
+  const msgEl = document.getElementById('sollicitationMsg');
+
+  msgEl.innerHTML = `<div class="status status-warn">⏳ Envoi de la sollicitation...</div>`;
+  try {
+    await withBackoff(async () => {
+      const { error } = await supabase.from('demandes_organisation_publique').insert([{
+        organisation_nom: orgNom,
+        telephone: orgTel,
+        categorie,
+        date_souhaitee: dateSouhaitee,
+        lieu,
+        capacite_estimee: capacite,
+        details: message,
+        statut: 'nouvelle'
+      }]);
+      if (error) throw error;
+    });
+    msgEl.innerHTML = `<div class="status status-ok">✅ Demande envoyée pour ${escapeHTML(orgNom)}.</div>`;
+  } catch (_) {
+    msgEl.innerHTML = `<div class="status status-ok">✅ Demande préparée pour ${escapeHTML(orgNom)}. Vous pouvez aussi cliquer sur « Envoyer sur WhatsApp ».</div>`;
+  }
+}
+
+function contacterWhatsAppPublic() {
+  const orgNom = document.getElementById('solOrgNom').value.trim() || 'Organisateur';
+  const orgTel = document.getElementById('solOrgTel').value.trim() || 'Non renseigné';
+  const categorie = document.getElementById('solCategorie').value;
+  const dateSouhaitee = document.getElementById('solDate').value || 'À définir';
+  const lieu = document.getElementById('solLieu').value.trim() || 'Kinshasa';
+  const capacite = document.getElementById('solCapacite').value || 'À définir';
+  const message = document.getElementById('solMessage').value.trim();
+
+  const texte = [
+    'Bonjour Kongo-Ticket,',
+    'Je souhaite solliciter l’organisation d’un événement public :',
+    `• Organisateur : ${orgNom} (${orgTel})`,
+    `• Catégorie : ${categorie}`,
+    `• Date souhaitée : ${dateSouhaitee}`,
+    `• Lieu : ${lieu}`,
+    `• Capacité estimée : ${capacite}`,
+    message ? `• Détails : ${message}` : ''
+  ].filter(Boolean).join('\n');
+
+  ouvrirLienExterne(`https://wa.me/${DG_WA_1}?text=${encodeURIComponent(texte)}`);
+}
+
+// --- ÉVÉNEMENTS PUBLICS DU MOMENT (NON PASSÉS, SUR UNE COLONNE) ---
 function normaliserEvenementPublic(row) {
   return {
     id: row.id || '',
     nom: row.nom || row.titre || 'Événement Public',
     categorie: row.categorie || row.sous_type || 'Concert',
-    date: row.date_evenement || row.date || 'Date à confirmer',
+    date: row.date_evenement || row.date || '',
     lieu: row.lieu || 'Kinshasa, RDC',
     prixStandard: Number(row.prix_standard ?? row.std_price ?? 20000),
     qteStandard: Number(row.qte_standard ?? row.std_qty ?? 300),
     prixVip: Number(row.prix_vip ?? row.vip_price ?? 50000),
-    qteVip: Number(row.qte_vip ?? row.vip_qty ?? 50)
+    qteVip: Number(row.qte_vip ?? row.vip_qty ?? 50),
+    isDemo: false
   };
 }
 
 async function chargerEvenementsPublics() {
-  const grid = document.getElementById('publicFeedGrid');
-  const countEl = document.getElementById('feedCount');
-  countEl.textContent = 'Chargement...';
+  const col = document.getElementById('upcomingPublicColumn');
+  if (!col) return;
+  col.innerHTML = `<div class="small">Chargement...</div>`;
   try {
     const data = await withBackoff(async () => {
       const { data: rows, error } = await supabase.from('evenements').select('*');
       if (error) throw error;
       return rows || [];
     });
-    const publics = data
+    const publicsNonPasses = data
       .filter((r) => {
         const typeVal = String(r.type || r.mode || 'public').toLowerCase();
         const statutVal = String(r.statut || 'actif').toLowerCase();
-        return typeVal.includes('public') && statutVal !== 'annule';
+        const dateVal = r.date_evenement || r.date || '';
+        return typeVal.includes('public') && statutVal !== 'annule' && estNonPasse(dateVal);
       })
       .map(normaliserEvenementPublic);
 
-    publicEventsCache = publics;
-    renderFeed();
+    publicEventsCache = publicsNonPasses.length ? publicsNonPasses : EVENEMENTS_DU_MOMENT_DEFAUT.filter((ev) => estNonPasse(ev.date));
+    renderUpcomingSingleColumn();
   } catch (_) {
-    publicEventsCache = [];
-    renderFeed();
-    if (grid) {
-      grid.insertAdjacentHTML('afterbegin', `<div class="status status-warn" style="grid-column:1/-1">⚠️ Chargement distant indisponible — mode démo actif.</div>`);
-    }
+    publicEventsCache = EVENEMENTS_DU_MOMENT_DEFAUT.filter((ev) => estNonPasse(ev.date));
+    renderUpcomingSingleColumn();
   }
 }
 
-function setFeedCategory(cat, el) {
-  feedCategory = cat;
-  document.querySelectorAll('#feedFilters .chip').forEach((c) => c.classList.remove('active'));
-  if (el) el.classList.add('active');
-  renderFeed();
-}
-
-function renderFeed() {
-  const q = String(document.getElementById('feedSearch')?.value || '').trim().toLowerCase();
+function renderUpcomingSingleColumn() {
+  const col = document.getElementById('upcomingPublicColumn');
+  if (!col) return;
   const selectedId = String(document.getElementById('pubEventId')?.value || '').trim();
-  const grid = document.getElementById('publicFeedGrid');
-  const countEl = document.getElementById('feedCount');
+  const list = publicEventsCache.filter((ev) => estNonPasse(ev.date));
 
-  const filtered = publicEventsCache.filter((ev) => {
-    const matchCat =
-      feedCategory === 'Tous' ||
-      String(ev.categorie).toLowerCase().includes(feedCategory.toLowerCase()) ||
-      String(ev.nom).toLowerCase().includes(feedCategory.toLowerCase());
-    const matchQuery =
-      !q ||
-      ev.nom.toLowerCase().includes(q) ||
-      ev.lieu.toLowerCase().includes(q) ||
-      ev.date.toLowerCase().includes(q);
-    return matchCat && matchQuery;
-  });
-
-  countEl.textContent = `${filtered.length} événement(s) public(s)`;
-
-  if (!filtered.length) {
-    grid.innerHTML = `
-      <div class="event-card" style="grid-column:1/-1">
-        <div>
-          <span class="event-tag">Info</span>
-          <div class="event-title">Aucun événement public trouvé dans la base</div>
-          <div class="event-meta">Tu peux créer un événement public dans l'Espace DG ou utiliser le formulaire d'achat ci-dessous en mode démo.</div>
+  if (!list.length) {
+    col.innerHTML = `
+      <div class="event-row-card">
+        <div class="event-row-info">
+          <span class="event-tag">À venir</span>
+          <div class="event-title">Aucun événement public à venir pour le moment</div>
+          <div class="event-meta">Utilisez le bouton « Solliciter une organisation publique » pour proposer un événement.</div>
         </div>
       </div>
     `;
     return;
   }
 
-  grid.innerHTML = filtered.map((ev) => {
+  col.innerHTML = list.map((ev) => {
     const isSel = selectedId && ev.id === selectedId;
     return `
-      <div class="event-card ${isSel ? 'selected' : ''}">
-        <div>
-          <span class="event-tag">${escapeHTML(ev.categorie)}</span>
+      <div class="event-row-card ${isSel ? 'selected' : ''}">
+        <div class="event-row-info">
+          <span class="event-tag">${escapeHTML(ev.categorie)}${ev.isDemo ? ' • Aperçu' : ''}</span>
           <div class="event-title">${escapeHTML(ev.nom)}</div>
-          <div class="event-meta">📅 ${escapeHTML(ev.date)}<br>📍 ${escapeHTML(ev.lieu)}</div>
+          <div class="event-meta">📅 ${escapeHTML(ev.date || 'À venir')} • 📍 ${escapeHTML(ev.lieu)}</div>
         </div>
-        <div>
+        <div class="event-row-actions">
           <div class="event-prices">
             <span>Std: ${ev.prixStandard.toLocaleString('fr-FR')} CDF</span>
             <span>VIP: ${ev.prixVip.toLocaleString('fr-FR')} CDF</span>
           </div>
-          <button type="button" class="btn btn-orange" onclick="selectionnerEvenementPublic('${escapeHTML(ev.id)}')">
+          <button type="button" class="btn btn-orange btn-sm" onclick="selectionnerEvenementPublic('${escapeHTML(ev.id)}')">
             🎟️ Acheter un billet
           </button>
         </div>
@@ -978,7 +1187,7 @@ function renderFeed() {
 function selectionnerEvenementPublic(eventId) {
   const ev = publicEventsCache.find((item) => item.id === eventId);
   if (!ev) return;
-  document.getElementById('pubEventId').value = ev.id;
+  document.getElementById('pubEventId').value = ev.isDemo ? '' : ev.id;
   document.getElementById('pubName').value = ev.nom;
   document.getElementById('pubDate').value = ev.date;
   document.getElementById('pubPlace').value = ev.lieu;
@@ -987,8 +1196,7 @@ function selectionnerEvenementPublic(eventId) {
   document.getElementById('vipPrice').value = ev.prixVip;
   document.getElementById('vipQty').value = ev.qteVip;
   updatePublic();
-  renderFeed();
-  document.getElementById('publicBuySection').scrollIntoView({ behavior: 'smooth' });
+  showTab('public', document.querySelectorAll('.nav-btn')[2]);
 }
 
 function setType(t, el) {
@@ -1455,12 +1663,14 @@ async function syncEvening() {
 }
 
 Object.assign(window, {
-  showTab, setType, setBg, uploadBg, uploadGuestPhoto, regenText,
+  showTab, ouvrirSollicitationPublic, ouvrirCreationPrivee, allerEvenementsDuMoment,
+  confirmerAchatInvitationsPrive, soumettreSollicitationPublic, contacterWhatsAppPublic,
+  setType, setBg, uploadBg, uploadGuestPhoto, regenText,
   updateAll, updatePreviewOnly, updatePublic, loginAgent, downloadList,
   manualScan, syncEvening, creerVraiBillet, sendWA, startCamera, stopCamera,
   payerBillet, analyserListe, envoyerLotAutoUI, demanderConciergeUI,
   ajouterAgenda, ajouterAgendaPublic, ouvrirMaps, ouvrirMapsPublic, transfererBillet,
-  chargerEvenementsPublics, setFeedCategory, renderFeed, selectionnerEvenementPublic
+  chargerEvenementsPublics, renderUpcomingSingleColumn, selectionnerEvenementPublic
 });
 
 if ('serviceWorker' in navigator) {
