@@ -39,6 +39,9 @@ export async function telechargerListe(
   evenement_id,
   secretEvenement = 'KONGOTICKET-SECRET-DEMO-2026'
 ) {
+  if (!supabase) {
+    throw new Error('Client Supabase requis pour télécharger la liste.');
+  }
   if (!evenement_id) {
     throw new Error('ID événement requis.');
   }
@@ -87,23 +90,33 @@ export function trouverBilletParCodeSecoursLocal(code4) {
   const clean = String(code4 || '').trim();
   if (!/^\d{4}$/.test(clean)) return null;
   const liste = lireObjetJSON(KEY_LISTE, {});
+  let premierMatch = null;
+
   for (const [numero, info] of Object.entries(liste)) {
     const secoursLocal = extraireCodeSecours(numero, info.code_secours);
     if (secoursLocal === clean) {
-      return { numero, ...info };
+      const candidat = { numero, ...info };
+      if (!premierMatch) premierMatch = candidat;
+      if (info.statut !== 'scanne') {
+        return candidat;
+      }
     }
   }
-  return null;
+  return premierMatch;
 }
 
 // --- 2. VÉRIFIER HORS-LIGNE (QR complet ou code secours 4 chiffres) ---
 export async function verifierHorsLigne(texteOuCode) {
   const brut = String(texteOuCode || '').trim();
+  if (!brut) {
+    return { resultat: 'FAUX', numero: '', raison: 'Code vide' };
+  }
+
   const liste = lireObjetJSON(KEY_LISTE, {});
   const secret = localStorage.getItem(KEY_SECRET) || '';
 
   let numero = '';
-  let signature = '';
+  let signature = null;
 
   if (/^\d{4}$/.test(brut)) {
     const trouve = trouverBilletParCodeSecoursLocal(brut);
@@ -116,6 +129,9 @@ export async function verifierHorsLigne(texteOuCode) {
     const parsed = lireQR(brut);
     numero = parsed.numero;
     signature = parsed.signature;
+    if (brut.includes('|') && !signature) {
+      return { resultat: 'FAUX', numero, raison: 'Signature manquante dans le QR code' };
+    }
   }
 
   const billet = liste[numero];
@@ -136,25 +152,40 @@ export async function verifierHorsLigne(texteOuCode) {
     return { resultat: 'DEJA_SCANNE', numero, nom: billet.nom, raison: 'Déjà scanné' };
   }
 
+  const scanTime = new Date().toISOString();
   billet.statut = 'scanne';
   liste[numero] = billet;
   safeSetItem(KEY_LISTE, JSON.stringify(liste));
 
   const file = lireObjetJSON(KEY_FILE, []);
-  file.push({
-    numero,
-    signature: billet.signature,
-    nom: billet.nom,
-    scanne_a: new Date().toISOString(),
-    resultat: 'VALIDE'
-  });
-  safeSetItem(KEY_FILE, JSON.stringify(file));
+  const dejaEnFile = file.some((item) => item.numero === numero);
+  if (!dejaEnFile) {
+    file.push({
+      numero,
+      signature: billet.signature,
+      nom: billet.nom,
+      scanne_a: scanTime,
+      resultat: 'VALIDE'
+    });
+    safeSetItem(KEY_FILE, JSON.stringify(file));
+  }
 
   return { resultat: 'VALIDE', numero, nom: billet.nom };
 }
 
 // --- 3. SYNCHRONISER LE SOIR ---
-export async function synchroniserSoir(supabase) {
+export async function synchroniserSoir(supabaseClient = null) {
+  let client = supabaseClient;
+  if (!client) {
+    try {
+      const sbMod = await import('./supabase.js');
+      client = sbMod.supabase || null;
+    } catch (_) {}
+  }
+  if (!client) {
+    throw new Error('Client Supabase indisponible pour la synchronisation.');
+  }
+
   const file = lireObjetJSON(KEY_FILE, []);
   if (file.length === 0) {
     localStorage.removeItem(KEY_SECRET);
@@ -167,7 +198,7 @@ export async function synchroniserSoir(supabase) {
 
   for (const s of file) {
     try {
-      const { data: billetDb, error: findErr } = await supabase
+      const { data: billetDb, error: findErr } = await client
         .from('billets')
         .select('id, statut')
         .eq('numero', s.numero)
@@ -181,7 +212,7 @@ export async function synchroniserSoir(supabase) {
 
       const resultatScan = billetDb.statut === 'scanne' ? 'DOUBLON_HORS_LIGNE' : 'VALIDE';
 
-      const { error: insErr } = await supabase
+      const { error: insErr } = await client
         .from('scans')
         .insert([{
           billet_id: billetDb.id,
@@ -192,7 +223,7 @@ export async function synchroniserSoir(supabase) {
       if (insErr) throw insErr;
 
       if (billetDb.statut !== 'scanne') {
-        const { error: updErr } = await supabase
+        const { error: updErr } = await client
           .from('billets')
           .update({ statut: 'scanne', scanne_a: s.scanne_a })
           .eq('id', billetDb.id);
@@ -231,6 +262,9 @@ export function infosLocales() {
 
 // --- 5. CAMÉRA ---
 export async function demarrerCamera(videoElement, onDetect) {
+  if (!videoElement) {
+    return { ok: false, raison: 'Élément vidéo introuvable.' };
+  }
   if (!('BarcodeDetector' in window)) {
     return {
       ok: false,
