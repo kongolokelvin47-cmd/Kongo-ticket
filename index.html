@@ -118,7 +118,6 @@ img, video, canvas { max-width: 100%; height: auto; }
   white-space: nowrap;
 }
 
-/* Petits écrans (smartphones étroits) */
 @media (max-width: 600px) {
   .topbar-inner { gap: 8px; }
   .topnav {
@@ -553,7 +552,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 <main>
   <div id="installNotice" class="status status-warn hidden" style="margin-bottom:14px"></div>
 
-  <!-- MENU D'ACCUEIL : 2 GRANDS BOUTONS + RECHERCHE AGENDA & PUBLICITÉ + COLONNE UNIQUE ÉVÉNEMENTS DU MOMENT -->
+  <!-- MENU D'ACCUEIL -->
   <div id="tab-accueil" class="home-section">
     <div class="dual-cards">
       <div class="dual-card dual-public">
@@ -577,7 +576,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
       </div>
     </div>
 
-    <!-- BARRE DE RECHERCHE AGENDA & PUBLICITÉ (SYNCHRONISÉE SUPABASE) -->
+    <!-- BARRE DE RECHERCHE AGENDA & PUBLICITÉ -->
     <div class="search-agenda-card" id="agendaSearchBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div>
@@ -605,7 +604,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
       <div class="matched-accounts-box" id="matchedAccountsBox"></div>
     </div>
 
-    <!-- COLONNE UNIQUE : ÉVÉNEMENTS PUBLICS DU MOMENT (NON PASSÉS) -->
+    <!-- COLONNE UNIQUE : ÉVÉNEMENTS PUBLICS DU MOMENT -->
     <div class="card" id="upcomingPublicSection">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div>
@@ -625,7 +624,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
-  <!-- SOLLICITER UN ÉVÉNEMENT PUBLIC (FORMALITÉS + CONDITIONS) -->
+  <!-- SOLLICITER UN ÉVÉNEMENT PUBLIC -->
   <div id="tab-solliciter-public" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -729,7 +728,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
-  <!-- COMPTE ORGANISATEUR : CRÉATION, CONNEXION, RÉCUPÉRATION GMAIL & SUIVI TEMPS RÉEL -->
+  <!-- COMPTE ORGANISATEUR -->
   <div id="tab-organisateur" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <span class="small"><b>Espace Organisateur :</b> Création de compte, récupération par Gmail et suivi en temps réel.</span>
@@ -825,7 +824,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
-  <!-- INVITATION PRIVÉE (COMMENCE PAR L'ACHAT DES INVITATIONS PUIS CRÉATION POUR 1 PERSONNE OU 1 FAMILLE) -->
+  <!-- INVITATION PRIVÉE -->
   <div id="tab-prive" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <span class="small"><b>Événement Privé :</b> 1) Achetez vos invitations & options → 2) Créez et partagez l'invitation (1 personne ou 1 famille).</span>
@@ -972,6 +971,10 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
               <button type="button" class="btn" style="background:#FFFFFF;color:#08328E;margin:0" id="btnAgendaPrive">📅 Ajouter à mon agenda</button>
               <button type="button" class="btn btn-orange" style="margin:0" id="btnMapsPrive">📍 Ouvrir dans Maps</button>
             </div>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="btn btn-light" style="margin:0" id="btnExportInvPNG">🖼️ Carte PNG HD</button>
+              <button type="button" class="btn btn-light" style="margin:0" id="btnExportInvPDF">📄 Billet PDF HD</button>
+            </div>
             <p style="text-align:center;margin-top:10px;font-size:13px">✅ Vérifié par Kongo-Ticket • Infos : 0825888889</p>
           </div>
         </div>
@@ -979,7 +982,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
-  <!-- ACHAT BILLET — ÉVÉNEMENT PUBLIC (SIMPLE + BILLET COMPLET ENREGISTRABLE) -->
+  <!-- ACHAT BILLET — ÉVÉNEMENT PUBLIC -->
   <div id="tab-public" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <span class="small">Achat simple de billet public — recevez et enregistrez votre billet complet pour le jour J.</span>
@@ -1043,7 +1046,10 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
               <span class="small">Code secours : <b id="pPubSecours">2001</b></span>
             </div>
 
-            <button type="button" class="btn btn-orange" id="btnSaveFullTicket">💾 Enregistrer mon billet complet (Image)</button>
+            <div class="row" style="margin-top:10px">
+              <button type="button" class="btn btn-orange" style="margin:0" id="btnSaveFullTicket">💾 Enregistrer PNG HD</button>
+              <button type="button" class="btn btn-light" style="margin:0" id="btnSaveFullTicketPDF">📄 Télécharger PDF HD</button>
+            </div>
             <p style="text-align:center;margin-top:10px;font-size:13px">✅ Vérifié par Kongo-Ticket • Infos : 0825888889</p>
           </div>
         </div>
@@ -1259,6 +1265,8 @@ let calculerTotalClient = (prix) => {
 };
 let demanderPaiement = async () => ({ ok: true, transactionId: 'DEMO-' + Date.now() });
 let demanderConcierge = async () => ({ demande: { id: 'LOCAL-' + Date.now() } });
+let telechargerBilletPNG = null;
+let telechargerBilletPDF = null;
 
 let GUEST_PHOTO_URL = '';
 let PUBLIC_EVENT_PHOTO_URL = '';
@@ -1401,14 +1409,8 @@ function showTab(id) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function ouvrirSollicitationPublic() {
-  showTab('solliciter-public');
-}
-
-function ouvrirCreationPrivee() {
-  showTab('prive');
-}
-
+function ouvrirSollicitationPublic() { showTab('solliciter-public'); }
+function ouvrirCreationPrivee() { showTab('prive'); }
 function allerEvenementsDuMoment() {
   showTab('accueil');
   setTimeout(() => {
@@ -1417,7 +1419,6 @@ function allerEvenementsDuMoment() {
   }, 50);
 }
 
-// --- RECHERCHE AGENDA & PUBLICITÉ (SYNCHRONISÉE SUPABASE) ---
 function matchFlexibleCategory(haystack, filterKey) {
   if (!filterKey) return true;
   if (filterKey === 'match') {
@@ -1866,6 +1867,79 @@ function confirmerAchatInvitationsPrive() {
     `<div class="status status-ok">✅ ${escapeHTML(pack)} (${escapeHTML(total)})${escapeHTML(nbAg)} validé.</div>`;
 }
 
+// --- BRANCHEMENT BILLET-VISUEL.JS (PNG & PDF HD) ---
+function construireDonneesInvitationCourante() {
+  const numero = dernierBillet?.numero || document.getElementById('pCode')?.textContent?.trim() || 'KTG-2026-1001';
+  const signature = dernierBillet?.signature || 'A9F2-X7K4-M2P8';
+  const codeSecours = codeSecoursDepuisNumero(numero);
+  return {
+    numero,
+    signature,
+    codeSecours,
+    nomInvite: document.getElementById('guestName')?.value?.trim() || 'Invité',
+    evenementNom: document.getElementById('evName')?.value?.trim() || 'Événement Privé',
+    dateEvenement: `${document.getElementById('evDate')?.value || ''} ${document.getElementById('evTime')?.value || ''}`.trim(),
+    lieuEvenement: document.getElementById('evPlace')?.value?.trim() || 'Kinshasa, RDC',
+    typeBillet: recipientScope === 'famille' ? `Famille • ${currentType}` : currentType,
+    prixPaye: 0,
+    devise: 'CDF',
+    mode: 'prive'
+  };
+}
+
+function construireDonneesBilletPublicCourant() {
+  const numero = document.getElementById('pPubCode')?.textContent?.trim() || 'KTG-2026-2001';
+  const signRaw = document.getElementById('pPubSign')?.textContent || 'B7K9-X2M8-Y4Q1';
+  const signature = signRaw.replace(/^Signature\s+/i, '').trim() || 'B7K9-X2M8-Y4Q1';
+  const cat = (document.getElementById('payCategorie')?.value || 'standard').toLowerCase();
+  const prix = cat === 'vip'
+    ? Number(document.getElementById('vipPrice')?.value || 50000)
+    : Number(document.getElementById('stdPrice')?.value || 20000);
+
+  return {
+    numero,
+    signature,
+    codeSecours: codeSecoursDepuisNumero(numero),
+    nomInvite: document.getElementById('payNomClient')?.value?.trim() || 'Participant Kongo-Ticket',
+    evenementNom: document.getElementById('pubName')?.value?.trim() || 'Événement Public',
+    dateEvenement: document.getElementById('pubDate')?.value?.trim() || '',
+    lieuEvenement: document.getElementById('pubPlace')?.value?.trim() || 'Kinshasa, RDC',
+    typeBillet: cat.toUpperCase(),
+    prixPaye: prix,
+    devise: 'CDF',
+    mode: 'public'
+  };
+}
+
+async function exporterInvitationHD(format = 'png') {
+  const msgEl = document.getElementById('billetMsg');
+  const data = construireDonneesInvitationCourante();
+  try {
+    if (format === 'pdf' && typeof telechargerBilletPDF === 'function') {
+      await telechargerBilletPDF(data);
+      msgEl.innerHTML = `<div class="status status-ok">✅ Carte invitation PDF HD générée (${escapeHTML(data.numero)}).</div>`;
+      return;
+    }
+    if (typeof telechargerBilletPNG === 'function') {
+      await telechargerBilletPNG(data);
+      msgEl.innerHTML = `<div class="status status-ok">✅ Carte invitation PNG HD générée (${escapeHTML(data.numero)}).</div>`;
+      return;
+    }
+    const blob = await genererImageInvitationCanvas();
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${data.numero}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      msgEl.innerHTML = `<div class="status status-ok">✅ Carte invitation PNG téléchargée (${escapeHTML(data.numero)}).</div>`;
+    }
+  } catch (err) {
+    msgEl.innerHTML = `<div class="status status-err">❌ Export impossible : ${escapeHTML(err.message || '')}</div>`;
+  }
+}
+
 async function genererImageInvitationCanvas() {
   const width = 800;
   const height = 1120;
@@ -2035,7 +2109,24 @@ async function sendWA() {
   msgEl.innerHTML = `<div class="status status-ok">✅ Image téléchargée et WhatsApp ouvert avec le texte et le code : joignez l'image si besoin.</div>`;
 }
 
-async function enregistrerBilletPublicCompletImage() {
+async function enregistrerBilletPublicCompletImage(format = 'png') {
+  const data = construireDonneesBilletPublicCourant();
+  try {
+    if (format === 'pdf' && typeof telechargerBilletPDF === 'function') {
+      await telechargerBilletPDF(data);
+      document.getElementById('payMsg').innerHTML = `<div class="status status-ok">✅ Billet PDF HD téléchargé (${escapeHTML(data.numero)}).</div>`;
+      return;
+    }
+    if (typeof telechargerBilletPNG === 'function') {
+      await telechargerBilletPNG(data);
+      document.getElementById('payMsg').innerHTML = `<div class="status status-ok">✅ Billet complet PNG HD enregistré (${escapeHTML(data.numero)}) pour le jour de l'événement.</div>`;
+      return;
+    }
+  } catch (err) {
+    document.getElementById('payMsg').innerHTML = `<div class="status status-err">❌ Export impossible : ${escapeHTML(err.message || '')}</div>`;
+    return;
+  }
+
   const width = 800;
   const height = 1040;
   const canvas = document.createElement('canvas');
@@ -2788,6 +2879,8 @@ function bindEvents() {
 
   document.getElementById('btnCreerBillet')?.addEventListener('click', creerVraiBillet);
   document.getElementById('btnSendWa')?.addEventListener('click', sendWA);
+  document.getElementById('btnExportInvPNG')?.addEventListener('click', () => exporterInvitationHD('png'));
+  document.getElementById('btnExportInvPDF')?.addEventListener('click', () => exporterInvitationHD('pdf'));
 
   document.getElementById('btnAgendaPrive')?.addEventListener('click', () => {
     telechargerICS(
@@ -2807,7 +2900,8 @@ function bindEvents() {
     document.getElementById(id)?.addEventListener('change', updatePublic);
   });
   document.getElementById('btnPayerBillet')?.addEventListener('click', payerBillet);
-  document.getElementById('btnSaveFullTicket')?.addEventListener('click', enregistrerBilletPublicCompletImage);
+  document.getElementById('btnSaveFullTicket')?.addEventListener('click', () => enregistrerBilletPublicCompletImage('png'));
+  document.getElementById('btnSaveFullTicketPDF')?.addEventListener('click', () => enregistrerBilletPublicCompletImage('pdf'));
 
   document.getElementById('btnLoginAgent')?.addEventListener('click', loginAgent);
   document.getElementById('btnDownloadList')?.addEventListener('click', downloadList);
@@ -2843,12 +2937,13 @@ if ('serviceWorker' in navigator) {
     try { return await import(path); } catch (_) { return null; }
   };
 
-  const [sbMod, qrMod, scanMod, payMod, waMod] = await Promise.all([
+  const [sbMod, qrMod, scanMod, payMod, waMod, visMod] = await Promise.all([
     safeImport('./supabase.js'),
     safeImport('./qr-sign.js'),
     safeImport('./scan-offline.js'),
     safeImport('./paiements.js'),
-    safeImport('./whatsapp.js')
+    safeImport('./whatsapp.js'),
+    safeImport('./billet-visuel.js')
   ]);
 
   if (sbMod) {
@@ -2867,6 +2962,10 @@ if ('serviceWorker' in navigator) {
     demanderPaiement = payMod.demanderPaiement ?? demanderPaiement;
   }
   if (waMod?.demanderConcierge) demanderConcierge = waMod.demanderConcierge;
+  if (visMod) {
+    telechargerBilletPNG = visMod.telechargerBilletPNG ?? telechargerBilletPNG;
+    telechargerBilletPDF = visMod.telechargerBilletPDF ?? telechargerBilletPDF;
+  }
 
   updatePublic();
   await checkSupabase();
