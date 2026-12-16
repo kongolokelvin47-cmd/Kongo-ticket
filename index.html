@@ -374,6 +374,19 @@ main {
   margin-top: 8px;
 }
 
+.dg-item-row {
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .checkbox-inline {
   display: flex;
   align-items: flex-start;
@@ -502,6 +515,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
       <button type="button" class="nav-btn" data-tab="prive">Invitation Privée</button>
       <button type="button" class="nav-btn" data-tab="public">Événements Publics</button>
       <button type="button" class="nav-btn" data-tab="organisateur">Compte Organisateur</button>
+      <button type="button" class="nav-btn" data-tab="dg">Espace DG</button>
       <button type="button" class="nav-btn" data-tab="scanner">Scanner Agent</button>
       <button type="button" class="nav-btn" data-tab="aide">Aide</button>
     </nav>
@@ -824,6 +838,90 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
+  <!-- ESPACE DG : CRÉATION D'AGENTS & SÉLECTION DES CONTRÔLEURS -->
+  <div id="tab-dg" class="hidden">
+    <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="small"><b>Espace DG :</b> Création des agents (effectif ou par occasion) et sélection des contrôleurs par événement.</span>
+      <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>🛡️ Créer un Agent (Effectif ou Par Occasion)</h2>
+        <p class="small">
+          • <b>Agent de l'effectif</b> : actif en permanence, notifié lorsqu'il est sélectionné pour un événement.<br>
+          • <b>Agent par occasion</b> : désigné uniquement pour un événement précis ; prend fin une fois l'événement passé.
+        </p>
+
+        <form id="formCreerAgentDG">
+          <label>Nom complet de l'agent</label>
+          <input id="dgAgentNom" required placeholder="Ex: Jean Kapuya">
+
+          <div class="row">
+            <div>
+              <label>Téléphone / WhatsApp</label>
+              <input id="dgAgentTel" required placeholder="+243 825 000 000">
+            </div>
+            <div>
+              <label>Code PIN de scan (4 à 8 chiffres/lettres)</label>
+              <input id="dgAgentPin" required minlength="4" maxlength="8" placeholder="Ex: 4829">
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Catégorie d'agent</label>
+              <select id="dgAgentType">
+                <option value="effectif">Agent de l'effectif (actif en permanence)</option>
+                <option value="occasion">Agent par occasion (1 événement uniquement)</option>
+              </select>
+            </div>
+            <div>
+              <label>ID Événement (obligatoire si par occasion)</label>
+              <input id="dgAgentEvenementOccasion" placeholder="Ex: uuid-evenement">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-bleu">➕ Créer l'agent</button>
+        </form>
+        <div id="dgCreerAgentMsg"></div>
+
+        <hr>
+        <h3>📋 Agents créés par le DG</h3>
+        <div id="dgListeAgentsBox" class="small">Aucun agent créé pour le moment.</div>
+      </div>
+
+      <div class="card">
+        <h2>🎯 Sélectionner un Contrôleur pour un Événement</h2>
+        <p class="small">Seul un agent sélectionné comme contrôleur pour l'événement désigné peut scanner les QR codes avec sa caméra.</p>
+
+        <label>ID de l'événement à couvrir</label>
+        <input id="dgSelectEventId" placeholder="Ex: uuid-evenement">
+
+        <div class="row">
+          <div>
+            <label>Nom de l'événement (pour notification)</label>
+            <input id="dgSelectEventNom" placeholder="Ex: Concert Fally Ipupa">
+          </div>
+          <div>
+            <label>Date de l'événement (YYYY-MM-DD)</label>
+            <input type="date" id="dgSelectEventDate" value="2026-12-27">
+          </div>
+        </div>
+
+        <label>Choisir l'agent à désigner comme contrôleur</label>
+        <select id="dgSelectAgentId"></select>
+
+        <button type="button" class="btn btn-orange" id="btnAssignerControleurDG">✅ Désigner comme contrôleur pour cet événement</button>
+        <div id="dgAssignMsg"></div>
+
+        <hr>
+        <h3>🔔 Notifications d'affectation (Agents de l'effectif)</h3>
+        <div id="dgNotificationsBox" class="small">Aucune notification de sélection envoyée.</div>
+      </div>
+    </div>
+  </div>
+
   <!-- INVITATION PRIVÉE -->
   <div id="tab-prive" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1065,13 +1163,16 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     <div class="grid">
       <div class="card">
         <h2>🔐 Scanner Agent — Hors-ligne</h2>
-        <label>ID Événement à scanner (Supabase)</label>
-        <input id="scanEventId" placeholder="Colle l'ID de l'événement">
+        <p class="small">Réservé aux contrôleurs créés par le DG et désignés pour cet événement précis.</p>
 
-        <label>Code PIN Agent</label>
-        <input type="password" id="pin" placeholder="Entre ton code PIN agent">
-        <button type="button" class="btn btn-bleu" id="btnLoginAgent">Se connecter</button>
+        <label>ID Événement désigné à scanner</label>
+        <input id="scanEventId" placeholder="Colle l'ID de l'événement désigné">
+
+        <label>Code PIN Contrôleur (créé par le DG)</label>
+        <input type="password" id="pin" placeholder="Entre ton code PIN contrôleur">
+        <button type="button" class="btn btn-bleu" id="btnLoginAgent">Vérifier mon habilitation & me connecter</button>
         <div id="loginMsg"></div>
+        <div id="agentNotifBanner" class="status status-ok hidden"></div>
 
         <div id="step2" class="hidden">
           <h3 style="margin-top:14px">Étape 2 : Télécharger la liste (avec internet)</h3>
@@ -1113,7 +1214,8 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
       <div class="card">
         <h2>📖 Comment ça marche ?</h2>
-        <p><b>Matin (avec internet) :</b> L'agent se connecte et télécharge la liste locale.</p>
+        <p><b>Sélection par le DG :</b> Seul un agent créé par le DG et désigné comme contrôleur pour cet événement peut scanner.</p>
+        <p><b>Matin (avec internet) :</b> Le contrôleur habilité se connecte sur l'événement désigné et télécharge la liste locale.</p>
         <p><b>Jour J (même sans internet) :</b> Vérification instantanée par caméra QR ou code secours à 4 chiffres.</p>
         <p><b>Soir (internet revient) :</b> Synchronisation des scans vers Supabase.</p>
         <p class="small" style="margin-top:10px">
@@ -1267,6 +1369,16 @@ let demanderPaiement = async () => ({ ok: true, transactionId: 'DEMO-' + Date.no
 let demanderConcierge = async () => ({ demande: { id: 'LOCAL-' + Date.now() } });
 let telechargerBilletPNG = null;
 let telechargerBilletPDF = null;
+let demarrerSupervision = null;
+let enregistrerErreur = null;
+
+let creerAgentParDG = null;
+let selectionnerControleurPourEvenement = null;
+let verifierControleurAutorise = null;
+let listerAgentsDG = () => [];
+let listerAffectationsControleurs = () => [];
+let lireNotificationsAgent = () => [];
+let cloreEvenementsPasses = () => {};
 
 let GUEST_PHOTO_URL = '';
 let PUBLIC_EVENT_PHOTO_URL = '';
@@ -1282,6 +1394,13 @@ let activeAgendaFilter = '';
 let searchDebounceTimer = null;
 let deferredInstallPrompt = null;
 let conciergeRowCounter = 0;
+let controleurConnecte = null;
+
+function logSup(source, err, extra = {}) {
+  if (typeof enregistrerErreur === 'function') {
+    enregistrerErreur(source, err, extra);
+  }
+}
 
 function escapeHTML(str) {
   return String(str ?? '')
@@ -1398,7 +1517,7 @@ function showTab(id) {
     b.classList.toggle('active', b.dataset.tab === id);
   });
 
-  ['accueil', 'solliciter-public', 'organisateur', 'prive', 'public', 'scanner', 'aide'].forEach((t) => {
+  ['accueil', 'solliciter-public', 'organisateur', 'dg', 'prive', 'public', 'scanner', 'aide'].forEach((t) => {
     const el = document.getElementById('tab-' + t);
     if (el) el.classList.toggle('hidden', t !== id);
   });
@@ -1406,6 +1525,7 @@ function showTab(id) {
   if (id !== 'scanner') stopCamera();
   if (id === 'accueil') renderUpcomingSingleColumn();
   if (id === 'organisateur') refreshOrganizerStats();
+  if (id === 'dg') renderEspaceDG();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1417,6 +1537,137 @@ function allerEvenementsDuMoment() {
     const sec = document.getElementById('agendaSearchBox');
     if (sec) sec.scrollIntoView({ behavior: 'smooth' });
   }, 50);
+}
+
+// --- ESPACE DG : AGENTS & CONTRÔLEURS ---
+function renderEspaceDG() {
+  cloreEvenementsPasses();
+  const agents = listerAgentsDG();
+  const affectations = listerAffectationsControleurs();
+  const notifs = lireNotificationsAgent();
+
+  const selectEl = document.getElementById('dgSelectAgentId');
+  if (selectEl) {
+    if (!agents.length) {
+      selectEl.innerHTML = `<option value="">-- Créez d'abord un agent à gauche --</option>`;
+    } else {
+      selectEl.innerHTML = agents.map((ag) => {
+        const etat = ag.type_agent === 'effectif'
+          ? (ag.actif === false ? 'Inactif' : 'Effectif • Actif')
+          : (ag.actif === false ? 'Occasion • Terminé' : 'Occasion');
+        return `<option value="${escapeHTML(ag.id)}">${escapeHTML(ag.nom_complet)} (${escapeHTML(etat)})</option>`;
+      }).join('');
+    }
+  }
+
+  const listeBox = document.getElementById('dgListeAgentsBox');
+  if (listeBox) {
+    if (!agents.length) {
+      listeBox.innerHTML = `<div class="small">Aucun agent créé par le DG pour le moment.</div>`;
+    } else {
+      listeBox.innerHTML = agents.map((ag) => {
+        const typeLabel = ag.type_agent === 'effectif'
+          ? '<span class="event-tag">Effectif</span>'
+          : '<span class="event-tag" style="background:#FFEDD5;color:#9A3412">Par occasion</span>';
+        const statutTxt = ag.actif === false ? 'Terminé / Désactivé' : 'Actif';
+        const affs = affectations.filter((af) => af.agent_id === ag.id && af.est_controleur && af.statut === 'actif');
+        const eventsTxt = affs.length
+          ? `Contrôleur actif sur : ${affs.map((a) => a.evenement_nom || a.evenement_id).join(', ')}`
+          : 'Non sélectionné comme contrôleur actif';
+        return `
+          <div class="dg-item-row">
+            <div>
+              ${typeLabel} <b>${escapeHTML(ag.nom_complet)}</b> • <span class="small">${escapeHTML(ag.telephone)} • PIN : ${escapeHTML(ag.code_pin)}</span>
+              <div class="small" style="margin-top:3px">${escapeHTML(eventsTxt)} • <b>${escapeHTML(statutTxt)}</b></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  const notifBox = document.getElementById('dgNotificationsBox');
+  if (notifBox) {
+    if (!notifs.length) {
+      notifBox.innerHTML = `<div class="small">Aucune notification de sélection envoyée.</div>`;
+    } else {
+      notifBox.innerHTML = notifs.slice(0, 8).map((n) => `
+        <div class="status status-ok" style="text-align:left;margin-top:6px">
+          ${escapeHTML(n.message)}
+        </div>
+      `).join('');
+    }
+  }
+}
+
+async function handleCreerAgentDG(e) {
+  e.preventDefault();
+  const msgEl = document.getElementById('dgCreerAgentMsg');
+  if (typeof creerAgentParDG !== 'function') {
+    msgEl.innerHTML = `<div class="status status-err">❌ Module agents-dg.js non chargé.</div>`;
+    return;
+  }
+
+  const nomComplet = document.getElementById('dgAgentNom').value.trim();
+  const telephone = document.getElementById('dgAgentTel').value.trim();
+  const codePin = document.getElementById('dgAgentPin').value.trim();
+  const typeAgent = document.getElementById('dgAgentType').value;
+  const evenementId = document.getElementById('dgAgentEvenementOccasion').value.trim() || null;
+
+  if (typeAgent === 'occasion' && !evenementId) {
+    msgEl.innerHTML = `<div class="status status-warn">⚠️ Indiquez l'ID de l'événement pour un agent par occasion.</div>`;
+    return;
+  }
+
+  try {
+    const ag = await creerAgentParDG(supabase, {
+      nomComplet,
+      telephone,
+      codePin,
+      typeAgent,
+      evenementId
+    });
+    if (evenementId && !document.getElementById('dgSelectEventId').value.trim()) {
+      document.getElementById('dgSelectEventId').value = evenementId;
+    }
+    msgEl.innerHTML = `<div class="status status-ok">✅ Agent créé : ${escapeHTML(ag.nom_complet)} (${escapeHTML(ag.type_agent === 'effectif' ? 'Effectif' : 'Par occasion')}) • PIN : ${escapeHTML(ag.code_pin)}.</div>`;
+    document.getElementById('dgAgentNom').value = '';
+    document.getElementById('dgAgentTel').value = '';
+    document.getElementById('dgAgentPin').value = '';
+    renderEspaceDG();
+  } catch (err) {
+    logSup('handleCreerAgentDG', err);
+    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err.message)}</div>`;
+  }
+}
+
+async function handleAssignerControleurDG() {
+  const msgEl = document.getElementById('dgAssignMsg');
+  if (typeof selectionnerControleurPourEvenement !== 'function') {
+    msgEl.innerHTML = `<div class="status status-err">❌ Module agents-dg.js non chargé.</div>`;
+    return;
+  }
+
+  const evenementId = document.getElementById('dgSelectEventId').value.trim();
+  const evenementNom = document.getElementById('dgSelectEventNom').value.trim() || 'Événement désigné';
+  const evenementDate = document.getElementById('dgSelectEventDate').value || '';
+  const agentId = document.getElementById('dgSelectAgentId').value;
+
+  try {
+    const aff = await selectionnerControleurPourEvenement(supabase, {
+      evenementId,
+      evenementNom,
+      evenementDate,
+      agentId,
+      estControleur: true
+    });
+    const extraNotif = aff.notifie ? ' • Agent de l’effectif notifié.' : ' • Agent par occasion désigné pour cet événement.';
+    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} est sélectionné comme contrôleur pour « ${escapeHTML(evenementNom)} »${escapeHTML(extraNotif)}</div>`;
+    renderEspaceDG();
+  } catch (err) {
+    logSup('handleAssignerControleurDG', err, { evenementId, agentId });
+    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err.message)}</div>`;
+  }
 }
 
 function matchFlexibleCategory(haystack, filterKey) {
@@ -1524,7 +1775,8 @@ async function rechercherAgendaSupabase() {
       statusEl.textContent = query ? `✅ Résultats Supabase pour « ${query} »` : '✅ Synchronisé avec Supabase';
     }
     renderUpcomingSingleColumn();
-  } catch (_) {
+  } catch (e) {
+    logSup('rechercherAgendaSupabase', e, { query });
     if (statusEl) statusEl.textContent = 'Synchronisé avec l’agenda';
   }
 }
@@ -1752,7 +2004,8 @@ async function transmettreListeConciergeDG() {
       });
     }
     msgEl.innerHTML = `<div class="status status-ok">✅ Liste (${liste.length} invité(s)) transmise au DG : un concierge sera assigné pour l'envoi.</div>`;
-  } catch (_) {
+  } catch (e) {
+    logSup('transmettreListeConciergeDG', e, { eventId, nbInvites: liste.length });
     msgEl.innerHTML = `<div class="status status-ok">✅ Liste (${liste.length} invité(s)) enregistrée pour le DG (Concierge +20$).</div>`;
   }
 }
@@ -1782,7 +2035,8 @@ async function proposerPersonneAgentDG() {
       });
     }
     msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(nom)} (${escapeHTML(tel)}) proposé au DG pour être façonné comme agent.</div>`;
-  } catch (_) {
+  } catch (e) {
+    logSup('proposerPersonneAgentDG', e, { eventId });
     msgEl.innerHTML = `<div class="status status-ok">✅ Proposition enregistrée pour ${escapeHTML(nom)} (${escapeHTML(tel)}) côté DG.</div>`;
   }
 }
@@ -1936,6 +2190,7 @@ async function exporterInvitationHD(format = 'png') {
       msgEl.innerHTML = `<div class="status status-ok">✅ Carte invitation PNG téléchargée (${escapeHTML(data.numero)}).</div>`;
     }
   } catch (err) {
+    logSup('exporterInvitationHD', err, { format, numero: data.numero });
     msgEl.innerHTML = `<div class="status status-err">❌ Export impossible : ${escapeHTML(err.message || '')}</div>`;
   }
 }
@@ -2123,6 +2378,7 @@ async function enregistrerBilletPublicCompletImage(format = 'png') {
       return;
     }
   } catch (err) {
+    logSup('enregistrerBilletPublicCompletImage', err, { format, numero: data.numero });
     document.getElementById('payMsg').innerHTML = `<div class="status status-err">❌ Export impossible : ${escapeHTML(err.message || '')}</div>`;
     return;
   }
@@ -2403,7 +2659,8 @@ async function soumettreSollicitationPublic(e) {
       if (error) throw error;
     });
     msgEl.innerHTML = `<div class="status status-ok">✅ Demande soumise pour « ${escapeHTML(orgNom)} » (${escapeHTML(categorie)} • Réf : ${escapeHTML(reference)}).</div>`;
-  } catch (_) {
+  } catch (err) {
+    logSup('soumettreSollicitationPublic', err, { orgNom, reference });
     msgEl.innerHTML = `<div class="status status-ok">✅ Demande enregistrée pour « ${escapeHTML(orgNom)} » (${escapeHTML(categorie)} • Réf : ${escapeHTML(reference)}). Vous pouvez aussi l'envoyer sur WhatsApp.</div>`;
   }
 }
@@ -2463,6 +2720,7 @@ async function creerVraiBillet() {
     }
     msg.innerHTML = `<div class="status status-ok">✅ Billet créé : ${escapeHTML(b.numero)} • Code secours ${escapeHTML(secours)}</div>`;
   } catch (e) {
+    logSup('creerVraiBillet', e, { eventId });
     msg.innerHTML = `<div class="status status-err">❌ Erreur : ${escapeHTML(e.message)}</div>`;
   }
 }
@@ -2489,6 +2747,7 @@ async function payerBillet() {
     nomClient
   });
   if (!res.ok) {
+    logSup('payerBillet', res.message || 'Échec paiement', { eventId, operateur, montant: tot.totalAPayer });
     msg.innerHTML = `<div class="status status-err">❌ ${escapeHTML(res.message)}</div>`;
     return;
   }
@@ -2516,7 +2775,9 @@ async function payerBillet() {
       document.getElementById('pPubSign').textContent = `Signature ${billetGenere.signature}`;
       document.getElementById('pPubQrContent').textContent = `Contenu QR : ${contenuQR(billetGenere.numero, billetGenere.signature)}`;
       document.getElementById('pPubSecours').textContent = secours;
-    } catch (_) {}
+    } catch (e) {
+      logSup('payerBillet.creerBillet', e, { eventId, cat });
+    }
   }
 
   document.getElementById('pPubHolder').textContent = nomClient;
@@ -2530,22 +2791,58 @@ async function payerBillet() {
   refreshOrganizerStats();
 }
 
-function loginAgent() {
+async function loginAgent() {
+  const eventId = document.getElementById('scanEventId').value.trim();
   const pin = document.getElementById('pin').value.trim();
-  if (!pin || pin.length < 4) {
-    document.getElementById('loginMsg').innerHTML = `<div class="scan-result scan-faux">❌ PIN invalide</div>`;
+  const loginMsg = document.getElementById('loginMsg');
+  const notifBanner = document.getElementById('agentNotifBanner');
+
+  controleurConnecte = null;
+  document.getElementById('step2').classList.add('hidden');
+  document.getElementById('step3').classList.add('hidden');
+  if (notifBanner) notifBanner.classList.add('hidden');
+
+  if (!eventId) {
+    loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ Renseigne l'ID de l'événement désigné</div>`;
     return;
   }
-  document.getElementById('loginMsg').innerHTML = `<div class="scan-result scan-valide">✅ Session agent ouverte</div>`;
+  if (!pin || pin.length < 4) {
+    loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ PIN invalide</div>`;
+    return;
+  }
+
+  if (typeof verifierControleurAutorise !== 'function') {
+    loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ Contrôle DG indisponible</div>`;
+    return;
+  }
+
+  const auth = await verifierControleurAutorise(supabase, eventId, pin);
+  if (!auth || !auth.autorise) {
+    loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ ${escapeHTML(auth?.raison || 'Accès refusé : seul un agent créé par le DG et désigné pour cet événement peut scanner.')}</div>`;
+    return;
+  }
+
+  controleurConnecte = auth;
+  loginMsg.innerHTML = `<div class="scan-result scan-valide">✅ Contrôleur habilité : ${escapeHTML(auth.nom_complet)} (${escapeHTML(auth.type_agent === 'effectif' ? 'Effectif' : 'Par occasion')})</div>`;
+  if (auth.notification_texte && notifBanner) {
+    notifBanner.textContent = auth.notification_texte;
+    notifBanner.classList.remove('hidden');
+  }
   document.getElementById('step2').classList.remove('hidden');
 }
 
-async function downloadList() {
+function exigerControleurActif() {
   const eventId = document.getElementById('scanEventId').value.trim();
-  if (!eventId) {
-    document.getElementById('dlStatus').textContent = "⚠️ Colle d'abord l'ID événement";
-    return;
+  if (!controleurConnecte || !controleurConnecte.autorise || !eventId) {
+    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">🔴 Scan bloqué : connectez-vous d'abord comme contrôleur désigné pour cet événement.</div>`;
+    return false;
   }
+  return true;
+}
+
+async function downloadList() {
+  if (!exigerControleurActif()) return;
+  const eventId = document.getElementById('scanEventId').value.trim();
   if (!telechargerListe || !supabase) {
     document.getElementById('dlStatus').textContent = "⚠️ Module hors-ligne indisponible";
     return;
@@ -2559,6 +2856,7 @@ async function downloadList() {
     rest = res.total;
     document.getElementById('step3').classList.remove('hidden');
   } catch (e) {
+    logSup('downloadList', e, { eventId });
     document.getElementById('dlStatus').textContent = `❌ Erreur : ${e.message}`;
   }
 }
@@ -2580,6 +2878,7 @@ async function resoudreCodeSecours(code4) {
 }
 
 async function traiterValeurScan(rawValue) {
+  if (!exigerControleurActif()) return;
   const v = String(rawValue || '').trim();
   if (!v) {
     document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">❌ Entre un code</div>`;
@@ -2598,7 +2897,7 @@ async function traiterValeurScan(rawValue) {
     document.getElementById('cValide').textContent = valide;
     document.getElementById('cRest').textContent = rest;
     const item = document.createElement('div');
-    item.textContent = `Dernier : ${res.numero} — VALIDE — ${new Date().toLocaleTimeString()}`;
+    item.textContent = `Dernier : ${res.numero} — VALIDE (${controleurConnecte.nom_complet}) — ${new Date().toLocaleTimeString()}`;
     document.getElementById('history').prepend(item);
     refreshOrganizerStats();
   } else if (res.resultat === 'DEJA_SCANNE') {
@@ -2613,6 +2912,7 @@ async function traiterValeurScan(rawValue) {
 }
 
 async function transfererBillet() {
+  if (!exigerControleurActif()) return;
   const numero = document.getElementById('transfertNumero').value.trim();
   const nouveauNom = document.getElementById('transfertNom').value.trim();
   const msg = document.getElementById('transfertMsg');
@@ -2644,12 +2944,13 @@ async function transfererBillet() {
     if (e2) throw e2;
     msg.innerHTML = `<div class="status status-ok">✅ Transféré : ${escapeHTML(numero)} → ${escapeHTML(nouveauNom)}</div>`;
   } catch (e) {
+    logSup('transfererBillet', e, { numero });
     msg.innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
   }
 }
 
 function onCameraDecoded(texte) {
-  if (scanCooldown) return;
+  if (!exigerControleurActif() || scanCooldown) return;
   scanCooldown = true;
   document.getElementById('manualCode').value = texte;
   traiterValeurScan(texte).finally(() => {
@@ -2658,6 +2959,7 @@ function onCameraDecoded(texte) {
 }
 
 async function startCamera() {
+  if (!exigerControleurActif()) return;
   stopCamera();
   const video = document.getElementById('cameraVideo');
   const fallbackBox = document.getElementById('qrReaderFallback');
@@ -2684,6 +2986,7 @@ async function startCamera() {
       );
       return;
     } catch (err) {
+      logSup('startCamera.html5qrcode', err);
       fallbackBox.style.display = 'none';
       document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">❌ Caméra indisponible : ${escapeHTML(err.message || '')}</div>`;
       return;
@@ -2694,6 +2997,7 @@ async function startCamera() {
 }
 
 async function syncEvening() {
+  if (!exigerControleurActif()) return;
   document.getElementById('syncMsg').textContent = '⏳ Synchronisation...';
   if (!synchroniserSoir || !supabase) {
     document.getElementById('syncMsg').textContent = '⚠️ Synchronisation indisponible';
@@ -2703,6 +3007,7 @@ async function syncEvening() {
     const res = await withBackoff(() => synchroniserSoir(supabase));
     document.getElementById('syncMsg').textContent = `✅ ${res.envoyes} scans synchronisés.`;
   } catch (e) {
+    logSup('syncEvening', e);
     document.getElementById('syncMsg').textContent = `❌ Erreur : ${e.message}`;
   }
 }
@@ -2729,7 +3034,9 @@ async function chargerEvenementsPublics() {
       publicEventsCache = publicsNonPasses;
       renderUpcomingSingleColumn();
     }
-  } catch (_) {}
+  } catch (e) {
+    logSup('chargerEvenementsPublics', e);
+  }
 }
 
 async function checkSupabase() {
@@ -2746,7 +3053,8 @@ async function checkSupabase() {
     });
     el.className = 'status status-ok';
     el.textContent = '✅ Supabase connecté — billets + scan hors-ligne + WhatsApp prêts';
-  } catch (_) {
+  } catch (e) {
+    logSup('checkSupabase', e);
     el.className = 'status status-err';
     el.textContent = '❌ Supabase non connecté : vérifie supabase.js et les tables.';
   }
@@ -2771,6 +3079,9 @@ function bindEvents() {
   document.getElementById('btnOpenSolliciterPublic')?.addEventListener('click', ouvrirSollicitationPublic);
   document.getElementById('btnOpenCreationPrivee')?.addEventListener('click', ouvrirCreationPrivee);
   document.getElementById('btnRefreshUpcoming')?.addEventListener('click', chargerEvenementsPublics);
+
+  document.getElementById('formCreerAgentDG')?.addEventListener('submit', handleCreerAgentDG);
+  document.getElementById('btnAssignerControleurDG')?.addEventListener('click', handleAssignerControleurDG);
 
   document.getElementById('agendaSearchInput')?.addEventListener('input', onSearchInputChanged);
   document.getElementById('btnClearSearch')?.addEventListener('click', () => {
@@ -2925,6 +3236,7 @@ updatePrice();
 updatePublic();
 renderUpcomingSingleColumn();
 refreshOrganizerStats();
+renderEspaceDG();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -2937,15 +3249,24 @@ if ('serviceWorker' in navigator) {
     try { return await import(path); } catch (_) { return null; }
   };
 
-  const [sbMod, qrMod, scanMod, payMod, waMod, visMod] = await Promise.all([
+  const [supMod, sbMod, qrMod, scanMod, payMod, waMod, visMod, agMod] = await Promise.all([
+    safeImport('./supervision.js'),
     safeImport('./supabase.js'),
     safeImport('./qr-sign.js'),
     safeImport('./scan-offline.js'),
     safeImport('./paiements.js'),
     safeImport('./whatsapp.js'),
-    safeImport('./billet-visuel.js')
+    safeImport('./billet-visuel.js'),
+    safeImport('./agents-dg.js')
   ]);
 
+  if (supMod) {
+    demarrerSupervision = supMod.demarrerSupervision ?? null;
+    enregistrerErreur = supMod.enregistrerErreur ?? null;
+    if (typeof demarrerSupervision === 'function') {
+      demarrerSupervision({ sentryDsn: window.KONGO_TICKET_SENTRY_DSN || '' });
+    }
+  }
   if (sbMod) {
     supabase = sbMod.supabase ?? supabase;
     creerBillet = sbMod.creerBillet ?? creerBillet;
@@ -2965,6 +3286,16 @@ if ('serviceWorker' in navigator) {
   if (visMod) {
     telechargerBilletPNG = visMod.telechargerBilletPNG ?? telechargerBilletPNG;
     telechargerBilletPDF = visMod.telechargerBilletPDF ?? telechargerBilletPDF;
+  }
+  if (agMod) {
+    creerAgentParDG = agMod.creerAgentParDG ?? creerAgentParDG;
+    selectionnerControleurPourEvenement = agMod.selectionnerControleurPourEvenement ?? selectionnerControleurPourEvenement;
+    verifierControleurAutorise = agMod.verifierControleurAutorise ?? verifierControleurAutorise;
+    listerAgentsDG = agMod.listerAgentsDG ?? listerAgentsDG;
+    listerAffectationsControleurs = agMod.listerAffectationsControleurs ?? listerAffectationsControleurs;
+    lireNotificationsAgent = agMod.lireNotificationsAgent ?? lireNotificationsAgent;
+    cloreEvenementsPasses = agMod.cloreEvenementsPasses ?? cloreEvenementsPasses;
+    renderEspaceDG();
   }
 
   updatePublic();
