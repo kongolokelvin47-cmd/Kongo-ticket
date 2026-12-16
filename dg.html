@@ -232,7 +232,7 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
 <header>
   <div style="font-size:30px">🔒</div>
   <h1>KONGOTICKET — ESPACE DG</h1>
-  <p>Direction Générale • Contrôle séquestre, validation, live &amp; concierge</p>
+  <p>Direction Générale • Contrôle séquestre, validation, live, agents &amp; concierge</p>
 </header>
 
 <main>
@@ -278,7 +278,7 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
 
     <div class="tabs" id="dgTabs" style="margin-top:16px">
       <button type="button" class="active" data-dg-tab="validation">✅ Validation Public</button>
-      <button type="button" data-dg-tab="live">📡 Live Jour J</button>
+      <button type="button" class="active-off" data-dg-tab="live">📡 Live Jour J</button>
       <button type="button" data-dg-tab="events">📅 Tous les événements</button>
       <button type="button" data-dg-tab="sequestre">🔒 Séquestre &amp; Versements</button>
       <button type="button" data-dg-tab="concierge">🤝 Concierge &amp; Agents</button>
@@ -343,6 +343,82 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
 
     <!-- CONCIERGE & AGENTS -->
     <div id="dg-concierge" class="hidden">
+      <div class="grid2">
+        <div class="card">
+          <h2>🛡️ Créer un Agent (Effectif ou Par Occasion)</h2>
+          <p class="small" style="margin-top:4px">
+            • <b>Agent de l'effectif</b> : actif en permanence, notifié lorsqu'il est sélectionné pour un événement.<br>
+            • <b>Agent par occasion</b> : désigné uniquement pour un événement précis ; prend fin une fois l'événement passé.
+          </p>
+
+          <form id="formCreerAgentDG">
+            <label for="dgAgentNom">Nom complet de l'agent</label>
+            <input id="dgAgentNom" required placeholder="Ex : Jean Kapuya">
+
+            <div class="row">
+              <div>
+                <label for="dgAgentTel">Téléphone / WhatsApp</label>
+                <input id="dgAgentTel" required placeholder="+243 825 000 000">
+              </div>
+              <div>
+                <label for="dgAgentPin">Code PIN de scan (4 à 8 car.)</label>
+                <input id="dgAgentPin" required minlength="4" maxlength="8" placeholder="Ex : 4829">
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="dgAgentType">Catégorie d'agent</label>
+                <select id="dgAgentType">
+                  <option value="effectif">Agent de l'effectif (actif en permanence)</option>
+                  <option value="occasion">Agent par occasion (1 événement uniquement)</option>
+                </select>
+              </div>
+              <div>
+                <label for="dgAgentEvenementOccasion">ID Événement (si par occasion)</label>
+                <input id="dgAgentEvenementOccasion" placeholder="Ex : uuid-evenement">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-bleu">➕ Créer l'agent</button>
+          </form>
+          <div id="dgCreerAgentMsg"></div>
+
+          <hr style="margin:16px 0;border:0;border-top:1px solid var(--bordure)">
+          <h3>📋 Agents créés par le DG</h3>
+          <div id="dgListeAgentsBox" style="margin-top:10px"><p class="small">Aucun agent créé pour le moment.</p></div>
+        </div>
+
+        <div class="card">
+          <h2>🎯 Sélectionner un Contrôleur pour un Événement</h2>
+          <p class="small" style="margin-top:4px">Seul un agent créé par le DG et sélectionné comme contrôleur pour l'événement désigné peut scanner le QR avec sa caméra.</p>
+
+          <label for="dgSelectEventId">ID de l'événement désigné</label>
+          <input id="dgSelectEventId" placeholder="Ex : uuid-evenement">
+
+          <div class="row">
+            <div>
+              <label for="dgSelectEventNom">Nom de l'événement</label>
+              <input id="dgSelectEventNom" placeholder="Ex : Concert Fally Ipupa">
+            </div>
+            <div>
+              <label for="dgSelectEventDate">Date de l'événement</label>
+              <input type="date" id="dgSelectEventDate" value="2026-12-27">
+            </div>
+          </div>
+
+          <label for="dgSelectAgentId">Choisir l'agent à désigner comme contrôleur</label>
+          <select id="dgSelectAgentId"></select>
+
+          <button type="button" class="btn btn-orange" id="btnAssignerControleurDG">✅ Désigner comme contrôleur pour cet événement</button>
+          <div id="dgAssignMsg"></div>
+
+          <hr style="margin:16px 0;border:0;border-top:1px solid var(--bordure)">
+          <h3>🔔 Notifications d'affectation (Agents de l'effectif)</h3>
+          <div id="dgNotificationsBox" style="margin-top:10px"><p class="small">Aucune notification de sélection envoyée.</p></div>
+        </div>
+      </div>
+
       <div class="card">
         <h2>🤝 Demandes Concierge (+20$) &amp; Propositions d'Agents</h2>
         <div id="conciergeList" style="margin-top:12px"><p class="small">Chargement...</p></div>
@@ -414,6 +490,13 @@ let calculerSequestre = (revTotal, nbPayes) => {
 let verser30Avant = async () => ({ avant30: 0, apres70: 0 });
 let verser70Apres = async () => ({ apres70: 0 });
 let rembourserAnnulation = async () => ({ rembourses: 0, montantTotal: 0 });
+
+let creerAgentParDG = null;
+let selectionnerControleurPourEvenement = null;
+let listerAgentsDG = () => [];
+let listerAffectationsControleurs = () => [];
+let lireNotificationsAgent = () => [];
+let cloreEvenementsPasses = () => {};
 
 let ALL_EVENTS = [];
 let ALL_PAIEMENTS = [];
@@ -507,6 +590,134 @@ function showDGTab(id) {
   });
   if (id === 'checklist') renderChecklist();
   if (id === 'live') dgLiveRefresh();
+  if (id === 'concierge') renderAgentsDGSection();
+}
+
+function renderAgentsDGSection() {
+  cloreEvenementsPasses();
+  const agents = listerAgentsDG();
+  const affectations = listerAffectationsControleurs();
+  const notifs = lireNotificationsAgent();
+
+  const selectEl = document.getElementById('dgSelectAgentId');
+  if (selectEl) {
+    if (!agents.length) {
+      selectEl.innerHTML = `<option value="">-- Créez d'abord un agent à gauche --</option>`;
+    } else {
+      selectEl.innerHTML = agents.map((ag) => {
+        const etat = ag.type_agent === 'effectif'
+          ? (ag.actif === false ? 'Inactif' : 'Effectif • Actif')
+          : (ag.actif === false ? 'Occasion • Terminé' : 'Occasion');
+        return `<option value="${escapeHTML(ag.id)}">${escapeHTML(ag.nom_complet)} (${escapeHTML(etat)})</option>`;
+      }).join('');
+    }
+  }
+
+  const listeBox = document.getElementById('dgListeAgentsBox');
+  if (listeBox) {
+    if (!agents.length) {
+      listeBox.innerHTML = `<p class="small">Aucun agent créé par le DG pour le moment.</p>`;
+    } else {
+      listeBox.innerHTML = agents.map((ag) => {
+        const badgeType = ag.type_agent === 'effectif'
+          ? '<span class="badge badge-ok">Effectif</span>'
+          : '<span class="badge badge-warn">Par occasion</span>';
+        const statutTxt = ag.actif === false ? 'Terminé / Désactivé' : 'Actif';
+        const affs = affectations.filter((af) => af.agent_id === ag.id && af.est_controleur && af.statut === 'actif');
+        const eventsTxt = affs.length
+          ? `Contrôleur actif sur : ${affs.map((a) => a.evenement_nom || a.evenement_id).join(', ')}`
+          : 'Non sélectionné comme contrôleur actif';
+        return `
+          <div class="event-card">
+            <h3>${escapeHTML(ag.nom_complet)} ${badgeType}</h3>
+            <p class="small">${escapeHTML(ag.telephone)} • PIN : <b>${escapeHTML(ag.code_pin)}</b> • Statut : <b>${escapeHTML(statutTxt)}</b></p>
+            <p class="small" style="margin-top:4px">${escapeHTML(eventsTxt)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  const notifBox = document.getElementById('dgNotificationsBox');
+  if (notifBox) {
+    if (!notifs.length) {
+      notifBox.innerHTML = `<p class="small">Aucune notification de sélection envoyée.</p>`;
+    } else {
+      notifBox.innerHTML = notifs.slice(0, 8).map((n) => `
+        <div class="status status-ok" style="text-align:left;margin-top:6px">
+          ${escapeHTML(n.message)}
+        </div>
+      `).join('');
+    }
+  }
+}
+
+async function handleCreerAgentDG(e) {
+  e.preventDefault();
+  const msgEl = document.getElementById('dgCreerAgentMsg');
+  if (typeof creerAgentParDG !== 'function') {
+    msgEl.innerHTML = `<div class="status status-err">❌ Module agents-dg.js non chargé.</div>`;
+    return;
+  }
+
+  const nomComplet = document.getElementById('dgAgentNom').value.trim();
+  const telephone = document.getElementById('dgAgentTel').value.trim();
+  const codePin = document.getElementById('dgAgentPin').value.trim();
+  const typeAgent = document.getElementById('dgAgentType').value;
+  const evenementId = document.getElementById('dgAgentEvenementOccasion').value.trim() || null;
+
+  if (typeAgent === 'occasion' && !evenementId) {
+    msgEl.innerHTML = `<div class="status status-warn">⚠️ Indiquez l'ID de l'événement pour un agent par occasion.</div>`;
+    return;
+  }
+
+  try {
+    const ag = await creerAgentParDG(supabase, {
+      nomComplet,
+      telephone,
+      codePin,
+      typeAgent,
+      evenementId
+    });
+    if (evenementId && !document.getElementById('dgSelectEventId').value.trim()) {
+      document.getElementById('dgSelectEventId').value = evenementId;
+    }
+    msgEl.innerHTML = `<div class="status status-ok">✅ Agent créé : ${escapeHTML(ag.nom_complet)} (${escapeHTML(ag.type_agent === 'effectif' ? 'Effectif' : 'Par occasion')}) • PIN : ${escapeHTML(ag.code_pin)}.</div>`;
+    document.getElementById('dgAgentNom').value = '';
+    document.getElementById('dgAgentTel').value = '';
+    document.getElementById('dgAgentPin').value = '';
+    renderAgentsDGSection();
+  } catch (err) {
+    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err.message)}</div>`;
+  }
+}
+
+async function handleAssignerControleurDG() {
+  const msgEl = document.getElementById('dgAssignMsg');
+  if (typeof selectionnerControleurPourEvenement !== 'function') {
+    msgEl.innerHTML = `<div class="status status-err">❌ Module agents-dg.js non chargé.</div>`;
+    return;
+  }
+
+  const evenementId = document.getElementById('dgSelectEventId').value.trim();
+  const evenementNom = document.getElementById('dgSelectEventNom').value.trim() || 'Événement désigné';
+  const evenementDate = document.getElementById('dgSelectEventDate').value || '';
+  const agentId = document.getElementById('dgSelectAgentId').value;
+
+  try {
+    const aff = await selectionnerControleurPourEvenement(supabase, {
+      evenementId,
+      evenementNom,
+      evenementDate,
+      agentId,
+      estControleur: true
+    });
+    const extraNotif = aff.notifie ? ' • Agent de l’effectif notifié.' : ' • Agent par occasion désigné pour cet événement.';
+    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} est sélectionné comme contrôleur pour « ${escapeHTML(evenementNom)} »${escapeHTML(extraNotif)}</div>`;
+    renderAgentsDGSection();
+  } catch (err) {
+    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err.message)}</div>`;
+  }
 }
 
 async function safeSelect(table, queryBuilderFn) {
@@ -531,6 +742,7 @@ async function chargerTout() {
     renderEvents();
     renderPaiements();
     renderConcierge([], []);
+    renderAgentsDGSection();
     return;
   }
 
@@ -572,6 +784,7 @@ async function chargerTout() {
     renderEvents();
     renderPaiements();
     renderConcierge([...conciergeA, ...conciergeB], agentProposals);
+    renderAgentsDGSection();
   } catch (e) {
     st.textContent = `❌ Erreur : ${e.message}`;
     st.style.color = '#991B1B';
@@ -688,6 +901,8 @@ async function dgVoirEvent(id) {
     </div>
   `;
   document.getElementById('versementEventId').value = id;
+  document.getElementById('dgSelectEventId').value = id;
+  if (ev.nom) document.getElementById('dgSelectEventNom').value = ev.nom;
   const liveSel = document.getElementById('liveEventId');
   if (liveSel) liveSel.value = id;
   detailCard.scrollIntoView({ behavior: 'smooth' });
@@ -1047,6 +1262,9 @@ function bindDGEventListeners() {
     btn.addEventListener('click', () => showDGTab(btn.dataset.dgTab));
   });
 
+  document.getElementById('formCreerAgentDG')?.addEventListener('submit', handleCreerAgentDG);
+  document.getElementById('btnAssignerControleurDG')?.addEventListener('click', handleAssignerControleurDG);
+
   document.getElementById('liveEventId')?.addEventListener('change', dgLiveRefresh);
   document.getElementById('btnLiveRefresh')?.addEventListener('click', dgLiveRefresh);
   document.getElementById('btnLiveToggleAuto')?.addEventListener('click', dgLiveToggleAuto);
@@ -1061,6 +1279,7 @@ function bindDGEventListeners() {
 }
 
 bindDGEventListeners();
+renderAgentsDGSection();
 
 (async () => {
   try {
@@ -1073,6 +1292,16 @@ bindDGEventListeners();
     verser30Avant = payMod.verser30Avant ?? verser30Avant;
     verser70Apres = payMod.verser70Apres ?? verser70Apres;
     rembourserAnnulation = payMod.rembourserAnnulation ?? rembourserAnnulation;
+  } catch (_) {}
+  try {
+    const agMod = await import('./agents-dg.js');
+    creerAgentParDG = agMod.creerAgentParDG ?? creerAgentParDG;
+    selectionnerControleurPourEvenement = agMod.selectionnerControleurPourEvenement ?? selectionnerControleurPourEvenement;
+    listerAgentsDG = agMod.listerAgentsDG ?? listerAgentsDG;
+    listerAffectationsControleurs = agMod.listerAffectationsControleurs ?? listerAffectationsControleurs;
+    lireNotificationsAgent = agMod.lireNotificationsAgent ?? lireNotificationsAgent;
+    cloreEvenementsPasses = agMod.cloreEvenementsPasses ?? cloreEvenementsPasses;
+    renderAgentsDGSection();
   } catch (_) {}
 })();
 </script>
