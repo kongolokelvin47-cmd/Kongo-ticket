@@ -1,7 +1,7 @@
 // ============================================
 // Kongo-Ticket - Brique 2 - Connexion Supabase
-// Remplace SUPABASE_URL et SUPABASE_KEY par les valeurs de ton projet
-// ou définis window.__KONGO_CONFIG__ = { url, anonKey }
+// Seules les lignes DEFAULT_SUPABASE_URL et DEFAULT_SUPABASE_KEY
+// sont à remplacer par les vraies valeurs de ton projet Supabase.
 // ============================================
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -9,15 +9,19 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const PLACEHOLDER_URL = 'https://TON-PROJET.supabase.co';
 const PLACEHOLDER_KEY = 'TA-CLE-ANON-PUBLIQUE';
 
+// 👇 REMPLACE CES 2 VALEURS PAR CELLES DE TON PROJET SUPABASE (Settings -> API)
+const DEFAULT_SUPABASE_URL = 'https://TON-PROJET.supabase.co';
+const DEFAULT_SUPABASE_KEY = 'TA-CLE-ANON-PUBLIQUE';
+
 const win = typeof window !== 'undefined' ? window : {};
 const runtimeConfig = win.__KONGO_CONFIG__ || {};
 
 const SUPABASE_URL = String(
-  runtimeConfig.url || win.__KONGO_SUPABASE_URL__ || PLACEHOLDER_URL
+  runtimeConfig.url || win.__KONGO_SUPABASE_URL__ || DEFAULT_SUPABASE_URL
 ).trim();
 
 const SUPABASE_KEY = String(
-  runtimeConfig.anonKey || win.__KONGO_SUPABASE_KEY__ || PLACEHOLDER_KEY
+  runtimeConfig.anonKey || win.__KONGO_SUPABASE_KEY__ || DEFAULT_SUPABASE_KEY
 ).trim();
 
 export function estSupabaseConfigure() {
@@ -40,39 +44,55 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
 function assertSupabaseReady() {
   if (!estSupabaseConfigure()) {
     throw new Error(
-      'Configuration Supabase manquante : renseigne SUPABASE_URL et SUPABASE_KEY dans supabase.js ou window.__KONGO_CONFIG__.'
+      'Configuration Supabase manquante : renseigne DEFAULT_SUPABASE_URL et DEFAULT_SUPABASE_KEY dans supabase.js (ou window.__KONGO_CONFIG__ dans index.html).'
     );
   }
 }
 
 export async function verifierConnexionSupabase() {
   if (!estSupabaseConfigure()) {
-    return {
+    const res = {
       ok: false,
       code: 'CONFIG_MANQUANTE',
       message: 'URL ou clé anon Supabase non configurée dans supabase.js.'
     };
+    console.warn('[Kongo-Ticket] Diagnostic Supabase:', res);
+    return res;
   }
+
   try {
     const { error } = await supabase.from('billets').select('id').limit(1);
     if (error) {
-      return {
+      let diagnostic = error.message || 'Erreur lors de la lecture de la table billets.';
+      if (error.code === '42P01') {
+        diagnostic = 'La table "billets" est introuvable dans Supabase.';
+      } else if (error.code === '42501') {
+        diagnostic = 'Accès refusé (RLS) sur la table "billets" : ajoute une policy SELECT pour anon.';
+      }
+      const res = {
         ok: false,
         code: error.code || 'DB_ERROR',
-        message: error.message || 'Erreur lors de la lecture de la table billets.'
+        message: diagnostic
       };
+      console.error('[Kongo-Ticket] Diagnostic Supabase:', res);
+      return res;
     }
-    return {
+
+    const res = {
       ok: true,
       code: 'OK',
       message: 'Supabase connecté.'
     };
+    console.info('[Kongo-Ticket] Diagnostic Supabase:', res);
+    return res;
   } catch (err) {
-    return {
+    const res = {
       ok: false,
       code: 'NETWORK_ERROR',
       message: err?.message || 'Impossible de joindre Supabase.'
     };
+    console.error('[Kongo-Ticket] Diagnostic Supabase:', res);
+    return res;
   }
 }
 
