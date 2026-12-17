@@ -6,12 +6,75 @@
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const runtimeConfig = typeof window !== 'undefined' ? (window.__KONGO_CONFIG__ || {}) : {};
+const PLACEHOLDER_URL = 'https://TON-PROJET.supabase.co';
+const PLACEHOLDER_KEY = 'TA-CLE-ANON-PUBLIQUE';
 
-const SUPABASE_URL = runtimeConfig.url || 'https://TON-PROJET.supabase.co';
-const SUPABASE_KEY = runtimeConfig.anonKey || 'TA-CLE-ANON-PUBLIQUE';
+const win = typeof window !== 'undefined' ? window : {};
+const runtimeConfig = win.__KONGO_CONFIG__ || {};
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL = String(
+  runtimeConfig.url || win.__KONGO_SUPABASE_URL__ || PLACEHOLDER_URL
+).trim();
+
+const SUPABASE_KEY = String(
+  runtimeConfig.anonKey || win.__KONGO_SUPABASE_KEY__ || PLACEHOLDER_KEY
+).trim();
+
+export function estSupabaseConfigure() {
+  const urlValide =
+    /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) &&
+    SUPABASE_URL !== PLACEHOLDER_URL;
+  const cleValide =
+    SUPABASE_KEY.length > 20 &&
+    SUPABASE_KEY !== PLACEHOLDER_KEY;
+  return Boolean(urlValide && cleValide);
+}
+
+export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true
+  }
+});
+
+function assertSupabaseReady() {
+  if (!estSupabaseConfigure()) {
+    throw new Error(
+      'Configuration Supabase manquante : renseigne SUPABASE_URL et SUPABASE_KEY dans supabase.js ou window.__KONGO_CONFIG__.'
+    );
+  }
+}
+
+export async function verifierConnexionSupabase() {
+  if (!estSupabaseConfigure()) {
+    return {
+      ok: false,
+      code: 'CONFIG_MANQUANTE',
+      message: 'URL ou clé anon Supabase non configurée dans supabase.js.'
+    };
+  }
+  try {
+    const { error } = await supabase.from('billets').select('id').limit(1);
+    if (error) {
+      return {
+        ok: false,
+        code: error.code || 'DB_ERROR',
+        message: error.message || 'Erreur lors de la lecture de la table billets.'
+      };
+    }
+    return {
+      ok: true,
+      code: 'OK',
+      message: 'Supabase connecté.'
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      code: 'NETWORK_ERROR',
+      message: err?.message || 'Impossible de joindre Supabase.'
+    };
+  }
+}
 
 let signerBilletExterne = null;
 (async () => {
@@ -38,6 +101,7 @@ function genererSignatureFallback() {
 
 // ---------- ORGANISATIONS ----------
 export async function creerOrganisation(nom, type, telephone) {
+  assertSupabaseReady();
   const { data, error } = await supabase
     .from('organisations')
     .insert([{ nom, type, telephone }])
@@ -49,6 +113,7 @@ export async function creerOrganisation(nom, type, telephone) {
 
 // ---------- EVENEMENTS ----------
 export async function creerEvenement(evenement) {
+  assertSupabaseReady();
   const { data, error } = await supabase
     .from('evenements')
     .insert([evenement])
@@ -59,6 +124,7 @@ export async function creerEvenement(evenement) {
 }
 
 export async function listerEvenements() {
+  assertSupabaseReady();
   const { data, error } = await supabase
     .from('evenements')
     .select('*, organisations(nom)')
@@ -68,6 +134,7 @@ export async function listerEvenements() {
 }
 
 export async function mettreAJourStatutEvenement(id, statut) {
+  assertSupabaseReady();
   if (!id) throw new Error("ID d'événement manquant.");
   const { data, error } = await supabase
     .from('evenements')
@@ -80,6 +147,7 @@ export async function mettreAJourStatutEvenement(id, statut) {
 }
 
 export async function rechercherEvenementsPublics(terme = '') {
+  if (!estSupabaseConfigure()) return [];
   const rows = await listerEvenements().catch(() => []);
   const q = String(terme || '').trim().toLowerCase();
 
@@ -124,6 +192,7 @@ export async function creerBillet(
   prix_paye,
   signatureCustom = null
 ) {
+  assertSupabaseReady();
   if (!evenement_id) {
     throw new Error("L'identifiant de l'événement (evenement_id) est requis.");
   }
@@ -159,6 +228,7 @@ export async function creerBillet(
 }
 
 export async function verifierBillet(numero) {
+  assertSupabaseReady();
   const { data, error } = await supabase
     .from('billets')
     .select('*, evenements(nom, mode)')
@@ -171,6 +241,7 @@ export async function verifierBillet(numero) {
 
 // ---------- SCANS ----------
 export async function enregistrerScan(billet_id, evenement_id, agent_id, resultat) {
+  assertSupabaseReady();
   const { data, error } = await supabase
     .from('scans')
     .insert([{ billet_id, evenement_id, agent_id, resultat }])
@@ -197,6 +268,7 @@ export async function enregistrerScan(billet_id, evenement_id, agent_id, resulta
 
 // ---------- PAIEMENTS & CONCIERGE / AGENTS ----------
 export async function enregistrerPaiement(paiement) {
+  assertSupabaseReady();
   const { data, error } = await supabase
     .from('paiements')
     .insert([paiement])
@@ -207,6 +279,7 @@ export async function enregistrerPaiement(paiement) {
 }
 
 export async function listerDemandesConciergeDG() {
+  if (!estSupabaseConfigure()) return [];
   const { data, error } = await supabase
     .from('demandes_concierge_dg')
     .select('*')
@@ -217,6 +290,7 @@ export async function listerDemandesConciergeDG() {
 }
 
 export async function listerPropositionsAgentsDG() {
+  if (!estSupabaseConfigure()) return [];
   const { data, error } = await supabase
     .from('propositions_agents_dg')
     .select('*')
@@ -228,6 +302,7 @@ export async function listerPropositionsAgentsDG() {
 
 // ---------- CREDIT ----------
 export async function acheterCredit(organisation_id, evenement_id, pack_nom, quantite, prix_usd) {
+  assertSupabaseReady();
   const expiration = new Date();
   expiration.setMonth(expiration.getMonth() + 6);
 
@@ -249,6 +324,7 @@ export async function acheterCredit(organisation_id, evenement_id, pack_nom, qua
 }
 
 export async function soldeCredit(evenement_id) {
+  assertSupabaseReady();
   const { data, error } = await supabase
     .from('credits')
     .select('quantite_achetee, quantite_utilisee')
