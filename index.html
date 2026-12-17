@@ -428,6 +428,11 @@ input, select, textarea {
   background: var(--blanc);
   color: var(--texte);
 }
+input[readonly] {
+  background: #F8FAFC;
+  font-weight: 800;
+  color: var(--bleu-royal);
+}
 textarea { min-height: 110px; resize: vertical; }
 .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 580px) { .row { grid-template-columns: 1fr; } }
@@ -841,21 +846,22 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
   <!-- ESPACE DG : CRÉATION D'AGENTS & SÉLECTION DES CONTRÔLEURS -->
   <div id="tab-dg" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="small"><b>Espace DG :</b> Création des agents (effectif ou par occasion) et sélection des contrôleurs par événement.</span>
+      <span class="small"><b>Espace DG :</b> Création des agents (numéro d'ordre auto, sans mot de passe) et sélection des contrôleurs par événement.</span>
       <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
     </div>
 
     <div class="grid">
       <div class="card">
-        <h2>🛡️ Créer un Agent (Effectif ou Par Occasion)</h2>
+        <h2>🛡️ Créer un Agent (Numéro d'ordre auto)</h2>
         <p class="small">
           • <b>Agent de l'effectif</b> : actif en permanence, notifié lorsqu'il est sélectionné pour un événement.<br>
-          • <b>Agent par occasion</b> : désigné uniquement pour un événement précis ; prend fin une fois l'événement passé.
+          • <b>Agent par occasion</b> : désigné uniquement pour un événement précis ; prend fin une fois l'événement passé.<br>
+          • <b>Connexion</b> : uniquement par <b>numéro d'ordre</b> (ex. : <i>ngaba joseph</i> → <b>NGA A 2</b>), sans mot de passe.
         </p>
 
         <form id="formCreerAgentDG">
           <label>Nom complet de l'agent</label>
-          <input id="dgAgentNom" required placeholder="Ex: Jean Kapuya">
+          <input id="dgAgentNom" required placeholder="Ex: ngaba joseph">
 
           <div class="row">
             <div>
@@ -863,8 +869,8 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
               <input id="dgAgentTel" required placeholder="+243 825 000 000">
             </div>
             <div>
-              <label>Code PIN de scan (4 à 8 chiffres/lettres)</label>
-              <input id="dgAgentPin" required minlength="4" maxlength="8" placeholder="Ex: 4829">
+              <label>Numéro d'ordre généré (auto)</label>
+              <input id="dgAgentNumeroOrdrePreview" readonly tabindex="-1" placeholder="Ex: NGA A 2">
             </div>
           </div>
 
@@ -1163,13 +1169,13 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     <div class="grid">
       <div class="card">
         <h2>🔐 Scanner Agent — Hors-ligne</h2>
-        <p class="small">Réservé aux contrôleurs créés par le DG et désignés pour cet événement précis.</p>
+        <p class="small">Réservé aux contrôleurs créés par le DG et désignés pour cet événement précis. Connexion uniquement par <b>numéro d'ordre</b> (sans mot de passe).</p>
 
         <label>ID Événement désigné à scanner</label>
         <input id="scanEventId" placeholder="Colle l'ID de l'événement désigné">
 
-        <label>Code PIN Contrôleur (créé par le DG)</label>
-        <input type="password" id="pin" placeholder="Entre ton code PIN contrôleur">
+        <label>Numéro d'ordre Agent (ex. : NGA A 2)</label>
+        <input type="text" id="pin" autocomplete="off" placeholder="Ex : NGA A 2 ou nga a 2">
         <button type="button" class="btn btn-bleu" id="btnLoginAgent">Vérifier mon habilitation & me connecter</button>
         <div id="loginMsg"></div>
         <div id="agentNotifBanner" class="status status-ok hidden"></div>
@@ -1215,6 +1221,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
       <div class="card">
         <h2>📖 Comment ça marche ?</h2>
         <p><b>Sélection par le DG :</b> Seul un agent créé par le DG et désigné comme contrôleur pour cet événement peut scanner.</p>
+        <p><b>Connexion par numéro d'ordre :</b> L'agent saisit simplement son numéro d'ordre (ex. : <b>NGA A 2</b>), sans mot de passe.</p>
         <p><b>Matin (avec internet) :</b> Le contrôleur habilité se connecte sur l'événement désigné et télécharge la liste locale.</p>
         <p><b>Jour J (même sans internet) :</b> Vérification instantanée par caméra QR ou code secours à 4 chiffres.</p>
         <p><b>Soir (internet revient) :</b> Synchronisation des scans vers Supabase.</p>
@@ -1375,6 +1382,7 @@ let enregistrerErreur = null;
 let creerAgentParDG = null;
 let selectionnerControleurPourEvenement = null;
 let verifierControleurAutorise = null;
+let genererNumeroOrdreAgent = null;
 let listerAgentsDG = () => [];
 let listerAffectationsControleurs = () => [];
 let lireNotificationsAgent = () => [];
@@ -1540,8 +1548,23 @@ function allerEvenementsDuMoment() {
 }
 
 // --- ESPACE DG : AGENTS & CONTRÔLEURS ---
+function mettreAJourApercuNumeroOrdre() {
+  const previewEl = document.getElementById('dgAgentNumeroOrdrePreview');
+  const nomVal = document.getElementById('dgAgentNom')?.value.trim() || '';
+  const typeVal = document.getElementById('dgAgentType')?.value || 'effectif';
+  if (!previewEl) return;
+  if (!nomVal) {
+    previewEl.value = '';
+    return;
+  }
+  if (typeof genererNumeroOrdreAgent === 'function') {
+    previewEl.value = genererNumeroOrdreAgent(nomVal, typeVal, listerAgentsDG());
+  }
+}
+
 function renderEspaceDG() {
   cloreEvenementsPasses();
+  mettreAJourApercuNumeroOrdre();
   const agents = listerAgentsDG();
   const affectations = listerAffectationsControleurs();
   const notifs = lireNotificationsAgent();
@@ -1552,10 +1575,11 @@ function renderEspaceDG() {
       selectEl.innerHTML = `<option value="">-- Créez d'abord un agent à gauche --</option>`;
     } else {
       selectEl.innerHTML = agents.map((ag) => {
+        const numOrdre = ag.numero_ordre || ag.code_pin || '';
         const etat = ag.type_agent === 'effectif'
           ? (ag.actif === false ? 'Inactif' : 'Effectif • Actif')
           : (ag.actif === false ? 'Occasion • Terminé' : 'Occasion');
-        return `<option value="${escapeHTML(ag.id)}">${escapeHTML(ag.nom_complet)} (${escapeHTML(etat)})</option>`;
+        return `<option value="${escapeHTML(ag.id)}">${escapeHTML(ag.nom_complet)} — ${escapeHTML(numOrdre)} (${escapeHTML(etat)})</option>`;
       }).join('');
     }
   }
@@ -1566,6 +1590,7 @@ function renderEspaceDG() {
       listeBox.innerHTML = `<div class="small">Aucun agent créé par le DG pour le moment.</div>`;
     } else {
       listeBox.innerHTML = agents.map((ag) => {
+        const numOrdre = ag.numero_ordre || ag.code_pin || '';
         const typeLabel = ag.type_agent === 'effectif'
           ? '<span class="event-tag">Effectif</span>'
           : '<span class="event-tag" style="background:#FFEDD5;color:#9A3412">Par occasion</span>';
@@ -1577,7 +1602,7 @@ function renderEspaceDG() {
         return `
           <div class="dg-item-row">
             <div>
-              ${typeLabel} <b>${escapeHTML(ag.nom_complet)}</b> • <span class="small">${escapeHTML(ag.telephone)} • PIN : ${escapeHTML(ag.code_pin)}</span>
+              ${typeLabel} <b>${escapeHTML(ag.nom_complet)}</b> • <span class="small">${escapeHTML(ag.telephone)} • N° d'ordre : <b>${escapeHTML(numOrdre)}</b></span>
               <div class="small" style="margin-top:3px">${escapeHTML(eventsTxt)} • <b>${escapeHTML(statutTxt)}</b></div>
             </div>
           </div>
@@ -1610,7 +1635,6 @@ async function handleCreerAgentDG(e) {
 
   const nomComplet = document.getElementById('dgAgentNom').value.trim();
   const telephone = document.getElementById('dgAgentTel').value.trim();
-  const codePin = document.getElementById('dgAgentPin').value.trim();
   const typeAgent = document.getElementById('dgAgentType').value;
   const evenementId = document.getElementById('dgAgentEvenementOccasion').value.trim() || null;
 
@@ -1623,17 +1647,18 @@ async function handleCreerAgentDG(e) {
     const ag = await creerAgentParDG(supabase, {
       nomComplet,
       telephone,
-      codePin,
+      codePin: '',
       typeAgent,
       evenementId
     });
     if (evenementId && !document.getElementById('dgSelectEventId').value.trim()) {
       document.getElementById('dgSelectEventId').value = evenementId;
     }
-    msgEl.innerHTML = `<div class="status status-ok">✅ Agent créé : ${escapeHTML(ag.nom_complet)} (${escapeHTML(ag.type_agent === 'effectif' ? 'Effectif' : 'Par occasion')}) • PIN : ${escapeHTML(ag.code_pin)}.</div>`;
+    const numOrdre = ag.numero_ordre || ag.code_pin;
+    msgEl.innerHTML = `<div class="status status-ok">✅ Agent créé : ${escapeHTML(ag.nom_complet)} (${escapeHTML(ag.type_agent === 'effectif' ? 'Effectif' : 'Par occasion')}) • Numéro d'ordre : <b>${escapeHTML(numOrdre)}</b>.</div>`;
     document.getElementById('dgAgentNom').value = '';
     document.getElementById('dgAgentTel').value = '';
-    document.getElementById('dgAgentPin').value = '';
+    document.getElementById('dgAgentNumeroOrdrePreview').value = '';
     renderEspaceDG();
   } catch (err) {
     logSup('handleCreerAgentDG', err);
@@ -1662,7 +1687,7 @@ async function handleAssignerControleurDG() {
       estControleur: true
     });
     const extraNotif = aff.notifie ? ' • Agent de l’effectif notifié.' : ' • Agent par occasion désigné pour cet événement.';
-    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} est sélectionné comme contrôleur pour « ${escapeHTML(evenementNom)} »${escapeHTML(extraNotif)}</div>`;
+    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} (${escapeHTML(aff.numero_ordre || '')}) est sélectionné comme contrôleur pour « ${escapeHTML(evenementNom)} »${escapeHTML(extraNotif)}</div>`;
     renderEspaceDG();
   } catch (err) {
     logSup('handleAssignerControleurDG', err, { evenementId, agentId });
@@ -2793,7 +2818,7 @@ async function payerBillet() {
 
 async function loginAgent() {
   const eventId = document.getElementById('scanEventId').value.trim();
-  const pin = document.getElementById('pin').value.trim();
+  const numOrdre = document.getElementById('pin').value.trim();
   const loginMsg = document.getElementById('loginMsg');
   const notifBanner = document.getElementById('agentNotifBanner');
 
@@ -2806,8 +2831,8 @@ async function loginAgent() {
     loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ Renseigne l'ID de l'événement désigné</div>`;
     return;
   }
-  if (!pin || pin.length < 4) {
-    loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ PIN invalide</div>`;
+  if (!numOrdre || numOrdre.length < 3) {
+    loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ Numéro d'ordre requis (ex. : NGA A 2)</div>`;
     return;
   }
 
@@ -2816,14 +2841,14 @@ async function loginAgent() {
     return;
   }
 
-  const auth = await verifierControleurAutorise(supabase, eventId, pin);
+  const auth = await verifierControleurAutorise(supabase, eventId, numOrdre);
   if (!auth || !auth.autorise) {
     loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ ${escapeHTML(auth?.raison || 'Accès refusé : seul un agent créé par le DG et désigné pour cet événement peut scanner.')}</div>`;
     return;
   }
 
   controleurConnecte = auth;
-  loginMsg.innerHTML = `<div class="scan-result scan-valide">✅ Contrôleur habilité : ${escapeHTML(auth.nom_complet)} (${escapeHTML(auth.type_agent === 'effectif' ? 'Effectif' : 'Par occasion')})</div>`;
+  loginMsg.innerHTML = `<div class="scan-result scan-valide">✅ Contrôleur habilité : ${escapeHTML(auth.nom_complet)} (${escapeHTML(auth.numero_ordre || numOrdre)} • ${escapeHTML(auth.type_agent === 'effectif' ? 'Effectif' : 'Par occasion')})</div>`;
   if (auth.notification_texte && notifBanner) {
     notifBanner.textContent = auth.notification_texte;
     notifBanner.classList.remove('hidden');
@@ -2834,7 +2859,7 @@ async function loginAgent() {
 function exigerControleurActif() {
   const eventId = document.getElementById('scanEventId').value.trim();
   if (!controleurConnecte || !controleurConnecte.autorise || !eventId) {
-    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">🔴 Scan bloqué : connectez-vous d'abord comme contrôleur désigné pour cet événement.</div>`;
+    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">🔴 Scan bloqué : connectez-vous d'abord avec votre numéro d'ordre pour cet événement.</div>`;
     return false;
   }
   return true;
@@ -3080,6 +3105,8 @@ function bindEvents() {
   document.getElementById('btnOpenCreationPrivee')?.addEventListener('click', ouvrirCreationPrivee);
   document.getElementById('btnRefreshUpcoming')?.addEventListener('click', chargerEvenementsPublics);
 
+  document.getElementById('dgAgentNom')?.addEventListener('input', mettreAJourApercuNumeroOrdre);
+  document.getElementById('dgAgentType')?.addEventListener('change', mettreAJourApercuNumeroOrdre);
   document.getElementById('formCreerAgentDG')?.addEventListener('submit', handleCreerAgentDG);
   document.getElementById('btnAssignerControleurDG')?.addEventListener('click', handleAssignerControleurDG);
 
@@ -3291,6 +3318,7 @@ if ('serviceWorker' in navigator) {
     creerAgentParDG = agMod.creerAgentParDG ?? creerAgentParDG;
     selectionnerControleurPourEvenement = agMod.selectionnerControleurPourEvenement ?? selectionnerControleurPourEvenement;
     verifierControleurAutorise = agMod.verifierControleurAutorise ?? verifierControleurAutorise;
+    genererNumeroOrdreAgent = agMod.genererNumeroOrdreAgent ?? genererNumeroOrdreAgent;
     listerAgentsDG = agMod.listerAgentsDG ?? listerAgentsDG;
     listerAffectationsControleurs = agMod.listerAffectationsControleurs ?? listerAffectationsControleurs;
     lireNotificationsAgent = agMod.lireNotificationsAgent ?? lireNotificationsAgent;
