@@ -1,7 +1,7 @@
 // ============================================
 // Kongo-Ticket - Brique 2 - Connexion Supabase
 // Seules les lignes DEFAULT_SUPABASE_URL et DEFAULT_SUPABASE_KEY
-// sont à remplacer par les vraies valeurs de ton projet Supabase.
+// sont utilisées par défaut si window.__KONGO_CONFIG__ n'est pas défini.
 // ============================================
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -9,9 +9,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const PLACEHOLDER_URL = 'https://TON-PROJET.supabase.co';
 const PLACEHOLDER_KEY = 'TA-CLE-ANON-PUBLIQUE';
 
-// 👇 REMPLACE CES 2 VALEURS PAR CELLES DE TON PROJET SUPABASE (Settings -> API)
-const DEFAULT_SUPABASE_URL = 'https://TON-PROJET.supabase.co';
-const DEFAULT_SUPABASE_KEY = 'TA-CLE-ANON-PUBLIQUE';
+const DEFAULT_SUPABASE_URL = 'https://xkferqmgvefsyajnsqfx.supabase.co';
+const DEFAULT_SUPABASE_KEY = 'sb_publishable_5yNtjicOGt_VVeVmaN9fRg_-EMsieP9';
 
 const win = typeof window !== 'undefined' ? window : {};
 const runtimeConfig = win.__KONGO_CONFIG__ || {};
