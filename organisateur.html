@@ -13,6 +13,7 @@
   --orange: #F97316;
   --orange-fonce: #EA580C;
   --jaune: #FACC15;
+  --vert: #15803D;
   --blanc: #FFFFFF;
   --fond: #F1F5F9;
   --texte: #0F172A;
@@ -71,6 +72,13 @@ main {
   padding: clamp(12px, 2.5vw, 24px) clamp(12px, 2.5vw, 24px) 36px;
 }
 
+.grid-auth {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 860px) { .grid-auth { grid-template-columns: 1fr; } }
+
 .card {
   background: var(--blanc);
   border-radius: 16px;
@@ -80,6 +88,20 @@ main {
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
   min-width: 0;
 }
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 11px 0 4px;
+  color: var(--texte);
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
 
 .search-bar {
   display: grid;
@@ -91,7 +113,7 @@ main {
   .search-bar { grid-template-columns: 1fr; }
 }
 
-input {
+input, select {
   width: 100%;
   padding: 11px 13px;
   border: 1.5px solid #CBD5E1;
@@ -100,7 +122,7 @@ input {
   background: var(--blanc);
   color: var(--texte);
 }
-input:focus { outline: none; border-color: var(--bleu-royal); }
+input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
 
 .btn {
   border: 0;
@@ -115,7 +137,10 @@ input:focus { outline: none; border-color: var(--bleu-royal); }
   gap: 6px;
   white-space: nowrap;
 }
+.btn-full { width: 100%; margin-top: 12px; }
 .btn-bleu { background: var(--bleu-royal); color: var(--blanc); }
+.btn-orange { background: linear-gradient(90deg, var(--orange), var(--orange-fonce)); color: var(--blanc); }
+.btn-green { background: var(--vert); color: var(--blanc); }
 .btn-light { background: #F1F5F9; color: var(--texte); border: 1px solid #CBD5E1; }
 
 .status {
@@ -140,6 +165,22 @@ input:focus { outline: none; border-color: var(--bleu-royal); }
 .badge-public { background: #DBEAFE; color: #1E40AF; }
 .badge-prive { background: #FFEDD5; color: #9A3412; }
 .badge-info { background: #F1F5F9; color: #334155; }
+.badge-ok { background: #DCFCE7; color: #166534; }
+
+.profile-banner {
+  background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu-royal));
+  color: var(--blanc);
+  border-radius: 16px;
+  padding: clamp(16px, 2.5vw, 24px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.profile-banner h2 { color: var(--jaune); font-size: clamp(20px, 2.6vw, 26px); margin-top: 6px; }
+.profile-coords { color: #E2E8F0; font-size: 14px; margin-top: 4px; }
+.profile-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 .kpis {
   display: grid;
@@ -215,8 +256,8 @@ input:focus { outline: none; border-color: var(--bleu-royal); }
 <header>
   <div class="header-inner">
     <div>
-      <div class="header-title">📋 Tableau de bord Organisateur</div>
-      <div class="header-sub">Suivi du déroulement &amp; notifications en temps réel — Kongo-Ticket</div>
+      <div class="header-title">📋 Espace Organisateur</div>
+      <div class="header-sub">Connexion, profil, négociation DG &amp; suivi — Kongo-Ticket</div>
     </div>
     <div class="header-links">
       <a class="nav-link" href="index.html">← Billetterie / Scanner</a>
@@ -226,61 +267,141 @@ input:focus { outline: none; border-color: var(--bleu-royal); }
 </header>
 
 <main>
-  <div class="card">
-    <h2>Suivre mon événement</h2>
-    <p class="small">Colle l'ID de ton événement pour recevoir l'état d'avancement des billets, envois, séquestre et entrées.</p>
+  <!-- ÉTAPE 1 : CONNEXION & CRÉATION DE COMPTE -->
+  <section id="authSection">
+    <div class="grid-auth">
+      <div class="card">
+        <h2>🔑 Se connecter</h2>
+        <p class="small">Entrez vos identifiants pour accéder directement à votre profil organisateur.</p>
 
-    <div class="search-bar">
-      <input id="eventIdInput" placeholder="Ex: a1b2c3d4-0000-0000-0000-000000000000">
-      <button type="button" class="btn btn-bleu" id="btnChargerSuivi">🔔 Charger le suivi</button>
-      <button type="button" class="btn btn-light" id="autoBtn">⏱️ Auto : OFF</button>
-    </div>
+        <label for="loginIdentifier">Téléphone ou Gmail</label>
+        <input id="loginIdentifier" placeholder="+243 825 888 889 ou nom@gmail.com">
 
-    <div id="loadMsg" class="status status-warn">En attente d'un ID événement.</div>
-  </div>
+        <label for="loginPassword">Mot de passe (4 à 8 caractères)</label>
+        <input type="password" id="loginPassword" maxlength="8" placeholder="Mot de passe">
 
-  <div id="dashboardContent" class="hidden">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div>
-          <h2 id="evTitle">Nom de l'événement</h2>
-          <p class="small" id="evDetails">Date • Lieu</p>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn btn-orange" id="btnLogin">Se connecter</button>
+          <button type="button" class="btn btn-light" id="btnRecoverGmail">📧 Mot de passe oublié (Gmail)</button>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="badge badge-info" id="evTypeBadge">Type</span>
-          <span class="badge badge-info" id="evStatutBadge">Statut</span>
-          <button type="button" class="btn btn-light" id="btnCopierLien">🔗 Copier lien de suivi</button>
-        </div>
+        <div id="loginMsg"></div>
       </div>
 
-      <div class="kpis" id="kpiGrid"></div>
+      <div class="card">
+        <h2>👤 Créer un compte Organisateur</h2>
+        <p class="small">Créez votre compte pour ouvrir votre profil et demander la publication d'un événement par le DG.</p>
+
+        <form id="formRegister">
+          <label for="regName">Nom complet / Organisation</label>
+          <input id="regName" required placeholder="Ex: Kelvin Kongolo">
+
+          <div class="row">
+            <div>
+              <label for="regPhone">Téléphone / WhatsApp</label>
+              <input id="regPhone" required placeholder="+243 825 888 889">
+            </div>
+            <div>
+              <label for="regGmail">Gmail (récupération)</label>
+              <input type="email" id="regGmail" required placeholder="exemple@gmail.com">
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="regPassword">Mot de passe (4 à 8 car.)</label>
+              <input type="password" id="regPassword" minlength="4" maxlength="8" pattern="[A-Za-z0-9]{4,8}" required placeholder="4 à 8 caractères">
+            </div>
+            <div>
+              <label for="regEventType">Type d'événement envisagé</label>
+              <select id="regEventType">
+                <option value="public">Événement Public</option>
+                <option value="prive">Événement Privé</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-bleu btn-full">✅ Créer mon compte &amp; ouvrir mon profil</button>
+        </form>
+        <div id="registerMsg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉTAPE 2 : PROFIL ORGANISATEUR COMPLET -->
+  <section id="profileSection" class="hidden">
+    <div class="card">
+      <div class="profile-banner">
+        <div>
+          <span class="badge badge-ok" id="profileBadge">COMPTE ORGANISATEUR ACTIF</span>
+          <h2 id="profileName">—</h2>
+          <div class="profile-coords" id="profileCoords">—</div>
+        </div>
+        <div class="profile-actions">
+          <button type="button" class="btn btn-green" id="btnCreateEventWA">
+            💬 Créer un événement (WhatsApp DG)
+          </button>
+          <button type="button" class="btn btn-light" id="btnLogout">
+            Déconnexion
+          </button>
+        </div>
+      </div>
 
       <div class="note-box">
-        <b>ℹ️ Mode notification organisateur :</b> Cette vue t'informe automatiquement à chaque étape clé (création/envoi des billets, ventes &amp; séquestre, traitement Concierge, scans d'entrée). Les validations de versements ou remboursements sont gérées par la Direction Générale.
-      </div>
-    </div>
-
-    <div class="two-cols">
-      <div class="card">
-        <h3>🔔 Fil des notifications (déroulement)</h3>
-        <p class="small">Classé du plus récent au plus ancien.</p>
-        <div class="notif-list" id="notifList"></div>
+        <b>ℹ️ Création &amp; publication par le DG :</b> C'est la Direction Générale (dans l'espace DG) qui crée et publie l'événement sur votre compte. Utilisez le bouton <b>« Créer un événement »</b> pour ouvrir WhatsApp avec vos coordonnées et négocier les modalités.
       </div>
 
+      <div class="search-bar">
+        <input id="eventIdInput" placeholder="ID de l'événement publié par le DG (ex: a1b2c3d4-...)">
+        <button type="button" class="btn btn-bleu" id="btnChargerSuivi">🔔 Charger le suivi</button>
+        <button type="button" class="btn btn-light" id="autoBtn">⏱️ Auto : OFF</button>
+      </div>
+
+      <div id="loadMsg" class="status status-warn">Profil prêt. Demandez la création au DG ou collez l'ID de votre événement publié.</div>
+    </div>
+
+    <div id="dashboardContent" class="hidden">
       <div class="card">
-        <h3>📌 Résumé d'avancement</h3>
-        <div id="summaryDetails" class="small" style="margin-top:10px"></div>
-        <hr style="margin:14px 0;border:0;border-top:1px solid var(--bordure)">
-        <p class="small">
-          Besoin d'assistance ? Contacte Kongo-Ticket :
-          <b>0825888889</b> / <b>0985924965</b> / <b>0808926170</b>.
-        </p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <h2 id="evTitle">Nom de l'événement</h2>
+            <p class="small" id="evDetails">Date • Lieu</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="badge badge-info" id="evTypeBadge">Type</span>
+            <span class="badge badge-info" id="evStatutBadge">Statut</span>
+            <button type="button" class="btn btn-light" id="btnCopierLien">🔗 Copier lien de suivi</button>
+          </div>
+        </div>
+
+        <div class="kpis" id="kpiGrid"></div>
+      </div>
+
+      <div class="two-cols">
+        <div class="card">
+          <h3>🔔 Fil des notifications (déroulement)</h3>
+          <p class="small">Classé du plus récent au plus ancien.</p>
+          <div class="notif-list" id="notifList"></div>
+        </div>
+
+        <div class="card">
+          <h3>📌 Résumé d'avancement</h3>
+          <div id="summaryDetails" class="small" style="margin-top:10px"></div>
+          <hr style="margin:14px 0;border:0;border-top:1px solid var(--bordure)">
+          <p class="small">
+            Assistance Kongo-Ticket :
+            <b>0825888889</b> / <b>0985924965</b> / <b>0808926170</b>.
+          </p>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 </main>
 
 <script type="module">
+const DG_WA = '243825888889';
+const STORAGE_ORG_ACCOUNT = 'kongoticket_organizer_account_v1';
+const STORAGE_ORG_SESSION = 'kongoticket_organizer_session_v1';
+
 let supabase = null;
 let calculerSequestre = (revTotal, nbBillets) => {
   const r = Number(revTotal || 0);
@@ -321,6 +442,141 @@ function setMsg(type, text) {
   el.textContent = text;
 }
 
+function lireCompte() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_ORG_ACCOUNT) || 'null'); } catch (_) { return null; }
+}
+
+function lireSession() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_ORG_SESSION) || 'null'); } catch (_) { return null; }
+}
+
+function ouvrirProfil(account) {
+  localStorage.setItem(STORAGE_ORG_SESSION, JSON.stringify({
+    gmail: account.gmail,
+    connectedAt: new Date().toISOString()
+  }));
+
+  document.getElementById('authSection').classList.add('hidden');
+  document.getElementById('profileSection').classList.remove('hidden');
+
+  document.getElementById('profileBadge').textContent =
+    account.eventType === 'prive' ? 'ORGANISATEUR • ÉVÉNEMENT PRIVÉ' : 'ORGANISATEUR • ÉVÉNEMENT PUBLIC';
+  document.getElementById('profileName').textContent = account.fullName;
+  document.getElementById('profileCoords').textContent =
+    `📞 ${account.phone} • ✉️ ${account.gmail}`;
+
+  if (account.lastEventId && !document.getElementById('eventIdInput').value.trim()) {
+    document.getElementById('eventIdInput').value = account.lastEventId;
+  }
+}
+
+function deconnecter() {
+  if (autoTimer) {
+    clearInterval(autoTimer);
+    autoTimer = null;
+    document.getElementById('autoBtn').textContent = '⏱️ Auto : OFF';
+  }
+  localStorage.removeItem(STORAGE_ORG_SESSION);
+  document.getElementById('profileSection').classList.add('hidden');
+  document.getElementById('dashboardContent').classList.add('hidden');
+  document.getElementById('authSection').classList.remove('hidden');
+}
+
+function ouvrirWhatsAppDG() {
+  const acc = lireCompte();
+  if (!acc) return;
+
+  const eventId = document.getElementById('eventIdInput').value.trim();
+  const lines = [
+    'Bonjour Monsieur/Madame le DG de Kongo-Ticket,',
+    'Je souhaite créer et publier un événement sur mon compte organisateur. Voici mes coordonnées pour négocier :',
+    `• Organisateur : ${acc.fullName}`,
+    `• Téléphone / WhatsApp : ${acc.phone}`,
+    `• Gmail : ${acc.gmail}`,
+    `• Type d'événement : ${acc.eventType === 'prive' ? 'Événement Privé' : 'Événement Public'}`
+  ];
+  if (eventId) lines.push(`• Référence / ID suivi : ${eventId}`);
+
+  const url = `https://wa.me/${DG_WA}?text=${encodeURIComponent(lines.join('\n'))}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+async function inscrireOrganisateur(e) {
+  e.preventDefault();
+  const fullName = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const gmail = document.getElementById('regGmail').value.trim().toLowerCase();
+  const password = document.getElementById('regPassword').value.trim();
+  const eventType = document.getElementById('regEventType').value;
+  const msgEl = document.getElementById('registerMsg');
+
+  if (!/^[A-Za-z0-9]{4,8}$/.test(password)) {
+    msgEl.innerHTML = `<div class="status status-err">Le mot de passe doit contenir 4 à 8 lettres ou chiffres.</div>`;
+    return;
+  }
+
+  const account = {
+    fullName,
+    phone,
+    gmail,
+    password,
+    eventType,
+    createdAt: new Date().toISOString()
+  };
+  localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(account));
+
+  if (supabase) {
+    try {
+      await supabase.from('organisateurs').insert([{
+        nom_complet: fullName,
+        telephone: phone,
+        gmail,
+        type_evenement: eventType
+      }]);
+    } catch (_) {}
+  }
+
+  msgEl.innerHTML = `<div class="status status-ok">Compte créé. Ouverture de votre profil...</div>`;
+  ouvrirProfil(account);
+}
+
+function connecterOrganisateur() {
+  const idInput = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+  const pwdInput = document.getElementById('loginPassword').value.trim();
+  const msgEl = document.getElementById('loginMsg');
+  const acc = lireCompte();
+
+  if (!acc) {
+    msgEl.innerHTML = `<div class="status status-warn">Aucun compte trouvé sur cet appareil. Créez d'abord votre compte.</div>`;
+    return;
+  }
+
+  const matchId = idInput === acc.gmail.toLowerCase() || idInput === acc.phone.toLowerCase();
+  if (!matchId || pwdInput !== acc.password) {
+    msgEl.innerHTML = `<div class="status status-err">Identifiants ou mot de passe incorrects.</div>`;
+    return;
+  }
+
+  msgEl.innerHTML = `<div class="status status-ok">Connexion réussie.</div>`;
+  ouvrirProfil(acc);
+  if (document.getElementById('eventIdInput').value.trim()) {
+    chargerSuivi();
+  }
+}
+
+function recupererGmail() {
+  const acc = lireCompte();
+  const idInput = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+  const cible = idInput || acc?.gmail || '';
+  const msgEl = document.getElementById('loginMsg');
+
+  if (!cible) {
+    msgEl.innerHTML = `<div class="status status-warn">Saisissez votre adresse Gmail.</div>`;
+    return;
+  }
+  msgEl.innerHTML = `<div class="status status-ok">Demande de récupération enregistrée pour ${escapeHTML(cible)}.</div>`;
+}
+
 async function safeSelect(table, eventId) {
   if (!supabase) return [];
   try {
@@ -338,10 +594,9 @@ async function safeSelect(table, eventId) {
 async function chargerSuivi() {
   const eventId = document.getElementById('eventIdInput').value.trim();
   if (!eventId) {
-    setMsg('warn', '⚠️ Colle d’abord l’ID de ton événement.');
+    setMsg('warn', '⚠️ Colle l’ID de ton événement publié par le DG.');
     return;
   }
-
   if (!supabase) {
     setMsg('warn', '⚠️ Connexion Supabase indisponible ou non configurée.');
     return;
@@ -370,6 +625,12 @@ async function chargerSuivi() {
     return;
   }
 
+  const acc = lireCompte();
+  if (acc) {
+    acc.lastEventId = eventId;
+    localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(acc));
+  }
+
   const [billets, paiements, versements, scans, demandesA, demandesB, envois] = await Promise.all([
     safeSelect('billets', eventId),
     safeSelect('paiements', eventId),
@@ -392,13 +653,10 @@ async function chargerSuivi() {
   typeBadge.textContent = estPublic ? 'Événement Public' : 'Événement Privé';
   typeBadge.className = `badge ${estPublic ? 'badge-public' : 'badge-prive'}`;
 
-  const statutBadge = document.getElementById('evStatutBadge');
-  statutBadge.textContent = `Statut : ${ev.statut || 'actif'}`;
+  document.getElementById('evStatutBadge').textContent = `Statut : ${ev.statut || 'actif'}`;
 
   const totalBillets = billets.length;
-  const billetsScannes = billets.filter(
-    (b) => b.statut === 'scanne' || Boolean(b.scanne_a)
-  ).length;
+  const billetsScannes = billets.filter((b) => b.statut === 'scanne' || Boolean(b.scanne_a)).length;
   const restants = Math.max(0, totalBillets - billetsScannes);
 
   const kpiGrid = document.getElementById('kpiGrid');
@@ -409,150 +667,94 @@ async function chargerSuivi() {
       (p) => !p.statut || ['valide', 'paye', 'confirme', 'complete', 'sequestre', 'verse_avant'].includes(String(p.statut).toLowerCase())
     );
     const recettes = paiementsValides.reduce(
-      (acc, p) => acc + Number(p.montant_total || p.montant_billet || p.montant || p.total || 0),
+      (accSum, p) => accSum + Number(p.montant_total || p.montant_billet || p.montant || p.total || 0),
       0
     );
     const capacite = Number(ev.capacite || ev.capacite_estimee || totalBillets || 0);
     const seq = calculerSequestre(recettes, capacite);
-    const totalVerse = versements.reduce((acc, v) => acc + Number(v.montant || 0), 0);
+    const totalVerse = versements.reduce((accSum, v) => accSum + Number(v.montant || 0), 0);
 
     kpiGrid.innerHTML = `
-      <div class="kpi">
-        <div class="label">Billets émis</div>
-        <div class="val">${totalBillets}</div>
-        <div class="sub">Capacité : ${capacite || '—'}</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Entrées validées</div>
-        <div class="val">${billetsScannes}</div>
-        <div class="sub">Restants : ${restants}</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Recettes enregistrées</div>
-        <div class="val">${recettes.toLocaleString('fr-FR')} CDF</div>
-        <div class="sub">${paiementsValides.length} paiement(s)</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Séquestre &amp; Versements</div>
-        <div class="val">${totalVerse.toLocaleString('fr-FR')} CDF</div>
-        <div class="sub">Tranche 30% : ${seq.avant30.toLocaleString('fr-FR')} • 70% : ${seq.apres70.toLocaleString('fr-FR')}</div>
-      </div>
+      <div class="kpi"><div class="label">Billets émis</div><div class="val">${totalBillets}</div><div class="sub">Capacité : ${capacite || '—'}</div></div>
+      <div class="kpi"><div class="label">Entrées validées</div><div class="val">${billetsScannes}</div><div class="sub">Restants : ${restants}</div></div>
+      <div class="kpi"><div class="label">Recettes enregistrées</div><div class="val">${recettes.toLocaleString('fr-FR')} CDF</div><div class="sub">${paiementsValides.length} paiement(s)</div></div>
+      <div class="kpi"><div class="label">Séquestre &amp; Versements</div><div class="val">${totalVerse.toLocaleString('fr-FR')} CDF</div><div class="sub">30% : ${seq.avant30.toLocaleString('fr-FR')} • 70% : ${seq.apres70.toLocaleString('fr-FR')}</div></div>
     `;
-
     summaryEl.innerHTML = `
       • <b>Billets créés :</b> ${totalBillets}<br>
       • <b>Scans enregistrés :</b> ${scans.length} (${billetsScannes} entrées validées)<br>
-      • <b>Part nette estimée organisateur :</b> ${seq.netOrganisateur.toLocaleString('fr-FR')} CDF<br>
-      • <b>Versements déjà effectués :</b> ${versements.length} opération(s) (${totalVerse.toLocaleString('fr-FR')} CDF)
+      • <b>Part nette estimée :</b> ${seq.netOrganisateur.toLocaleString('fr-FR')} CDF<br>
+      • <b>Versements :</b> ${versements.length} (${totalVerse.toLocaleString('fr-FR')} CDF)
     `;
   } else {
     const envoisReussis = envois.filter((e) => e.statut !== 'erreur').length;
     const conciergeEnCours = demandes.filter((d) => d.statut !== 'termine').length;
 
     kpiGrid.innerHTML = `
-      <div class="kpi">
-        <div class="label">Invitations créées</div>
-        <div class="val">${totalBillets}</div>
-        <div class="sub">QR signés actifs</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Envois WhatsApp</div>
-        <div class="val">${envoisReussis}</div>
-        <div class="sub">${envois.length} trace(s) enregistrée(s)</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Entrées validées</div>
-        <div class="val">${billetsScannes}</div>
-        <div class="sub">Restants : ${restants}</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Demandes Concierge</div>
-        <div class="val">${demandes.length}</div>
-        <div class="sub">${conciergeEnCours} en attente / en cours</div>
-      </div>
+      <div class="kpi"><div class="label">Invitations créées</div><div class="val">${totalBillets}</div><div class="sub">QR signés actifs</div></div>
+      <div class="kpi"><div class="label">Envois WhatsApp</div><div class="val">${envoisReussis}</div><div class="sub">${envois.length} trace(s)</div></div>
+      <div class="kpi"><div class="label">Entrées validées</div><div class="val">${billetsScannes}</div><div class="sub">Restants : ${restants}</div></div>
+      <div class="kpi"><div class="label">Demandes Concierge</div><div class="val">${demandes.length}</div><div class="sub">${conciergeEnCours} en cours</div></div>
     `;
-
     summaryEl.innerHTML = `
       • <b>Invitations générées :</b> ${totalBillets}<br>
       • <b>Invités entrés :</b> ${billetsScannes} / ${totalBillets}<br>
-      • <b>Envois WhatsApp tracés :</b> ${envoisReussis}<br>
-      • <b>Concierge :</b> ${demandes.length} demande(s) soumise(s)
+      • <b>Envois WhatsApp :</b> ${envoisReussis}<br>
+      • <b>Concierge :</b> ${demandes.length} demande(s)
     `;
   }
 
-  const notifs = [];
-
-  notifs.push({
-    date: ev.created_at || new Date().toISOString(),
-    titre: 'Événement enregistré',
-    texte: `L'événement « ${ev.nom || ev.titre || 'Événement'} » est actif (${estPublic ? 'Public' : 'Privé'}).`,
-    tone: ''
-  });
-
-  billets.forEach((b) => {
-    notifs.push({
+  const notifs = [
+    {
+      date: ev.created_at || new Date().toISOString(),
+      titre: 'Événement publié par le DG',
+      texte: `« ${ev.nom || ev.titre || 'Événement'} » est actif (${estPublic ? 'Public' : 'Privé'}).`,
+      tone: ''
+    },
+    ...billets.map((b) => ({
       date: b.created_at || new Date().toISOString(),
       titre: 'Billet / Invitation créé',
-      texte: `${b.nom_invite || 'Invité'} — Billet ${b.numero || ''}${b.transfert_compte >= 1 ? ' (transféré 1 fois)' : ''}.`,
+      texte: `${b.nom_invite || 'Invité'} — ${b.numero || ''}.`,
       tone: ''
-    });
-  });
-
-  envois.forEach((e) => {
-    notifs.push({
+    })),
+    ...envois.map((e) => ({
       date: e.created_at || new Date().toISOString(),
       titre: 'Envoi WhatsApp',
-      texte: `Destinataire ${e.telephone || e.numero_wa || ''} — Statut : ${e.statut || 'ouvert'}.`,
+      texte: `${e.telephone || e.numero_wa || ''} — ${e.statut || 'ouvert'}.`,
       tone: 'green'
-    });
-  });
-
-  demandes.forEach((d) => {
-    notifs.push({
+    })),
+    ...demandes.map((d) => ({
       date: d.created_at || new Date().toISOString(),
       titre: 'Suivi Concierge',
-      texte: `Demande (${d.nb_invites ?? '?'} invités) — Statut : ${d.statut || 'en_attente'}.`,
+      texte: `${d.nb_invites ?? '?'} invité(s) — ${d.statut || 'en_attente'}.`,
       tone: 'orange'
-    });
-  });
-
-  paiements.forEach((p) => {
-    const mnt = Number(p.montant_total || p.montant_billet || p.montant || 0);
-    notifs.push({
+    })),
+    ...paiements.map((p) => ({
       date: p.created_at || p.paye_a || new Date().toISOString(),
       titre: 'Paiement billet',
-      texte: `${mnt.toLocaleString('fr-FR')} CDF (${p.operateur || 'Mobile Money'}) — ${p.statut || 'enregistré'}.`,
+      texte: `${Number(p.montant_total || p.montant_billet || p.montant || 0).toLocaleString('fr-FR')} CDF (${p.operateur || 'Mobile Money'}).`,
       tone: 'green'
-    });
-  });
-
-  versements.forEach((v) => {
-    notifs.push({
+    })),
+    ...versements.map((v) => ({
       date: v.created_at || v.verse_a || new Date().toISOString(),
       titre: 'Versement séquestre',
-      texte: `${Number(v.montant || 0).toLocaleString('fr-FR')} CDF versés (${v.tranche || v.type || 'tranche'}).`,
+      texte: `${Number(v.montant || 0).toLocaleString('fr-FR')} CDF (${v.tranche || v.type || 'tranche'}).`,
       tone: 'orange'
-    });
-  });
+    })),
+    ...scans.map((s) => {
+      const resTxt = String(s.resultat || 'VALIDE');
+      const isFraud = resTxt.includes('FAUX') || resTxt.includes('DEJA') || resTxt.includes('DOUBLON');
+      return {
+        date: s.scanne_a || s.created_at || new Date().toISOString(),
+        titre: isFraud ? 'Alerte contrôle d’accès' : 'Entrée validée',
+        texte: `Scan (${s.mode || 'en-ligne'}) — ${resTxt}.`,
+        tone: isFraud ? 'red' : 'green'
+      };
+    })
+  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  scans.forEach((s) => {
-    const resTxt = String(s.resultat || 'VALIDE');
-    const isFraud = resTxt.includes('FAUX') || resTxt.includes('DEJA') || resTxt.includes('DOUBLON');
-    notifs.push({
-      date: s.scanne_a || s.created_at || new Date().toISOString(),
-      titre: isFraud ? 'Alerte contrôle d’accès' : 'Entrée validée',
-      texte: `Scan (${s.mode || 'en-ligne'}) — Résultat : ${resTxt}.`,
-      tone: isFraud ? 'red' : 'green'
-    });
-  });
-
-  notifs.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-  const notifList = document.getElementById('notifList');
-  if (!notifs.length) {
-    notifList.innerHTML = `<div class="small">Aucune notification pour le moment.</div>`;
-  } else {
-    notifList.innerHTML = notifs.map((n) => `
+  document.getElementById('notifList').innerHTML = notifs.length
+    ? notifs.map((n) => `
       <div class="notif-item ${escapeHTML(n.tone)}">
         <div class="notif-top">
           <span>${escapeHTML(n.titre)}</span>
@@ -560,19 +762,17 @@ async function chargerSuivi() {
         </div>
         <div class="notif-msg">${escapeHTML(n.texte)}</div>
       </div>
-    `).join('');
-  }
+    `).join('')
+    : `<div class="small">Aucune notification pour le moment.</div>`;
 
-  setMsg('ok', `✅ Suivi mis à jour (${notifs.length} notification(s) chargée(s)).`);
+  setMsg('ok', `✅ Suivi mis à jour (${notifs.length} notification(s)).`);
 }
 
 async function copierLienSuivi() {
   const eventId = document.getElementById('eventIdInput').value.trim();
   if (!eventId) return;
   const url = `${window.location.origin}${window.location.pathname}?event=${encodeURIComponent(eventId)}`;
-  try {
-    await navigator.clipboard?.writeText(url);
-  } catch (_) {}
+  try { await navigator.clipboard?.writeText(url); } catch (_) {}
   setMsg('ok', `🔗 Lien de suivi copié : ${url}`);
 }
 
@@ -584,15 +784,18 @@ function toggleAutoRefresh() {
     btn.textContent = '⏱️ Auto : OFF';
   } else {
     autoTimer = setInterval(() => {
-      if (document.getElementById('eventIdInput').value.trim()) {
-        chargerSuivi();
-      }
+      if (document.getElementById('eventIdInput').value.trim()) chargerSuivi();
     }, 15000);
     btn.textContent = '⏱️ Auto : ON (15s)';
     chargerSuivi();
   }
 }
 
+document.getElementById('formRegister')?.addEventListener('submit', inscrireOrganisateur);
+document.getElementById('btnLogin')?.addEventListener('click', connecterOrganisateur);
+document.getElementById('btnRecoverGmail')?.addEventListener('click', recupererGmail);
+document.getElementById('btnCreateEventWA')?.addEventListener('click', ouvrirWhatsAppDG);
+document.getElementById('btnLogout')?.addEventListener('click', deconnecter);
 document.getElementById('btnChargerSuivi')?.addEventListener('click', chargerSuivi);
 document.getElementById('autoBtn')?.addEventListener('click', toggleAutoRefresh);
 document.getElementById('btnCopierLien')?.addEventListener('click', copierLienSuivi);
@@ -607,16 +810,18 @@ document.getElementById('eventIdInput')?.addEventListener('keydown', (e) => {
   } catch (_) {}
   try {
     const payMod = await import('./paiements.js');
-    if (typeof payMod.calculerSequestre === 'function') {
-      calculerSequestre = payMod.calculerSequestre;
-    }
+    if (typeof payMod.calculerSequestre === 'function') calculerSequestre = payMod.calculerSequestre;
   } catch (_) {}
 
   const params = new URLSearchParams(window.location.search);
   const initialEvent = params.get('event');
-  if (initialEvent) {
-    document.getElementById('eventIdInput').value = initialEvent;
-    await chargerSuivi();
+  if (initialEvent) document.getElementById('eventIdInput').value = initialEvent;
+
+  const acc = lireCompte();
+  const sess = lireSession();
+  if (acc && sess && sess.gmail === acc.gmail) {
+    ouvrirProfil(acc);
+    if (initialEvent || acc.lastEventId) await chargerSuivi();
   }
 })();
 </script>
