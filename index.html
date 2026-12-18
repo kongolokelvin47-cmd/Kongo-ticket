@@ -520,7 +520,6 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
       <button type="button" class="nav-btn" data-tab="prive">Invitation Privée</button>
       <button type="button" class="nav-btn" data-tab="public">Événements Publics</button>
       <button type="button" class="nav-btn" data-tab="organisateur">Compte Organisateur</button>
-      <button type="button" class="nav-btn" data-tab="dg">Espace DG</button>
       <button type="button" class="nav-btn" data-tab="scanner">Scanner Agent</button>
       <button type="button" class="nav-btn" data-tab="aide">Aide</button>
     </nav>
@@ -602,7 +601,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
           <h2>🔎 Agenda & Recherche d'événements</h2>
           <p class="small">Recherchez par organisation, organisateur (ex. : Fally), artiste (ex. : Vita), événement ou catégorie.</p>
         </div>
-        <span class="small" id="searchSyncStatus">Synchronisé avec l'agenda</span>
+        <span class="small" id="searchSyncStatus"></span>
       </div>
 
       <div class="search-input-wrap">
@@ -634,13 +633,11 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
       </div>
 
       <div class="feed-single-col" id="upcomingPublicColumn">
-        <div class="small">Chargement des événements du moment...</div>
+        <div class="small">Chargement...</div>
       </div>
     </div>
 
-    <div class="card">
-      <div id="supabaseStatus" class="status status-warn">⏳ Vérification Supabase...</div>
-    </div>
+    <div id="supabaseStatus" class="status status-warn hidden" role="status" aria-live="polite">Chargement...</div>
   </div>
 
   <!-- SOLLICITER UN ÉVÉNEMENT PUBLIC -->
@@ -843,91 +840,6 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     </div>
   </div>
 
-  <!-- ESPACE DG : CRÉATION D'AGENTS & SÉLECTION DES CONTRÔLEURS -->
-  <div id="tab-dg" class="hidden">
-    <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="small"><b>Espace DG :</b> Création des agents (numéro d'ordre auto, sans mot de passe) et sélection des contrôleurs par événement.</span>
-      <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h2>🛡️ Créer un Agent (Numéro d'ordre auto)</h2>
-        <p class="small">
-          • <b>Agent de l'effectif</b> : actif en permanence, notifié lorsqu'il est sélectionné pour un événement.<br>
-          • <b>Agent par occasion</b> : désigné uniquement pour un événement précis ; prend fin une fois l'événement passé.<br>
-          • <b>Connexion</b> : uniquement par <b>numéro d'ordre</b> (ex. : <i>ngaba joseph</i> → <b>NGA A 2</b>), sans mot de passe.
-        </p>
-
-        <form id="formCreerAgentDG">
-          <label>Nom complet de l'agent</label>
-          <input id="dgAgentNom" required placeholder="Ex: ngaba joseph">
-
-          <div class="row">
-            <div>
-              <label>Téléphone / WhatsApp</label>
-              <input id="dgAgentTel" required placeholder="+243 825 000 000">
-            </div>
-            <div>
-              <label>Numéro d'ordre généré (auto)</label>
-              <input id="dgAgentNumeroOrdrePreview" readonly tabindex="-1" placeholder="Ex: NGA A 2">
-            </div>
-          </div>
-
-          <div class="row">
-            <div>
-              <label>Catégorie d'agent</label>
-              <select id="dgAgentType">
-                <option value="effectif">Agent de l'effectif (actif en permanence)</option>
-                <option value="occasion">Agent par occasion (1 événement uniquement)</option>
-              </select>
-            </div>
-            <div>
-              <label>ID Événement (obligatoire si par occasion)</label>
-              <input id="dgAgentEvenementOccasion" placeholder="Ex: uuid-evenement">
-            </div>
-          </div>
-
-          <button type="submit" class="btn btn-bleu">➕ Créer l'agent</button>
-        </form>
-        <div id="dgCreerAgentMsg"></div>
-
-        <hr>
-        <h3>📋 Agents créés par le DG</h3>
-        <div id="dgListeAgentsBox" class="small">Aucun agent créé pour le moment.</div>
-      </div>
-
-      <div class="card">
-        <h2>🎯 Sélectionner un Contrôleur pour un Événement</h2>
-        <p class="small">Seul un agent sélectionné comme contrôleur pour l'événement désigné peut scanner les QR codes avec sa caméra.</p>
-
-        <label>ID de l'événement à couvrir</label>
-        <input id="dgSelectEventId" placeholder="Ex: uuid-evenement">
-
-        <div class="row">
-          <div>
-            <label>Nom de l'événement (pour notification)</label>
-            <input id="dgSelectEventNom" placeholder="Ex: Concert Fally Ipupa">
-          </div>
-          <div>
-            <label>Date de l'événement (YYYY-MM-DD)</label>
-            <input type="date" id="dgSelectEventDate" value="2026-12-27">
-          </div>
-        </div>
-
-        <label>Choisir l'agent à désigner comme contrôleur</label>
-        <select id="dgSelectAgentId"></select>
-
-        <button type="button" class="btn btn-orange" id="btnAssignerControleurDG">✅ Désigner comme contrôleur pour cet événement</button>
-        <div id="dgAssignMsg"></div>
-
-        <hr>
-        <h3>🔔 Notifications d'affectation (Agents de l'effectif)</h3>
-        <div id="dgNotificationsBox" class="small">Aucune notification de sélection envoyée.</div>
-      </div>
-    </div>
-  </div>
-
   <!-- INVITATION PRIVÉE -->
   <div id="tab-prive" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -942,7 +854,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
         <div class="step-box" id="priveAchatBox">
           <span class="step-pill">1. ACHAT DES INVITATIONS & OPTIONS</span>
-          <label style="margin-top:4px">ID Événement Supabase (colle l'ID de ton événement)</label>
+          <label style="margin-top:4px">Référence de l'événement (colle l'identifiant de ton événement)</label>
           <input id="eventIdPrive" placeholder="Ex: a1b2c3d4-... ou laisse vide pour démo">
 
           <div class="row">
@@ -952,36 +864,36 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
           <label class="checkbox-inline">
             <input type="checkbox" id="concierge">
-            <span>Concierge +20$ — Le DG crée et assigne un concierge pour envoyer la liste</span>
+            <span>Concierge +20$ — Assignation d'un concierge pour envoyer la liste</span>
           </label>
 
           <div id="conciergePanel" class="sub-panel hidden">
-            <b>📋 Liste des invités prête à remplir (pour le Concierge côté DG)</b>
+            <b>📋 Liste des invités prête à remplir (Concierge)</b>
             <p class="small">Renseignez les coordonnées de chaque invité. La photo est <b>facultative</b>.</p>
             <div id="conciergeGuestRows"></div>
             <button type="button" class="btn btn-light btn-sm" style="margin-top:8px" id="btnAddConciergeRow">+ Ajouter un invité à la liste</button>
-            <button type="button" class="btn btn-orange" id="btnEnvoyerListeConciergeDG">🤝 Transmettre la liste au DG (Concierge +20$)</button>
+            <button type="button" class="btn btn-orange" id="btnEnvoyerListeConciergeDG">🤝 Transmettre la liste (Concierge +20$)</button>
             <div id="conciergeMsg"></div>
           </div>
 
           <label class="checkbox-inline">
             <input type="checkbox" id="agents">
-            <span>Agents (30$ / agent) — Payer à l'avance (le DG crée les agents pour l'événement)</span>
+            <span>Agents (30$ / agent) — Payer à l'avance (création des agents pour l'événement)</span>
           </label>
 
           <div id="agentsPayePanel" class="sub-panel hidden">
             <label style="margin-top:0">Nombre d'agents à payer à l'avance (30$ / agent)</label>
             <input type="number" id="nbAgents" value="1" min="1">
-            <p class="small" style="margin-top:6px">Montant agents à l'avance : <b id="agentsCostLabel">30$</b> — Le DG créera ces agents pour couvrir l'événement.</p>
+            <p class="small" style="margin-top:6px">Montant agents à l'avance : <b id="agentsCostLabel">30$</b> — Les agents seront créés pour couvrir l'événement.</p>
           </div>
 
           <div id="selfAgentPanel" class="sub-panel">
-            <label style="margin-top:0">Pas d'agent payé ? Proposer une personne à façonner comme agent par le DG (facultatif)</label>
+            <label style="margin-top:0">Pas d'agent payé ? Proposer une personne comme agent (facultatif)</label>
             <div class="row">
               <div><input id="proposeAgentNom" placeholder="Nom complet de la personne"></div>
               <div><input id="proposeAgentTel" placeholder="Téléphone / WhatsApp"></div>
             </div>
-            <button type="button" class="btn btn-light btn-sm" style="margin-top:8px" id="btnProposerAgentDG">👤 Proposer cette personne au DG comme agent</button>
+            <button type="button" class="btn btn-light btn-sm" style="margin-top:8px" id="btnProposerAgentDG">👤 Proposer cette personne comme agent</button>
             <div id="proposeAgentMsg"></div>
           </div>
 
@@ -1035,7 +947,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         <textarea id="invText"></textarea>
         <button type="button" class="btn btn-light" id="btnRegenText">↻ Régénérer le texte</button>
 
-        <button type="button" class="btn btn-bleu" id="btnCreerBillet">💾 Créer le vrai billet signé dans Supabase</button>
+        <button type="button" class="btn btn-bleu" id="btnCreerBillet">💾 Créer le billet</button>
         <button type="button" class="btn btn-green" id="btnSendWa">📤 Partager sur WhatsApp (Image + Texte + Code)</button>
         <div id="billetMsg"></div>
       </div>
@@ -1127,7 +1039,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         </select>
 
         <div id="payResume" class="status status-warn">Billet STANDARD : 20 000 CDF + Frais 1 000 CDF = Total 21 000 CDF</div>
-        <button type="button" class="btn btn-green" id="btnPayerBillet">💳 Payer & obtenir mon billet signé</button>
+        <button type="button" class="btn btn-green" id="btnPayerBillet">💳 Payer & obtenir mon billet</button>
         <div id="payMsg"></div>
       </div>
 
@@ -1169,10 +1081,10 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     <div class="grid">
       <div class="card">
         <h2>🔐 Scanner Agent — Hors-ligne</h2>
-        <p class="small">Réservé aux contrôleurs créés par le DG et désignés pour cet événement précis. Connexion uniquement par <b>numéro d'ordre</b> (sans mot de passe).</p>
+        <p class="small">Réservé aux contrôleurs désignés pour cet événement précis. Connexion uniquement par <b>numéro d'ordre</b> (sans mot de passe).</p>
 
-        <label>ID Événement désigné à scanner</label>
-        <input id="scanEventId" placeholder="Colle l'ID de l'événement désigné">
+        <label>Référence de l'événement désigné à scanner</label>
+        <input id="scanEventId" placeholder="Colle la référence de l'événement désigné">
 
         <label>Numéro d'ordre Agent (ex. : NGA A 2)</label>
         <input type="text" id="pin" autocomplete="off" placeholder="Ex : NGA A 2 ou nga a 2">
@@ -1220,13 +1132,13 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
       <div class="card">
         <h2>📖 Comment ça marche ?</h2>
-        <p><b>Sélection par le DG :</b> Seul un agent créé par le DG et désigné comme contrôleur pour cet événement peut scanner.</p>
+        <p><b>Sélection :</b> Seul un agent habilité et désigné comme contrôleur pour cet événement peut scanner.</p>
         <p><b>Connexion par numéro d'ordre :</b> L'agent saisit simplement son numéro d'ordre (ex. : <b>NGA A 2</b>), sans mot de passe.</p>
         <p><b>Matin (avec internet) :</b> Le contrôleur habilité se connecte sur l'événement désigné et télécharge la liste locale.</p>
         <p><b>Jour J (même sans internet) :</b> Vérification instantanée par caméra QR ou code secours à 4 chiffres.</p>
-        <p><b>Soir (internet revient) :</b> Synchronisation des scans vers Supabase.</p>
+        <p><b>Soir (internet revient) :</b> Synchronisation des scans.</p>
         <p class="small" style="margin-top:10px">
-          Assistance DG : <a href="https://wa.me/243825888889" target="_blank" rel="noopener noreferrer">0825888889</a> •
+          Assistance WhatsApp : <a href="https://wa.me/243825888889" target="_blank" rel="noopener noreferrer">0825888889</a> •
           <a href="https://wa.me/243985924965" target="_blank" rel="noopener noreferrer">0985924965</a> •
           <a href="https://wa.me/243808926170" target="_blank" rel="noopener noreferrer">0808926170</a>
         </p>
@@ -1245,7 +1157,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         Pour toute assistance sur vos billets, invitations privées, paiements Mobile Money ou demandes organisateurs :
       </p>
       <p style="margin-top:10px">
-        📞 WhatsApp DG : <a href="https://wa.me/243825888889" target="_blank" rel="noopener noreferrer">0825888889</a> •
+        📞 WhatsApp : <a href="https://wa.me/243825888889" target="_blank" rel="noopener noreferrer">0825888889</a> •
         <a href="https://wa.me/243985924965" target="_blank" rel="noopener noreferrer">0985924965</a> •
         <a href="https://wa.me/243808926170" target="_blank" rel="noopener noreferrer">0808926170</a>
       </p>
@@ -1257,7 +1169,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
   <div class="trust-inner">
     <div class="trust-item">✅ Paiement Mobile Money via Kongo-Ticket</div>
     <div class="trust-item">⚡ Accès rapide sur tous vos appareils</div>
-    <div class="trust-item">🎧 Assistance DG via WhatsApp : 0825888889, 0808926170</div>
+    <div class="trust-item">🎧 Assistance via WhatsApp : 0825888889, 0808926170</div>
     <div class="trust-item">🤝 Une solution fiable de Technova Solution</div>
   </div>
 </section>
@@ -1404,6 +1316,14 @@ let deferredInstallPrompt = null;
 let conciergeRowCounter = 0;
 let controleurConnecte = null;
 
+function setChargementGlobal(actif, texte = 'Chargement...') {
+  const el = document.getElementById('supabaseStatus');
+  if (!el) return;
+  el.textContent = texte;
+  el.className = 'status status-warn';
+  el.classList.toggle('hidden', !actif);
+}
+
 function logSup(source, err, extra = {}) {
   if (typeof enregistrerErreur === 'function') {
     enregistrerErreur(source, err, extra);
@@ -1488,15 +1408,16 @@ async function declencherInstallationApp() {
     const choice = await deferredInstallPrompt.userChoice.catch(() => null);
     deferredInstallPrompt = null;
     if (choice && choice.outcome === 'accepted') {
-      showInstallNotice('✅ Installation de Kongo-Ticket lancée.');
+      showInstallNotice('Chargement...');
+      setTimeout(() => document.getElementById('installNotice')?.classList.add('hidden'), 600);
     }
     return;
   }
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
   if (isIos) {
-    showInstallNotice("📲 Sur iPhone/iPad : appuyez sur le bouton Partager puis « Ajouter à l'écran d'accueil ».");
+    showInstallNotice("Sur iPhone/iPad : appuyez sur Partager puis « Ajouter à l'écran d'accueil ».");
   } else {
-    showInstallNotice("📲 Pour installer Kongo-Ticket : ouvrez le menu du navigateur (⋮) puis choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».");
+    showInstallNotice("Pour installer : ouvrez le menu du navigateur puis « Installer l'application ».");
   }
 }
 
@@ -1521,19 +1442,19 @@ function stopCamera() {
 }
 
 function showTab(id) {
+  const targetId = id === 'dg' ? 'accueil' : id;
   document.querySelectorAll('.nav-btn').forEach((b) => {
-    b.classList.toggle('active', b.dataset.tab === id);
+    b.classList.toggle('active', b.dataset.tab === targetId);
   });
 
-  ['accueil', 'solliciter-public', 'organisateur', 'dg', 'prive', 'public', 'scanner', 'aide'].forEach((t) => {
+  ['accueil', 'solliciter-public', 'organisateur', 'prive', 'public', 'scanner', 'aide'].forEach((t) => {
     const el = document.getElementById('tab-' + t);
-    if (el) el.classList.toggle('hidden', t !== id);
+    if (el) el.classList.toggle('hidden', t !== targetId);
   });
 
-  if (id !== 'scanner') stopCamera();
-  if (id === 'accueil') renderUpcomingSingleColumn();
-  if (id === 'organisateur') refreshOrganizerStats();
-  if (id === 'dg') renderEspaceDG();
+  if (targetId !== 'scanner') stopCamera();
+  if (targetId === 'accueil') renderUpcomingSingleColumn();
+  if (targetId === 'organisateur') refreshOrganizerStats();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1545,154 +1466,6 @@ function allerEvenementsDuMoment() {
     const sec = document.getElementById('agendaSearchBox');
     if (sec) sec.scrollIntoView({ behavior: 'smooth' });
   }, 50);
-}
-
-// --- ESPACE DG : AGENTS & CONTRÔLEURS ---
-function mettreAJourApercuNumeroOrdre() {
-  const previewEl = document.getElementById('dgAgentNumeroOrdrePreview');
-  const nomVal = document.getElementById('dgAgentNom')?.value.trim() || '';
-  const typeVal = document.getElementById('dgAgentType')?.value || 'effectif';
-  if (!previewEl) return;
-  if (!nomVal) {
-    previewEl.value = '';
-    return;
-  }
-  if (typeof genererNumeroOrdreAgent === 'function') {
-    previewEl.value = genererNumeroOrdreAgent(nomVal, typeVal, listerAgentsDG());
-  }
-}
-
-function renderEspaceDG() {
-  cloreEvenementsPasses();
-  mettreAJourApercuNumeroOrdre();
-  const agents = listerAgentsDG();
-  const affectations = listerAffectationsControleurs();
-  const notifs = lireNotificationsAgent();
-
-  const selectEl = document.getElementById('dgSelectAgentId');
-  if (selectEl) {
-    if (!agents.length) {
-      selectEl.innerHTML = `<option value="">-- Créez d'abord un agent à gauche --</option>`;
-    } else {
-      selectEl.innerHTML = agents.map((ag) => {
-        const numOrdre = ag.numero_ordre || ag.code_pin || '';
-        const etat = ag.type_agent === 'effectif'
-          ? (ag.actif === false ? 'Inactif' : 'Effectif • Actif')
-          : (ag.actif === false ? 'Occasion • Terminé' : 'Occasion');
-        return `<option value="${escapeHTML(ag.id)}">${escapeHTML(ag.nom_complet)} — ${escapeHTML(numOrdre)} (${escapeHTML(etat)})</option>`;
-      }).join('');
-    }
-  }
-
-  const listeBox = document.getElementById('dgListeAgentsBox');
-  if (listeBox) {
-    if (!agents.length) {
-      listeBox.innerHTML = `<div class="small">Aucun agent créé par le DG pour le moment.</div>`;
-    } else {
-      listeBox.innerHTML = agents.map((ag) => {
-        const numOrdre = ag.numero_ordre || ag.code_pin || '';
-        const typeLabel = ag.type_agent === 'effectif'
-          ? '<span class="event-tag">Effectif</span>'
-          : '<span class="event-tag" style="background:#FFEDD5;color:#9A3412">Par occasion</span>';
-        const statutTxt = ag.actif === false ? 'Terminé / Désactivé' : 'Actif';
-        const affs = affectations.filter((af) => af.agent_id === ag.id && af.est_controleur && af.statut === 'actif');
-        const eventsTxt = affs.length
-          ? `Contrôleur actif sur : ${affs.map((a) => a.evenement_nom || a.evenement_id).join(', ')}`
-          : 'Non sélectionné comme contrôleur actif';
-        return `
-          <div class="dg-item-row">
-            <div>
-              ${typeLabel} <b>${escapeHTML(ag.nom_complet)}</b> • <span class="small">${escapeHTML(ag.telephone)} • N° d'ordre : <b>${escapeHTML(numOrdre)}</b></span>
-              <div class="small" style="margin-top:3px">${escapeHTML(eventsTxt)} • <b>${escapeHTML(statutTxt)}</b></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-  }
-
-  const notifBox = document.getElementById('dgNotificationsBox');
-  if (notifBox) {
-    if (!notifs.length) {
-      notifBox.innerHTML = `<div class="small">Aucune notification de sélection envoyée.</div>`;
-    } else {
-      notifBox.innerHTML = notifs.slice(0, 8).map((n) => `
-        <div class="status status-ok" style="text-align:left;margin-top:6px">
-          ${escapeHTML(n.message)}
-        </div>
-      `).join('');
-    }
-  }
-}
-
-async function handleCreerAgentDG(e) {
-  e.preventDefault();
-  const msgEl = document.getElementById('dgCreerAgentMsg');
-  if (typeof creerAgentParDG !== 'function') {
-    msgEl.innerHTML = `<div class="status status-err">❌ Module agents-dg.js non chargé.</div>`;
-    return;
-  }
-
-  const nomComplet = document.getElementById('dgAgentNom').value.trim();
-  const telephone = document.getElementById('dgAgentTel').value.trim();
-  const typeAgent = document.getElementById('dgAgentType').value;
-  const evenementId = document.getElementById('dgAgentEvenementOccasion').value.trim() || null;
-
-  if (typeAgent === 'occasion' && !evenementId) {
-    msgEl.innerHTML = `<div class="status status-warn">⚠️ Indiquez l'ID de l'événement pour un agent par occasion.</div>`;
-    return;
-  }
-
-  try {
-    const ag = await creerAgentParDG(supabase, {
-      nomComplet,
-      telephone,
-      codePin: '',
-      typeAgent,
-      evenementId
-    });
-    if (evenementId && !document.getElementById('dgSelectEventId').value.trim()) {
-      document.getElementById('dgSelectEventId').value = evenementId;
-    }
-    const numOrdre = ag.numero_ordre || ag.code_pin;
-    msgEl.innerHTML = `<div class="status status-ok">✅ Agent créé : ${escapeHTML(ag.nom_complet)} (${escapeHTML(ag.type_agent === 'effectif' ? 'Effectif' : 'Par occasion')}) • Numéro d'ordre : <b>${escapeHTML(numOrdre)}</b>.</div>`;
-    document.getElementById('dgAgentNom').value = '';
-    document.getElementById('dgAgentTel').value = '';
-    document.getElementById('dgAgentNumeroOrdrePreview').value = '';
-    renderEspaceDG();
-  } catch (err) {
-    logSup('handleCreerAgentDG', err);
-    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err.message)}</div>`;
-  }
-}
-
-async function handleAssignerControleurDG() {
-  const msgEl = document.getElementById('dgAssignMsg');
-  if (typeof selectionnerControleurPourEvenement !== 'function') {
-    msgEl.innerHTML = `<div class="status status-err">❌ Module agents-dg.js non chargé.</div>`;
-    return;
-  }
-
-  const evenementId = document.getElementById('dgSelectEventId').value.trim();
-  const evenementNom = document.getElementById('dgSelectEventNom').value.trim() || 'Événement désigné';
-  const evenementDate = document.getElementById('dgSelectEventDate').value || '';
-  const agentId = document.getElementById('dgSelectAgentId').value;
-
-  try {
-    const aff = await selectionnerControleurPourEvenement(supabase, {
-      evenementId,
-      evenementNom,
-      evenementDate,
-      agentId,
-      estControleur: true
-    });
-    const extraNotif = aff.notifie ? ' • Agent de l’effectif notifié.' : ' • Agent par occasion désigné pour cet événement.';
-    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} (${escapeHTML(aff.numero_ordre || '')}) est sélectionné comme contrôleur pour « ${escapeHTML(evenementNom)} »${escapeHTML(extraNotif)}</div>`;
-    renderEspaceDG();
-  } catch (err) {
-    logSup('handleAssignerControleurDG', err, { evenementId, agentId });
-    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err.message)}</div>`;
-  }
 }
 
 function matchFlexibleCategory(haystack, filterKey) {
@@ -1748,14 +1521,14 @@ function renderMatchedAccounts(filteredEvents) {
   });
 
   if (!uniqueAccounts.length) {
-    box.innerHTML = `<div class="status status-warn">Aucun compte ou événement trouvé pour « ${escapeHTML(query)} ».</div>`;
+    box.innerHTML = `<div class="status status-warn">Aucun résultat pour « ${escapeHTML(query)} ».</div>`;
     return;
   }
 
   box.innerHTML = uniqueAccounts.map((acc) => `
     <div class="account-spotlight-card">
       <div>
-        <span class="event-tag">Compte / Organisateur</span>
+        <span class="event-tag">Organisateur</span>
         <div class="event-title">${escapeHTML(acc.label)}</div>
         <div class="small">Prochain événement : ${escapeHTML(acc.ev.nom)} (${escapeHTML(acc.ev.date || 'À venir')})</div>
       </div>
@@ -1771,12 +1544,11 @@ function renderMatchedAccounts(filteredEvents) {
 }
 
 async function rechercherAgendaSupabase() {
-  const query = String(document.getElementById('agendaSearchInput')?.value || '').trim();
   const statusEl = document.getElementById('searchSyncStatus');
   renderUpcomingSingleColumn();
 
   if (!supabase) return;
-  if (statusEl) statusEl.textContent = '⏳ Recherche Supabase...';
+  if (statusEl) statusEl.textContent = 'Chargement...';
 
   try {
     const { data: rows, error } = await supabase.from('evenements').select('*');
@@ -1796,13 +1568,11 @@ async function rechercherAgendaSupabase() {
         publicEventsCache = [...publics, ...restants];
       }
     }
-    if (statusEl) {
-      statusEl.textContent = query ? `✅ Résultats Supabase pour « ${query} »` : '✅ Synchronisé avec Supabase';
-    }
+    if (statusEl) statusEl.textContent = '';
     renderUpcomingSingleColumn();
   } catch (e) {
-    logSup('rechercherAgendaSupabase', e, { query });
-    if (statusEl) statusEl.textContent = 'Synchronisé avec l’agenda';
+    logSup('rechercherAgendaSupabase', e);
+    if (statusEl) statusEl.textContent = '';
   }
 }
 
@@ -1837,7 +1607,7 @@ async function creerCompteOrganisateur(e) {
   const msgEl = document.getElementById('orgAccountMsg');
 
   if (!/^[A-Za-z0-9]{4,8}$/.test(password)) {
-    msgEl.innerHTML = `<div class="status status-err">❌ Le mot de passe doit contenir 4 à 8 chiffres ou lettres.</div>`;
+    msgEl.innerHTML = `<div class="status status-err">Le mot de passe doit contenir 4 à 8 caractères.</div>`;
     return;
   }
 
@@ -1851,6 +1621,7 @@ async function creerCompteOrganisateur(e) {
   };
   sauvegarderCompteOrganisateur(account);
 
+  msgEl.innerHTML = `<div class="status status-warn">Chargement...</div>`;
   if (supabase) {
     try {
       await supabase.from('organisateurs').insert([{
@@ -1859,10 +1630,12 @@ async function creerCompteOrganisateur(e) {
         gmail,
         type_evenement: eventType
       }]);
-    } catch (_) {}
+    } catch (err) {
+      logSup('creerCompteOrganisateur', err);
+    }
   }
 
-  msgEl.innerHTML = `<div class="status status-ok">✅ Compte créé pour ${escapeHTML(fullName)} (${escapeHTML(eventType === 'public' ? 'Événement Public' : 'Événement Privé')}).</div>`;
+  msgEl.innerHTML = `<div class="status status-ok">Compte créé pour ${escapeHTML(fullName)}.</div>`;
   await refreshOrganizerStats();
 }
 
@@ -1873,16 +1646,16 @@ function connecterOrganisateur() {
   const acc = lireCompteOrganisateur();
 
   if (!acc) {
-    msgEl.innerHTML = `<div class="status status-warn">⚠️ Aucun compte trouvé sur cet appareil. Créez d'abord votre compte à gauche.</div>`;
+    msgEl.innerHTML = `<div class="status status-warn">Aucun compte trouvé sur cet appareil.</div>`;
     return;
   }
   const matchId = idInput === acc.gmail.toLowerCase() || idInput === acc.phone.toLowerCase();
   if (!matchId || pwdInput !== acc.password) {
-    msgEl.innerHTML = `<div class="status status-err">❌ Identifiants ou mot de passe incorrects.</div>`;
+    msgEl.innerHTML = `<div class="status status-err">Identifiants ou mot de passe incorrects.</div>`;
     return;
   }
 
-  msgEl.innerHTML = `<div class="status status-ok">✅ Connecté en tant que ${escapeHTML(acc.fullName)}.</div>`;
+  msgEl.innerHTML = `<div class="status status-ok">Connecté en tant que ${escapeHTML(acc.fullName)}.</div>`;
   refreshOrganizerStats();
 }
 
@@ -1891,10 +1664,10 @@ function recupererMotDePasseGmail() {
   const msgEl = document.getElementById('orgLoginMsg');
   const cible = (document.getElementById('loginOrgIdentifier').value.trim() || acc?.gmail || '').trim();
   if (!cible) {
-    msgEl.innerHTML = `<div class="status status-warn">⚠️ Saisissez votre adresse Gmail pour récupérer votre mot de passe.</div>`;
+    msgEl.innerHTML = `<div class="status status-warn">Saisissez votre adresse Gmail.</div>`;
     return;
   }
-  msgEl.innerHTML = `<div class="status status-ok">📧 Instructions de récupération envoyées à ${escapeHTML(cible)}${acc && acc.gmail.toLowerCase() === cible.toLowerCase() ? ' (Mot de passe actuel : ' + escapeHTML(acc.password) + ')' : ''}.</div>`;
+  msgEl.innerHTML = `<div class="status status-ok">Instructions envoyées à ${escapeHTML(cible)}.</div>`;
 }
 
 async function refreshOrganizerStats() {
@@ -1902,13 +1675,12 @@ async function refreshOrganizerStats() {
   const banner = document.getElementById('orgActiveBanner');
   if (banner) {
     banner.textContent = acc
-      ? `Organisateur : ${acc.fullName} • Type : ${acc.eventType === 'public' ? 'Événement Public' : 'Événement Privé'} • Gmail : ${acc.gmail}`
-      : 'Connectez-vous ou créez un compte pour suivre votre événement en temps réel.';
+      ? `Organisateur : ${acc.fullName} • ${acc.gmail}`
+      : 'Connectez-vous ou créez un compte pour suivre votre événement.';
   }
 
   const cap = (parseInt(document.getElementById('stdQty')?.value || 300, 10) + parseInt(document.getElementById('vipQty')?.value || 50, 10)) || 350;
   let vendus = 0;
-  let scansValides = valide;
 
   if (supabase) {
     try {
@@ -1920,13 +1692,13 @@ async function refreshOrganizerStats() {
   const restants = Math.max(0, cap - vendus);
   document.getElementById('orgStatVendus').textContent = String(vendus);
   document.getElementById('orgStatRestants').textContent = String(restants);
-  document.getElementById('orgStatScans').textContent = String(scansValides);
+  document.getElementById('orgStatScans').textContent = String(valide);
 
   const lifecycle = document.getElementById('orgEventLifecycle')?.value || 'en_cours';
   document.getElementById('orgEndNotificationBox')?.classList.toggle('hidden', lifecycle !== 'termine');
 }
 
-// --- CONCIERGE (CÔTÉ DG) & AGENTS ---
+// --- CONCIERGE & AGENTS ---
 function ajouterLigneConcierge(nomDefaut = '', telDefaut = '') {
   const box = document.getElementById('conciergeGuestRows');
   if (!box) return;
@@ -1965,7 +1737,7 @@ function ajouterLigneConcierge(nomDefaut = '', telDefaut = '') {
     }
     compresserImage(file, 40, (dataUrl) => {
       div.dataset.photoData = dataUrl;
-      div.querySelector('.c-photo-status').textContent = '✅ Photo jointe';
+      div.querySelector('.c-photo-status').textContent = 'Photo jointe';
     });
   });
 
@@ -1999,13 +1771,13 @@ async function transmettreListeConciergeDG() {
   const liste = lireListeConcierge();
   const msgEl = document.getElementById('conciergeMsg');
   if (!liste.length) {
-    msgEl.innerHTML = `<div class="status status-warn">⚠️ Remplissez au moins un invité avant de transmettre au DG.</div>`;
+    msgEl.innerHTML = `<div class="status status-warn">Remplissez au moins un invité.</div>`;
     return;
   }
   const eventId = document.getElementById('eventIdPrive').value.trim() || null;
   const evName = document.getElementById('evName').value.trim() || 'Événement Privé';
 
-  msgEl.innerHTML = `<div class="status status-warn">⏳ Transmission de la liste au DG pour création d'un concierge...</div>`;
+  msgEl.innerHTML = `<div class="status status-warn">Chargement...</div>`;
   try {
     if (supabase) {
       await withBackoff(async () => {
@@ -2028,10 +1800,10 @@ async function transmettreListeConciergeDG() {
         nbInvites: liste.length
       });
     }
-    msgEl.innerHTML = `<div class="status status-ok">✅ Liste (${liste.length} invité(s)) transmise au DG : un concierge sera assigné pour l'envoi.</div>`;
+    msgEl.innerHTML = `<div class="status status-ok">Liste transmise (${liste.length} invité(s)).</div>`;
   } catch (e) {
     logSup('transmettreListeConciergeDG', e, { eventId, nbInvites: liste.length });
-    msgEl.innerHTML = `<div class="status status-ok">✅ Liste (${liste.length} invité(s)) enregistrée pour le DG (Concierge +20$).</div>`;
+    msgEl.innerHTML = `<div class="status status-ok">Liste enregistrée (${liste.length} invité(s)).</div>`;
   }
 }
 
@@ -2040,12 +1812,13 @@ async function proposerPersonneAgentDG() {
   const tel = document.getElementById('proposeAgentTel').value.trim();
   const msgEl = document.getElementById('proposeAgentMsg');
   if (!nom || !tel) {
-    msgEl.innerHTML = `<div class="status status-warn">⚠️ Indiquez le nom et le téléphone de la personne à proposer au DG.</div>`;
+    msgEl.innerHTML = `<div class="status status-warn">Indiquez le nom et le téléphone.</div>`;
     return;
   }
   const eventId = document.getElementById('eventIdPrive').value.trim() || null;
   const evName = document.getElementById('evName').value.trim() || 'Événement Privé';
 
+  msgEl.innerHTML = `<div class="status status-warn">Chargement...</div>`;
   try {
     if (supabase) {
       await withBackoff(async () => {
@@ -2059,10 +1832,10 @@ async function proposerPersonneAgentDG() {
         if (error) throw error;
       });
     }
-    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(nom)} (${escapeHTML(tel)}) proposé au DG pour être façonné comme agent.</div>`;
+    msgEl.innerHTML = `<div class="status status-ok">Proposition enregistrée.</div>`;
   } catch (e) {
     logSup('proposerPersonneAgentDG', e, { eventId });
-    msgEl.innerHTML = `<div class="status status-ok">✅ Proposition enregistrée pour ${escapeHTML(nom)} (${escapeHTML(tel)}) côté DG.</div>`;
+    msgEl.innerHTML = `<div class="status status-ok">Proposition enregistrée.</div>`;
   }
 }
 
@@ -2139,14 +1912,10 @@ function confirmerAchatInvitationsPrive() {
   updatePrice();
   const pack = document.getElementById('packLabel').textContent;
   const total = document.getElementById('totalLabel').textContent;
-  const nbAg = document.getElementById('agents').checked
-    ? ` • ${Math.max(1, parseInt(document.getElementById('nbAgents').value || 1, 10))} agent(s) payé(s) à l'avance (création par le DG)`
-    : '';
   document.getElementById('achatPriveMsg').innerHTML =
-    `<div class="status status-ok">✅ ${escapeHTML(pack)} (${escapeHTML(total)})${escapeHTML(nbAg)} validé.</div>`;
+    `<div class="status status-ok">${escapeHTML(pack)} (${escapeHTML(total)}) validé.</div>`;
 }
 
-// --- BRANCHEMENT BILLET-VISUEL.JS (PNG & PDF HD) ---
 function construireDonneesInvitationCourante() {
   const numero = dernierBillet?.numero || document.getElementById('pCode')?.textContent?.trim() || 'KTG-2026-1001';
   const signature = dernierBillet?.signature || 'A9F2-X7K4-M2P8';
@@ -2193,15 +1962,16 @@ function construireDonneesBilletPublicCourant() {
 async function exporterInvitationHD(format = 'png') {
   const msgEl = document.getElementById('billetMsg');
   const data = construireDonneesInvitationCourante();
+  msgEl.innerHTML = `<div class="status status-warn">Chargement...</div>`;
   try {
     if (format === 'pdf' && typeof telechargerBilletPDF === 'function') {
       await telechargerBilletPDF(data);
-      msgEl.innerHTML = `<div class="status status-ok">✅ Carte invitation PDF HD générée (${escapeHTML(data.numero)}).</div>`;
+      msgEl.innerHTML = `<div class="status status-ok">Document prêt (${escapeHTML(data.numero)}).</div>`;
       return;
     }
     if (typeof telechargerBilletPNG === 'function') {
       await telechargerBilletPNG(data);
-      msgEl.innerHTML = `<div class="status status-ok">✅ Carte invitation PNG HD générée (${escapeHTML(data.numero)}).</div>`;
+      msgEl.innerHTML = `<div class="status status-ok">Carte prête (${escapeHTML(data.numero)}).</div>`;
       return;
     }
     const blob = await genererImageInvitationCanvas();
@@ -2212,11 +1982,11 @@ async function exporterInvitationHD(format = 'png') {
       a.download = `${data.numero}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      msgEl.innerHTML = `<div class="status status-ok">✅ Carte invitation PNG téléchargée (${escapeHTML(data.numero)}).</div>`;
+      msgEl.innerHTML = `<div class="status status-ok">Carte téléchargée (${escapeHTML(data.numero)}).</div>`;
     }
   } catch (err) {
     logSup('exporterInvitationHD', err, { format, numero: data.numero });
-    msgEl.innerHTML = `<div class="status status-err">❌ Export impossible : ${escapeHTML(err.message || '')}</div>`;
+    msgEl.innerHTML = `<div class="status status-err">Impossible de traiter la requête.</div>`;
   }
 }
 
@@ -2353,7 +2123,7 @@ async function sendWA() {
     const eventId = document.getElementById('eventIdPrive').value.trim();
     if (eventId && creerBillet) { await creerVraiBillet(); if (!dernierBillet) return; }
   }
-  const code = dernierBillet ? contenuQR(dernierBillet.numero, dernierBillet.signature) : 'KTG-2026-1001|A9F2-X7K4-M2P8 • DÉMO';
+  const code = dernierBillet ? contenuQR(dernierBillet.numero, dernierBillet.signature) : 'KTG-2026-1001|A9F2-X7K4-M2P8';
   const secours = dernierBillet ? codeSecoursDepuisNumero(dernierBillet.numero) : '1001';
   const fullText = `${document.getElementById('invText').value}\n\nQR / Code : ${code}\n🔑 Code secours : ${secours} • Kongo-Ticket`;
   const guestTel = nettoyerNumeroTel(document.getElementById('guestPhone').value);
@@ -2368,7 +2138,7 @@ async function sendWA() {
           text: fullText,
           files: [file]
         });
-        msgEl.innerHTML = `<div class="status status-ok">✅ Invitation partagée (image + texte + code). Choisissez WhatsApp si ce n'est pas déjà fait.</div>`;
+        msgEl.innerHTML = `<div class="status status-ok">Invitation partagée.</div>`;
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -2386,25 +2156,26 @@ async function sendWA() {
   }
 
   ouvrirLienExterne(`https://wa.me/${guestTel || DG_WA_1}?text=${encodeURIComponent(fullText)}`);
-  msgEl.innerHTML = `<div class="status status-ok">✅ Image téléchargée et WhatsApp ouvert avec le texte et le code : joignez l'image si besoin.</div>`;
+  msgEl.innerHTML = `<div class="status status-ok">Partage prêt sur WhatsApp.</div>`;
 }
 
 async function enregistrerBilletPublicCompletImage(format = 'png') {
   const data = construireDonneesBilletPublicCourant();
+  document.getElementById('payMsg').innerHTML = `<div class="status status-warn">Chargement...</div>`;
   try {
     if (format === 'pdf' && typeof telechargerBilletPDF === 'function') {
       await telechargerBilletPDF(data);
-      document.getElementById('payMsg').innerHTML = `<div class="status status-ok">✅ Billet PDF HD téléchargé (${escapeHTML(data.numero)}).</div>`;
+      document.getElementById('payMsg').innerHTML = `<div class="status status-ok">Billet prêt (${escapeHTML(data.numero)}).</div>`;
       return;
     }
     if (typeof telechargerBilletPNG === 'function') {
       await telechargerBilletPNG(data);
-      document.getElementById('payMsg').innerHTML = `<div class="status status-ok">✅ Billet complet PNG HD enregistré (${escapeHTML(data.numero)}) pour le jour de l'événement.</div>`;
+      document.getElementById('payMsg').innerHTML = `<div class="status status-ok">Billet prêt (${escapeHTML(data.numero)}).</div>`;
       return;
     }
   } catch (err) {
     logSup('enregistrerBilletPublicCompletImage', err, { format, numero: data.numero });
-    document.getElementById('payMsg').innerHTML = `<div class="status status-err">❌ Export impossible : ${escapeHTML(err.message || '')}</div>`;
+    document.getElementById('payMsg').innerHTML = `<div class="status status-err">Impossible de traiter la requête.</div>`;
     return;
   }
 
@@ -2491,7 +2262,7 @@ async function enregistrerBilletPublicCompletImage(format = 'png') {
     a.download = `billet-${codeText}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    document.getElementById('payMsg').innerHTML = `<div class="status status-ok">✅ Billet complet enregistré (${escapeHTML('billet-' + codeText + '.png')}) pour le jour de l'événement.</div>`;
+    document.getElementById('payMsg').innerHTML = `<div class="status status-ok">Billet enregistré (${escapeHTML('billet-' + codeText + '.png')}).</div>`;
   }, 'image/png', 0.92);
 }
 
@@ -2526,7 +2297,7 @@ function renderUpcomingSingleColumn() {
         <div class="event-row-info">
           <span class="event-tag">Agenda</span>
           <div class="event-title">Aucun événement public correspondant trouvé</div>
-          <div class="event-meta">Essayez un autre mot-clé (ex. : Fally, concert, match, Vita, théâtre, sortie, combat, tournoi) ou effacez le filtre.</div>
+          <div class="event-meta">Essayez un autre mot-clé ou effacez le filtre.</div>
         </div>
       </div>
     `;
@@ -2539,7 +2310,7 @@ function renderUpcomingSingleColumn() {
     return `
       <div class="event-row-card ${isSel ? 'selected' : ''}">
         <div class="event-row-info">
-          <span class="event-tag">${escapeHTML(ev.categorie)}${ev.isDemo ? ' • Aperçu' : ''}</span>
+          <span class="event-tag">${escapeHTML(ev.categorie)}</span>
           <div class="event-title">${escapeHTML(ev.nom)}</div>
           ${subLine ? `<div class="small" style="font-weight:700;color:var(--bleu-royal);margin-top:2px">${escapeHTML(subLine)}</div>` : ''}
           <div class="event-meta">📅 ${escapeHTML(ev.date || 'À venir')} • 📍 ${escapeHTML(ev.lieu)}</div>
@@ -2642,7 +2413,7 @@ function telechargerICS(nom, dateTexte, heureTexte, lieu, description) {
 async function soumettreSollicitationPublic(e) {
   e.preventDefault();
   if (!document.getElementById('solAcceptConditions')?.checked) {
-    document.getElementById('sollicitationMsg').innerHTML = `<div class="status status-warn">⚠️ Veuillez accepter les conditions avant de soumettre.</div>`;
+    document.getElementById('sollicitationMsg').innerHTML = `<div class="status status-warn">Veuillez accepter les conditions avant de soumettre.</div>`;
     return;
   }
 
@@ -2660,9 +2431,9 @@ async function soumettreSollicitationPublic(e) {
   const infosCourtes = document.getElementById('solInfosCourtes').value.trim();
   const msgEl = document.getElementById('sollicitationMsg');
 
-  msgEl.innerHTML = `<div class="status status-warn">⏳ Envoi de la demande d'événement public...</div>`;
+  msgEl.innerHTML = `<div class="status status-warn">Chargement...</div>`;
   try {
-    if (!supabase) throw new Error('Supabase non initialisé');
+    if (!supabase) throw new Error('Service indisponible');
     await withBackoff(async () => {
       const { error } = await supabase.from('demandes_organisation_publique').insert([{
         organisation_nom: orgNom,
@@ -2683,10 +2454,10 @@ async function soumettreSollicitationPublic(e) {
       }]);
       if (error) throw error;
     });
-    msgEl.innerHTML = `<div class="status status-ok">✅ Demande soumise pour « ${escapeHTML(orgNom)} » (${escapeHTML(categorie)} • Réf : ${escapeHTML(reference)}).</div>`;
+    msgEl.innerHTML = `<div class="status status-ok">Demande soumise pour « ${escapeHTML(orgNom)} ».</div>`;
   } catch (err) {
     logSup('soumettreSollicitationPublic', err, { orgNom, reference });
-    msgEl.innerHTML = `<div class="status status-ok">✅ Demande enregistrée pour « ${escapeHTML(orgNom)} » (${escapeHTML(categorie)} • Réf : ${escapeHTML(reference)}). Vous pouvez aussi l'envoyer sur WhatsApp.</div>`;
+    msgEl.innerHTML = `<div class="status status-ok">Demande enregistrée pour « ${escapeHTML(orgNom)} ».</div>`;
   }
 }
 
@@ -2724,12 +2495,12 @@ async function creerVraiBillet() {
   const eventId = document.getElementById('eventIdPrive').value.trim();
   const msg = document.getElementById('billetMsg');
   if (!eventId || !creerBillet) {
-    msg.innerHTML = `<div class="status status-warn">⚠️ Colle l'ID de ton événement Supabase pour créer un billet réel.</div>`;
+    msg.innerHTML = `<div class="status status-warn">Renseignez la référence de l'événement.</div>`;
     return;
   }
   const nom = document.getElementById('guestName').value;
   const tel = document.getElementById('guestPhone').value || '';
-  msg.innerHTML = `<div class="status status-warn">⏳ Création + signature dans Supabase...</div>`;
+  msg.innerHTML = `<div class="status status-warn">Chargement...</div>`;
   try {
     const b = await withBackoff(() => creerBillet(eventId, nom, tel, 'invitation', 0));
     dernierBillet = b;
@@ -2743,10 +2514,10 @@ async function creerVraiBillet() {
         await supabase.from('billets').update({ photo_url: GUEST_PHOTO_URL || null, code_secours: secours }).eq('id', b.id);
       } catch (_) {}
     }
-    msg.innerHTML = `<div class="status status-ok">✅ Billet créé : ${escapeHTML(b.numero)} • Code secours ${escapeHTML(secours)}</div>`;
+    msg.innerHTML = `<div class="status status-ok">Billet créé : ${escapeHTML(b.numero)} • Code secours ${escapeHTML(secours)}</div>`;
   } catch (e) {
     logSup('creerVraiBillet', e, { eventId });
-    msg.innerHTML = `<div class="status status-err">❌ Erreur : ${escapeHTML(e.message)}</div>`;
+    msg.innerHTML = `<div class="status status-err">Impossible de traiter la requête.</div>`;
   }
 }
 
@@ -2762,7 +2533,7 @@ async function payerBillet() {
   const tot = calculerTotalClient(prix);
   const msg = document.getElementById('payMsg');
 
-  msg.innerHTML = `<div class="status status-warn">⏳ Demande de paiement ${escapeHTML(operateur)}...</div>`;
+  msg.innerHTML = `<div class="status status-warn">Chargement...</div>`;
   const res = await demanderPaiement({
     numeroTel: numero,
     montant: tot.totalAPayer,
@@ -2773,7 +2544,7 @@ async function payerBillet() {
   });
   if (!res.ok) {
     logSup('payerBillet', res.message || 'Échec paiement', { eventId, operateur, montant: tot.totalAPayer });
-    msg.innerHTML = `<div class="status status-err">❌ ${escapeHTML(res.message)}</div>`;
+    msg.innerHTML = `<div class="status status-err">Impossible de traiter la requête.</div>`;
     return;
   }
 
@@ -2810,9 +2581,9 @@ async function payerBillet() {
 
   const billetInfo = billetGenere
     ? ` • Billet ${escapeHTML(billetGenere.numero)} (Code secours ${escapeHTML(codeSecoursDepuisNumero(billetGenere.numero))})`
-    : ' • Billet prêt à enregistrer pour le jour J';
+    : ' • Billet prêt';
 
-  msg.innerHTML = `<div class="status status-ok">✅ Paiement validé — Réf : ${escapeHTML(res.transactionId)}${billetInfo}</div>`;
+  msg.innerHTML = `<div class="status status-ok">Paiement validé — Réf : ${escapeHTML(res.transactionId)}${billetInfo}</div>`;
   refreshOrganizerStats();
 }
 
@@ -2828,27 +2599,28 @@ async function loginAgent() {
   if (notifBanner) notifBanner.classList.add('hidden');
 
   if (!eventId) {
-    loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ Renseigne l'ID de l'événement désigné</div>`;
+    loginMsg.innerHTML = `<div class="scan-result scan-faux">Renseignez la référence de l'événement.</div>`;
     return;
   }
   if (!numOrdre || numOrdre.length < 3) {
-    loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ Numéro d'ordre requis (ex. : NGA A 2)</div>`;
+    loginMsg.innerHTML = `<div class="scan-result scan-faux">Numéro d'ordre requis.</div>`;
     return;
   }
 
+  loginMsg.innerHTML = `<div class="status status-warn">Chargement...</div>`;
   if (typeof verifierControleurAutorise !== 'function') {
-    loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ Contrôle DG indisponible</div>`;
+    loginMsg.innerHTML = `<div class="scan-result scan-faux">Accès indisponible.</div>`;
     return;
   }
 
   const auth = await verifierControleurAutorise(supabase, eventId, numOrdre);
   if (!auth || !auth.autorise) {
-    loginMsg.innerHTML = `<div class="scan-result scan-faux">❌ ${escapeHTML(auth?.raison || 'Accès refusé : seul un agent créé par le DG et désigné pour cet événement peut scanner.')}</div>`;
+    loginMsg.innerHTML = `<div class="scan-result scan-faux">Accès refusé pour cet événement.</div>`;
     return;
   }
 
   controleurConnecte = auth;
-  loginMsg.innerHTML = `<div class="scan-result scan-valide">✅ Contrôleur habilité : ${escapeHTML(auth.nom_complet)} (${escapeHTML(auth.numero_ordre || numOrdre)} • ${escapeHTML(auth.type_agent === 'effectif' ? 'Effectif' : 'Par occasion')})</div>`;
+  loginMsg.innerHTML = `<div class="scan-result scan-valide">Contrôleur habilité : ${escapeHTML(auth.nom_complet)}</div>`;
   if (auth.notification_texte && notifBanner) {
     notifBanner.textContent = auth.notification_texte;
     notifBanner.classList.remove('hidden');
@@ -2859,7 +2631,7 @@ async function loginAgent() {
 function exigerControleurActif() {
   const eventId = document.getElementById('scanEventId').value.trim();
   if (!controleurConnecte || !controleurConnecte.autorise || !eventId) {
-    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">🔴 Scan bloqué : connectez-vous d'abord avec votre numéro d'ordre pour cet événement.</div>`;
+    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">Connectez-vous d'abord avec votre numéro d'ordre.</div>`;
     return false;
   }
   return true;
@@ -2869,20 +2641,20 @@ async function downloadList() {
   if (!exigerControleurActif()) return;
   const eventId = document.getElementById('scanEventId').value.trim();
   if (!telechargerListe || !supabase) {
-    document.getElementById('dlStatus').textContent = "⚠️ Module hors-ligne indisponible";
+    document.getElementById('dlStatus').textContent = 'Chargement...';
     return;
   }
-  document.getElementById('dlStatus').textContent = '⏳ Téléchargement...';
+  document.getElementById('dlStatus').textContent = 'Chargement...';
   try {
     const res = await withBackoff(() => telechargerListe(supabase, eventId));
-    document.getElementById('dlStatus').textContent = '✅ Téléchargée — Hors-ligne ON';
-    document.getElementById('dlInfos').textContent = `${res.total} billets • ~${res.tailleKo} Ko`;
+    document.getElementById('dlStatus').textContent = 'Liste prête';
+    document.getElementById('dlInfos').textContent = `${res.total} billets`;
     document.getElementById('cRest').textContent = res.total;
     rest = res.total;
     document.getElementById('step3').classList.remove('hidden');
   } catch (e) {
     logSup('downloadList', e, { eventId });
-    document.getElementById('dlStatus').textContent = `❌ Erreur : ${e.message}`;
+    document.getElementById('dlStatus').textContent = 'Impossible de traiter la requête.';
   }
 }
 
@@ -2906,33 +2678,34 @@ async function traiterValeurScan(rawValue) {
   if (!exigerControleurActif()) return;
   const v = String(rawValue || '').trim();
   if (!v) {
-    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">❌ Entre un code</div>`;
+    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">Entrez un code.</div>`;
     return;
   }
   if (!verifierHorsLigne) {
-    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">❌ Module scan hors-ligne indisponible</div>`;
+    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">Vérification indisponible.</div>`;
     return;
   }
+  document.getElementById('scanResult').innerHTML = `<div class="status status-warn">Chargement...</div>`;
   const aVerifier = /^\d{4}$/.test(v) ? await resoudreCodeSecours(v) : v;
   const res = await verifierHorsLigne(aVerifier);
   if (res.resultat === 'VALIDE') {
     valide++;
     rest = Math.max(0, rest - 1);
-    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-valide">🟢 VALIDE — ${escapeHTML(res.nom)} (${escapeHTML(res.numero)})</div>`;
+    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-valide">VALIDE — ${escapeHTML(res.nom)} (${escapeHTML(res.numero)})</div>`;
     document.getElementById('cValide').textContent = valide;
     document.getElementById('cRest').textContent = rest;
     const item = document.createElement('div');
-    item.textContent = `Dernier : ${res.numero} — VALIDE (${controleurConnecte.nom_complet}) — ${new Date().toLocaleTimeString()}`;
+    item.textContent = `${res.numero} — VALIDE — ${new Date().toLocaleTimeString()}`;
     document.getElementById('history').prepend(item);
     refreshOrganizerStats();
   } else if (res.resultat === 'DEJA_SCANNE') {
     fraude++;
     document.getElementById('cFraude').textContent = fraude;
-    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-deja">🟠 DÉJÀ SCANNÉ — ${escapeHTML(res.numero)}</div>`;
+    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-deja">DÉJÀ SCANNÉ — ${escapeHTML(res.numero)}</div>`;
   } else {
     fraude++;
     document.getElementById('cFraude').textContent = fraude;
-    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">🔴 FAUX BILLET — ${escapeHTML(res.raison || '')}</div>`;
+    document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">BILLET INVALIDE</div>`;
   }
 }
 
@@ -2942,22 +2715,23 @@ async function transfererBillet() {
   const nouveauNom = document.getElementById('transfertNom').value.trim();
   const msg = document.getElementById('transfertMsg');
   if (!numero || !nouveauNom) {
-    msg.innerHTML = `<div class="status status-err">❌ Renseigne le numéro et le nouveau nom</div>`;
+    msg.innerHTML = `<div class="status status-err">Renseignez le numéro et le nouveau nom.</div>`;
     return;
   }
   if (!supabase) {
-    msg.innerHTML = `<div class="status status-err">❌ Supabase non connecté</div>`;
+    msg.innerHTML = `<div class="status status-err">Impossible de traiter la requête.</div>`;
     return;
   }
+  msg.innerHTML = `<div class="status status-warn">Chargement...</div>`;
   try {
     const { data: billet, error } = await supabase.from('billets').select('*').eq('numero', numero).maybeSingle();
     if (error) throw error;
     if (!billet) {
-      msg.innerHTML = `<div class="status status-err">❌ Billet introuvable</div>`;
+      msg.innerHTML = `<div class="status status-err">Billet introuvable.</div>`;
       return;
     }
     if (billet.transfert_compte && billet.transfert_compte >= 1) {
-      msg.innerHTML = `<div class="status status-err">❌ Transfert déjà effectué (1 max).</div>`;
+      msg.innerHTML = `<div class="status status-err">Transfert déjà effectué.</div>`;
       return;
     }
     const { error: e2 } = await supabase.from('billets').update({
@@ -2967,10 +2741,10 @@ async function transfererBillet() {
       transfert_a: new Date().toISOString()
     }).eq('id', billet.id);
     if (e2) throw e2;
-    msg.innerHTML = `<div class="status status-ok">✅ Transféré : ${escapeHTML(numero)} → ${escapeHTML(nouveauNom)}</div>`;
+    msg.innerHTML = `<div class="status status-ok">Transfert effectué.</div>`;
   } catch (e) {
     logSup('transfererBillet', e, { numero });
-    msg.innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
+    msg.innerHTML = `<div class="status status-err">Impossible de traiter la requête.</div>`;
   }
 }
 
@@ -3013,33 +2787,34 @@ async function startCamera() {
     } catch (err) {
       logSup('startCamera.html5qrcode', err);
       fallbackBox.style.display = 'none';
-      document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">❌ Caméra indisponible : ${escapeHTML(err.message || '')}</div>`;
+      document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">Caméra indisponible.</div>`;
       return;
     }
   }
 
-  document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">❌ Caméra indisponible</div>`;
+  document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">Caméra indisponible.</div>`;
 }
 
 async function syncEvening() {
   if (!exigerControleurActif()) return;
-  document.getElementById('syncMsg').textContent = '⏳ Synchronisation...';
+  document.getElementById('syncMsg').textContent = 'Chargement...';
   if (!synchroniserSoir || !supabase) {
-    document.getElementById('syncMsg').textContent = '⚠️ Synchronisation indisponible';
+    document.getElementById('syncMsg').textContent = 'Chargement...';
     return;
   }
   try {
     const res = await withBackoff(() => synchroniserSoir(supabase));
-    document.getElementById('syncMsg').textContent = `✅ ${res.envoyes} scans synchronisés.`;
+    document.getElementById('syncMsg').textContent = `${res.envoyes} élément(s) synchronisé(s).`;
   } catch (e) {
     logSup('syncEvening', e);
-    document.getElementById('syncMsg').textContent = `❌ Erreur : ${e.message}`;
+    document.getElementById('syncMsg').textContent = 'Impossible de traiter la requête.';
   }
 }
 
 async function chargerEvenementsPublics() {
   renderUpcomingSingleColumn();
   if (!supabase) return;
+  setChargementGlobal(true, 'Chargement...');
   try {
     const data = await withBackoff(async () => {
       const { data: rows, error } = await supabase.from('evenements').select('*');
@@ -3061,27 +2836,23 @@ async function chargerEvenementsPublics() {
     }
   } catch (e) {
     logSup('chargerEvenementsPublics', e);
+  } finally {
+    setChargementGlobal(false);
   }
 }
 
 async function checkSupabase() {
-  const el = document.getElementById('supabaseStatus');
-  if (!supabase) {
-    el.className = 'status status-warn';
-    el.textContent = '⚠️ Mode local / démo actif';
-    return;
-  }
+  if (!supabase) return;
+  setChargementGlobal(true, 'Chargement...');
   try {
     await withBackoff(async () => {
       const { error } = await supabase.from('billets').select('id').limit(1);
       if (error) throw error;
     });
-    el.className = 'status status-ok';
-    el.textContent = '✅ Supabase connecté — billets + scan hors-ligne + WhatsApp prêts';
   } catch (e) {
     logSup('checkSupabase', e);
-    el.className = 'status status-err';
-    el.textContent = '❌ Supabase non connecté : vérifie supabase.js et les tables.';
+  } finally {
+    setChargementGlobal(false);
   }
 }
 
@@ -3104,11 +2875,6 @@ function bindEvents() {
   document.getElementById('btnOpenSolliciterPublic')?.addEventListener('click', ouvrirSollicitationPublic);
   document.getElementById('btnOpenCreationPrivee')?.addEventListener('click', ouvrirCreationPrivee);
   document.getElementById('btnRefreshUpcoming')?.addEventListener('click', chargerEvenementsPublics);
-
-  document.getElementById('dgAgentNom')?.addEventListener('input', mettreAJourApercuNumeroOrdre);
-  document.getElementById('dgAgentType')?.addEventListener('change', mettreAJourApercuNumeroOrdre);
-  document.getElementById('formCreerAgentDG')?.addEventListener('submit', handleCreerAgentDG);
-  document.getElementById('btnAssignerControleurDG')?.addEventListener('click', handleAssignerControleurDG);
 
   document.getElementById('agendaSearchInput')?.addEventListener('input', onSearchInputChanged);
   document.getElementById('btnClearSearch')?.addEventListener('click', () => {
@@ -3263,7 +3029,6 @@ updatePrice();
 updatePublic();
 renderUpcomingSingleColumn();
 refreshOrganizerStats();
-renderEspaceDG();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -3276,6 +3041,7 @@ if ('serviceWorker' in navigator) {
     try { return await import(path); } catch (_) { return null; }
   };
 
+  setChargementGlobal(true, 'Chargement...');
   const [supMod, sbMod, qrMod, scanMod, payMod, waMod, visMod, agMod] = await Promise.all([
     safeImport('./supervision.js'),
     safeImport('./supabase.js'),
@@ -3323,13 +3089,13 @@ if ('serviceWorker' in navigator) {
     listerAffectationsControleurs = agMod.listerAffectationsControleurs ?? listerAffectationsControleurs;
     lireNotificationsAgent = agMod.lireNotificationsAgent ?? lireNotificationsAgent;
     cloreEvenementsPasses = agMod.cloreEvenementsPasses ?? cloreEvenementsPasses;
-    renderEspaceDG();
   }
 
   updatePublic();
   await checkSupabase();
   await chargerEvenementsPublics();
   await refreshOrganizerStats();
+  setChargementGlobal(false);
 })();
 </script>
 </body>
