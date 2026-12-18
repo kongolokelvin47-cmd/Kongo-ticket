@@ -10,16 +10,24 @@ let jsPDFLib = null;
 
 async function chargerLibs() {
   if (!QRCodeLib) {
-    try {
-      const mod = await import('https://esm.sh/qrcode@1.5.4');
-      QRCodeLib = mod.default || mod;
-    } catch (_) {}
+    if (typeof window !== 'undefined' && window.QRCode) {
+      QRCodeLib = window.QRCode;
+    } else {
+      try {
+        const mod = await import('https://esm.sh/qrcode@1.5.4');
+        QRCodeLib = mod.default || mod;
+      } catch (_) {}
+    }
   }
   if (!jsPDFLib) {
-    try {
-      const mod = await import('https://esm.sh/jspdf@2.5.1');
-      jsPDFLib = mod.jsPDF || mod.default || null;
-    } catch (_) {}
+    if (typeof window !== 'undefined' && window.jspdf?.jsPDF) {
+      jsPDFLib = window.jspdf.jsPDF;
+    } else {
+      try {
+        const mod = await import('https://esm.sh/jspdf@2.5.1');
+        jsPDFLib = mod.jsPDF || mod.default || null;
+      } catch (_) {}
+    }
   }
 }
 
@@ -32,7 +40,6 @@ export function extraireCodeSecours4(numero, codeSecours) {
 }
 
 function dessinerQRRepli(ctx, texte, x, y, taille) {
-  // Repli déterministe si la lib externe n'est pas chargée hors-ligne
   const modules = 25;
   const cell = Math.floor(taille / modules);
   const realSize = cell * modules;
@@ -127,22 +134,21 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 
-/**
- * Génère un canvas HD (1080x620) représentant le billet ou l'invitation Kongo-Ticket.
- */
-export async function genererCarteBilletCanvas({
-  numero,
-  signature,
-  codeSecours,
-  nomInvite = 'Invité',
-  evenementNom = 'Événement Kongo-Ticket',
-  dateEvenement = '',
-  lieuEvenement = 'Kinshasa, RDC',
-  typeBillet = 'Standard',
-  prixPaye = 0,
-  devise = 'CDF',
-  mode = 'public'
-}) {
+export async function genererCarteBilletCanvas(billetData = {}) {
+  const {
+    numero = 'KTG-2026-0000',
+    signature = '',
+    codeSecours,
+    nomInvite = 'Invité',
+    evenementNom = 'Événement Kongo-Ticket',
+    dateEvenement = '',
+    lieuEvenement = 'Kinshasa, RDC',
+    typeBillet = 'Standard',
+    prixPaye = 0,
+    devise = 'CDF',
+    mode = 'public'
+  } = billetData;
+
   const payload = contenuQR(numero, signature || '');
   const code4 = extraireCodeSecours4(numero, codeSecours);
   const qrCanvas = await rendreQRCanvas(payload, 310);
@@ -154,11 +160,9 @@ export async function genererCarteBilletCanvas({
   canvas.height = height;
   const ctx = canvas.getContext('2d');
 
-  // Fond général
   ctx.fillStyle = '#F1F5F9';
   ctx.fillRect(0, 0, width, height);
 
-  // Carte principale
   arrondirRect(ctx, 28, 28, width - 56, height - 56, 28);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
@@ -166,7 +170,6 @@ export async function genererCarteBilletCanvas({
   ctx.strokeStyle = '#CBD5E1';
   ctx.stroke();
 
-  // Bandeau supérieur bleu royal + orange
   ctx.save();
   arrondirRect(ctx, 28, 28, width - 56, 118, 28);
   ctx.clip();
@@ -180,7 +183,6 @@ export async function genererCarteBilletCanvas({
   ctx.fillStyle = '#F97316';
   ctx.fillRect(28, 140, width - 56, 8);
 
-  // Titre marque
   ctx.fillStyle = '#FACC15';
   ctx.font = '900 32px system-ui, -apple-system, sans-serif';
   ctx.fillText('KONGO-TICKET', 64, 82);
@@ -195,7 +197,6 @@ export async function genererCarteBilletCanvas({
     114
   );
 
-  // Badge type billet à droite dans l'en-tête
   const badgeText = `${String(typeBillet || 'PASS').toUpperCase()}${Number(prixPaye) > 0 ? ` • ${Number(prixPaye).toLocaleString('fr-FR')} ${devise}` : ' • INVITATION'}`;
   ctx.font = '800 18px system-ui, -apple-system, sans-serif';
   const badgeW = Math.min(390, ctx.measureText(badgeText).width + 36);
@@ -208,33 +209,32 @@ export async function genererCarteBilletCanvas({
   ctx.fillText(badgeText, badgeX + badgeW / 2, 92, badgeW - 20);
   ctx.textAlign = 'left';
 
-  // Zone gauche : détails événement & invité
   ctx.fillStyle = '#051D58';
   ctx.font = '900 34px system-ui, -apple-system, sans-serif';
   const titreLines = wrapText(ctx, evenementNom, 610).slice(0, 2);
-  let yCursor = 204;
+  let yCursor = 200;
   for (const line of titreLines) {
     ctx.fillText(line, 64, yCursor);
-    yCursor += 42;
+    yCursor += 40;
   }
 
   ctx.fillStyle = '#475569';
-  ctx.font = '600 21px system-ui, -apple-system, sans-serif';
+  ctx.font = '600 20px system-ui, -apple-system, sans-serif';
   const infosMeta = [
     dateEvenement ? `📅 ${dateEvenement}` : null,
     lieuEvenement ? `📍 ${lieuEvenement}` : null,
     `👤 Titulaire : ${nomInvite || 'Invité'}`
   ].filter(Boolean);
 
-  yCursor += 8;
+  yCursor += 6;
   for (const meta of infosMeta) {
     ctx.fillText(meta, 64, yCursor, 610);
-    yCursor += 34;
+    yCursor += 31;
   }
 
-  // Bloc Numéro + Code Secours 4 chiffres
-  yCursor += 10;
-  arrondirRect(ctx, 64, yCursor, 610, 128, 16);
+  const blocTop = Math.min(Math.max(yCursor + 8, 330), 392);
+  const blocH = 122;
+  arrondirRect(ctx, 64, blocTop, 610, blocH, 16);
   ctx.fillStyle = '#F8FAFC';
   ctx.fill();
   ctx.lineWidth = 1.5;
@@ -242,23 +242,22 @@ export async function genererCarteBilletCanvas({
   ctx.stroke();
 
   ctx.fillStyle = '#64748B';
-  ctx.font = '700 15px system-ui, -apple-system, sans-serif';
-  ctx.fillText('NUMÉRO DE BILLET', 86, yCursor + 34);
-  ctx.fillText('CODE SECOURS (4 CHIFFRES)', 410, yCursor + 34);
+  ctx.font = '700 14px system-ui, -apple-system, sans-serif';
+  ctx.fillText('NUMÉRO DE BILLET', 86, blocTop + 30);
+  ctx.fillText('CODE SECOURS (4 CHIFFRES)', 410, blocTop + 30);
 
   ctx.fillStyle = '#0F172A';
-  ctx.font = '900 24px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(String(numero || '—'), 86, yCursor + 72, 300);
+  ctx.font = '900 23px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText(String(numero || '—'), 86, blocTop + 66, 300);
 
   ctx.fillStyle = '#08328E';
-  ctx.font = '900 34px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(code4, 410, yCursor + 76);
+  ctx.font = '900 32px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText(code4, 410, blocTop + 70);
 
   ctx.fillStyle = '#64748B';
-  ctx.font = '600 14px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(`SIG : ${signature || '—'}`, 86, yCursor + 106, 560);
+  ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText(`SIG : ${signature || '—'}`, 86, blocTop + 102, 560);
 
-  // Zone droite : cadre QR code
   const qrBoxX = 710;
   const qrBoxY = 178;
   const qrBoxW = 306;
@@ -282,13 +281,12 @@ export async function genererCarteBilletCanvas({
   ctx.fillText('Valable pour une seule entrée', qrBoxX + qrBoxW / 2, qrBoxY + 334);
   ctx.textAlign = 'left';
 
-  // Pied de carte
   ctx.fillStyle = '#64748B';
   ctx.font = '600 15px system-ui, -apple-system, sans-serif';
   ctx.fillText(
     'Assistance Kongo-Ticket : 0825888889 / 0985924965 / 0808926170 • Kinshasa, RDC',
     64,
-    562
+    566
   );
 
   return canvas;
@@ -303,7 +301,7 @@ function declencherTelechargement(href, nomFichier) {
   a.remove();
 }
 
-export async function telechargerBilletPNG(billetData) {
+export async function telechargerBilletPNG(billetData = {}) {
   const canvas = await genererCarteBilletCanvas(billetData);
   const dataUrl = canvas.toDataURL('image/png', 1.0);
   const safeNum = String(billetData.numero || 'billet').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -311,14 +309,13 @@ export async function telechargerBilletPNG(billetData) {
   return { ok: true, format: 'png', dataUrl };
 }
 
-export async function telechargerBilletPDF(billetData) {
+export async function telechargerBilletPDF(billetData = {}) {
   const canvas = await genererCarteBilletCanvas(billetData);
   const imgData = canvas.toDataURL('image/png', 1.0);
   const safeNum = String(billetData.numero || 'billet').replace(/[^a-zA-Z0-9_-]/g, '_');
 
   await chargerLibs();
   if (jsPDFLib) {
-    // Format paysage carte / billet (180mm x 103mm)
     const doc = new jsPDFLib({
       orientation: 'landscape',
       unit: 'mm',
@@ -329,7 +326,6 @@ export async function telechargerBilletPDF(billetData) {
     return { ok: true, format: 'pdf' };
   }
 
-  // Repli si jsPDF n'est pas disponible hors-ligne : télécharge le PNG HD
   declencherTelechargement(imgData, `${safeNum}.png`);
   return { ok: true, format: 'png-fallback' };
 }
