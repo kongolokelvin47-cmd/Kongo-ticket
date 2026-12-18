@@ -1,6 +1,8 @@
 // ============================================
-// Kongo-Ticket - Brique 3 - QR Signé (HMAC SHA-256)
+// Kongo-Ticket - Brique 3 - QR Signé (HMAC SHA-256) + Générateur QR
 // ============================================
+
+import QRCode from 'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm';
 
 const QR_SECRET_DEMO = 'KONGOTICKET-SECRET-DEMO-2026';
 
@@ -30,8 +32,6 @@ function ensureCryptoSubtle() {
 }
 
 // --- 1. SIGNER un billet ---
-// Entrée : numero (ex: KTG-2026-1001), secret
-// Sortie : signature (ex: A9F2-X7K4-M2P8)
 export async function signerQR(numero, secret = QR_SECRET_DEMO) {
   if (!numero || !secret) {
     throw new Error('Numéro de billet ou secret manquant pour la signature.');
@@ -67,7 +67,6 @@ export async function verifierSignature(numero, signature, secret = QR_SECRET_DE
   }
 }
 
-// Vérification contre une liste de secrets possibles (ex: secret événement + secret démo)
 export async function verifierSignatureMulti(numero, signature, secrets = [QR_SECRET_DEMO]) {
   const liste = Array.isArray(secrets) && secrets.length ? secrets : [QR_SECRET_DEMO];
   for (const sec of liste) {
@@ -95,6 +94,56 @@ export function lireQR(texte) {
     };
   }
   return { numero: t, signature: null };
+}
+
+// --- 4b. GÉNÉRER le vrai QR code (image Data URL / Canvas / Conteneur) ---
+export async function genererQrDataUrl(numero, signature, options = {}) {
+  const texte = contenuQR(numero, signature);
+  return QRCode.toDataURL(texte, {
+    width: options.width || 260,
+    margin: options.margin ?? 2,
+    errorCorrectionLevel: options.errorCorrectionLevel || 'M',
+    color: {
+      dark: options.dark || '#0F172A',
+      light: options.light || '#FFFFFF'
+    }
+  });
+}
+
+export async function dessinerQrCanvas(canvas, numero, signature, options = {}) {
+  if (!canvas) return;
+  const texte = contenuQR(numero, signature);
+  await QRCode.toCanvas(canvas, texte, {
+    width: options.width || 240,
+    margin: options.margin ?? 2,
+    errorCorrectionLevel: options.errorCorrectionLevel || 'M',
+    color: {
+      dark: options.dark || '#0F172A',
+      light: options.light || '#FFFFFF'
+    }
+  });
+}
+
+export async function rendreQrElement(containerOrImg, numero, signature, options = {}) {
+  if (!containerOrImg) return;
+  const dataUrl = await genererQrDataUrl(numero, signature, options);
+
+  if (containerOrImg.tagName === 'IMG') {
+    containerOrImg.src = dataUrl;
+    containerOrImg.alt = `QR Code billet ${numero}`;
+    return dataUrl;
+  }
+
+  containerOrImg.innerHTML = '';
+  const img = document.createElement('img');
+  img.src = dataUrl;
+  img.alt = `QR Code billet ${numero}`;
+  img.style.width = `${options.width || 220}px`;
+  img.style.height = `${options.width || 220}px`;
+  img.style.display = 'block';
+  img.style.margin = '0 auto';
+  containerOrImg.appendChild(img);
+  return dataUrl;
 }
 
 // --- 5. GÉNÉRATION NUIT (par lots de 500) ---
