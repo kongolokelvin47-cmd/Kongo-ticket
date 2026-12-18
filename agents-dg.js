@@ -1,9 +1,5 @@
 // =========================================================
 // Kongo-Ticket — Gestion des Agents & Contrôleurs par le DG
-// - Agents de l'effectif : actifs en permanence, notifiés quand sélectionnés
-// - Agents par occasion : désignés pour 1 événement, fin après l'événement
-// - Connexion par Numéro d'ordre auto-généré (ex: "ngaba joseph" -> "NGA A 2")
-// - Seul un agent sélectionné comme contrôleur peut scanner le QR
 // =========================================================
 
 const STORAGE_AGENTS_DG_KEY = 'kongoticket_dg_agents_v1';
@@ -24,10 +20,6 @@ function ecrireJson(cle, val) {
   } catch (_) {}
 }
 
-/**
- * Normalise un numéro d'ordre pour une comparaison souple.
- * Ex: "nga a 2" ou "NGA-A-2" -> "NGA A 2"
- */
 export function normaliserNumeroOrdre(valeur) {
   return String(valeur || '')
     .normalize('NFD')
@@ -38,11 +30,6 @@ export function normaliserNumeroOrdre(valeur) {
     .replace(/\s+/g, ' ');
 }
 
-/**
- * Génère automatiquement un numéro d'ordre unique à partir du nom complet et du type d'agent.
- * Ex: "ngaba joseph" (effectif) -> "NGA A 1", puis "NGA A 2"...
- * Ex: "ngaba joseph" (occasion) -> "NGA O 1"...
- */
 export function genererNumeroOrdreAgent(nomComplet, typeAgent = 'effectif', agentsExistants = null) {
   const liste = Array.isArray(agentsExistants) ? agentsExistants : listerAgentsDG();
 
@@ -87,12 +74,6 @@ export function lireNotificationsAgent(telephone = '') {
   return all.filter((n) => !n.telephone || String(n.telephone).replace(/\D/g, '').endsWith(telClean.slice(-9)));
 }
 
-/**
- * Le DG crée un agent ('effectif' ou 'occasion').
- * - Génère automatiquement le numéro d'ordre (sans mot de passe).
- * - 'effectif' : reste actif dans l'effectif du DG.
- * - 'occasion' : lié à un événement ponctuel (evenementId).
- */
 export async function creerAgentParDG(supabase, {
   nomComplet,
   telephone,
@@ -125,7 +106,7 @@ export async function creerAgentParDG(supabase, {
     nom_complet: nom,
     telephone: tel,
     numero_ordre: identifiantFinal,
-    code_pin: identifiantFinal, // miroir pour compatibilité SQL/RPC existante
+    code_pin: identifiantFinal,
     type_agent: type,
     actif: true,
     evenement_occasion_id: type === 'occasion' ? (evenementId || null) : null,
@@ -157,9 +138,6 @@ export async function creerAgentParDG(supabase, {
   return nouvelAgent;
 }
 
-/**
- * Active ou suspend un agent de l'effectif sans supprimer son historique.
- */
 export async function basculerActifAgentEffectif(supabase, agentId, actif) {
   const agents = listerAgentsDG();
   const ag = agents.find((a) => a.id === agentId);
@@ -179,10 +157,6 @@ export async function basculerActifAgentEffectif(supabase, agentId, actif) {
   return ag;
 }
 
-/**
- * Le DG sélectionne un agent comme contrôleur pour un événement précis.
- * - Si l'agent est de l'effectif, il est notifié de sa sélection pour l'événement.
- */
 export async function selectionnerControleurPourEvenement(supabase, {
   evenementId,
   evenementNom = 'Événement',
@@ -202,7 +176,7 @@ export async function selectionnerControleurPourEvenement(supabase, {
 
   const affectations = listerAffectationsControleurs();
   const existingIdx = affectations.findIndex(
-    (af) => af.evenement_id === evenementId && af.agent_id === agentId
+    (af) => String(af.evenement_id) === String(evenementId) && String(af.agent_id) === String(agentId)
   );
 
   const numOrdre = agent.numero_ordre || agent.code_pin;
@@ -211,11 +185,12 @@ export async function selectionnerControleurPourEvenement(supabase, {
     ? `🔔 Vous êtes sélectionné comme contrôleur pour l'événement « ${evenementNom} » (${evenementDate || 'à venir'}). Votre numéro d'ordre : ${numOrdre}.`
     : '';
 
+  const prev = existingIdx >= 0 ? affectations[existingIdx] : null;
   const record = {
-    id: existingIdx >= 0 ? affectations[existingIdx].id : `aff-${Date.now()}`,
-    evenement_id: evenementId,
-    evenement_nom: evenementNom,
-    evenement_date: evenementDate,
+    id: prev ? prev.id : `aff-${Date.now()}`,
+    evenement_id: String(evenementId),
+    evenement_nom: evenementNom || prev?.evenement_nom || 'Événement',
+    evenement_date: evenementDate || prev?.evenement_date || '',
     agent_id: agent.id,
     agent_nom: agent.nom_complet,
     agent_telephone: agent.telephone,
@@ -243,8 +218,8 @@ export async function selectionnerControleurPourEvenement(supabase, {
       nom_complet: agent.nom_complet,
       telephone: agent.telephone,
       numero_ordre: numOrdre,
-      evenement_id: evenementId,
-      evenement_nom: evenementNom,
+      evenement_id: String(evenementId),
+      evenement_nom: record.evenement_nom,
       date: new Date().toISOString(),
       message: notifMessage,
       lu: false
@@ -269,9 +244,6 @@ export async function selectionnerControleurPourEvenement(supabase, {
   return record;
 }
 
-/**
- * Retire le rôle de contrôleur à un agent pour un événement précis.
- */
 export async function retirerControleurPourEvenement(supabase, evenementId, agentId) {
   return selectionnerControleurPourEvenement(supabase, {
     evenementId,
@@ -280,11 +252,6 @@ export async function retirerControleurPourEvenement(supabase, evenementId, agen
   });
 }
 
-/**
- * Clôture automatiquement les missions de contrôle des événements passés :
- * - Les agents d'occasion perdent leur habilitation pour cet événement (et sont désactivés).
- * - Les agents de l'effectif restent actifs dans l'effectif du DG, mais ne sont plus contrôleurs sur un événement passé.
- */
 export function cloreEvenementsPasses(dateReferenceISO = null) {
   const ref = dateReferenceISO ? new Date(dateReferenceISO) : new Date();
   ref.setHours(0, 0, 0, 0);
@@ -317,10 +284,6 @@ export function cloreEvenementsPasses(dateReferenceISO = null) {
   }
 }
 
-/**
- * Vérifie si un numéro d'ordre (ex: "NGA A 2") est habilité à scanner pour un événement précis.
- * Retourne { autorise, raison, agent_id, nom_complet, numero_ordre, type_agent, notifie, notification_texte }.
- */
 export async function verifierControleurAutorise(supabase, evenementId, identifiantOrdre) {
   cloreEvenementsPasses();
 
@@ -352,13 +315,13 @@ export async function verifierControleurAutorise(supabase, evenementId, identifi
   const agent = agents.find(
     (a) =>
       normaliserNumeroOrdre(a.numero_ordre || a.code_pin) === ordreNormalise &&
-      (a.type_agent === 'effectif' ? a.actif !== false : true)
+      a.actif !== false
   );
 
   if (!agent) {
     return {
       autorise: false,
-      raison: 'Accès refusé : aucun agent créé par le DG ne correspond à ce numéro d’ordre.'
+      raison: 'Accès refusé : aucun agent actif créé par le DG ne correspond à ce numéro d’ordre.'
     };
   }
 
