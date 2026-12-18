@@ -1,9 +1,8 @@
 // =========================================================
 // Kongo-Ticket — Brique #5 : Scan hors-ligne & Caméra universelle
-// Fonctionne 100 % sans internet sur Android, iOS/Safari, Chrome, Firefox & PC
 // =========================================================
 
-import { verifierSignature } from './qr-sign.js';
+import { verifierSignature, getSecretDemo } from './qr-sign.js';
 
 const STORAGE_LISTE_KEY = 'kongoticket_offline_billets_v1';
 const STORAGE_SCANS_KEY = 'kongoticket_offline_scans_v1';
@@ -11,10 +10,6 @@ const STORAGE_META_KEY = 'kongoticket_offline_meta_v1';
 
 let jsqrLoaderPromise = null;
 
-/**
- * Charge dynamiquement jsQR depuis CDN uniquement si BarcodeDetector natif
- * est absent ou ne supporte pas 'qr_code' (ex: iOS Safari, Firefox, vieux Android).
- */
 async function chargerJsQR() {
   if (typeof window !== 'undefined' && typeof window.jsQR === 'function') {
     return window.jsQR;
@@ -22,19 +17,23 @@ async function chargerJsQR() {
   if (!jsqrLoaderPromise) {
     jsqrLoaderPromise = new Promise((resolve) => {
       const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+      script.src = './jsqr.min.js';
       script.async = true;
       script.onload = () => resolve(typeof window.jsQR === 'function' ? window.jsQR : null);
-      script.onerror = () => resolve(null);
+      script.onerror = () => {
+        const cdn = document.createElement('script');
+        cdn.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+        cdn.async = true;
+        cdn.onload = () => resolve(typeof window.jsQR === 'function' ? window.jsQR : null);
+        cdn.onerror = () => resolve(null);
+        document.head.appendChild(cdn);
+      };
       document.head.appendChild(script);
     });
   }
   return jsqrLoaderPromise;
 }
 
-/**
- * Retour haptique & sonore léger lors d'une lecture QR réussie
- */
 function signalerLectureQR() {
   try {
     if (navigator.vibrate) navigator.vibrate(90);
@@ -58,12 +57,6 @@ function signalerLectureQR() {
   } catch (_) {}
 }
 
-/**
- * Démarre une caméra universelle sur un élément <video> :
- * 1) Tente caméra arrière ('environment'), puis caméra par défaut si indisponible.
- * 2) Utilise BarcodeDetector natif s'il supporte 'qr_code', sinon bascule sur jsQR (canvas).
- * 3) Retourne { ok, stop, toggleTorch, moteur, erreur }.
- */
 export async function demarrerCamera(videoElement, onCodeDetecte) {
   if (!videoElement) {
     return { ok: false, erreur: 'Élément vidéo introuvable.' };
@@ -100,7 +93,6 @@ export async function demarrerCamera(videoElement, onCodeDetecte) {
   videoElement.muted = true;
   await videoElement.play().catch(() => {});
 
-  // Détection du moteur QR disponible
   let barcodeDetector = null;
   let moteur = 'jsQR';
   if ('BarcodeDetector' in window) {
@@ -137,7 +129,6 @@ export async function demarrerCamera(videoElement, onCodeDetecte) {
     const texte = String(raw || '').trim();
     if (!texte) return;
     const maintenant = Date.now();
-    // Anti-rebond de 1,8 seconde sur le même QR code
     if (texte === dernierTexte && maintenant - dernierTimestamp < 1800) return;
     dernierTexte = texte;
     dernierTimestamp = maintenant;
@@ -173,9 +164,7 @@ export async function demarrerCamera(videoElement, onCodeDetecte) {
             traiterTexte(result.data);
           }
         }
-      } catch (_) {
-        // Ignorer les erreurs transitoires d'une frame vidéo
-      }
+      } catch (_) {}
     }
 
     if (actif) {
@@ -207,10 +196,6 @@ export async function demarrerCamera(videoElement, onCodeDetecte) {
   return { ok: true, stop, toggleTorch, moteur };
 }
 
-// =========================================================
-// GESTION DE LA LISTE LOCALE & VÉRIFICATION HORS-LIGNE
-// =========================================================
-
 function lireListeLocale() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_LISTE_KEY) || '{}');
@@ -235,10 +220,6 @@ function ecrireScansLocaux(scans) {
   localStorage.setItem(STORAGE_SCANS_KEY, JSON.stringify(scans));
 }
 
-/**
- * Télécharge tous les billets d'un événement depuis Supabase vers le stockage local
- * pour permettre le contrôle 100 % hors-ligne le jour J.
- */
 export async function telechargerListe(supabase, evenementId) {
   if (!supabase) throw new Error('Supabase non initialisé.');
   if (!evenementId) throw new Error('ID événement manquant.');
@@ -284,12 +265,6 @@ export async function telechargerListe(supabase, evenementId) {
   };
 }
 
-/**
- * Vérifie un billet hors-ligne à partir de :
- * - Contenu QR complet : "KTG-2026-1001|SIG..."
- * - Numéro seul : "KTG-2026-1001"
- * - Code secours à 4 chiffres : "1001"
- */
 export async function verifierHorsLigne(entreeBrute) {
   const brut = String(entreeBrute || '').trim();
   if (!brut) {
@@ -309,28 +284,32 @@ export async function verifierHorsLigne(entreeBrute) {
   if (brut.includes('|')) {
     const parts = brut.split('|');
     numeroRecherche = parts[0].trim();
-    signatureFournie = (parts[1] || '').trim();
+    signatureFournie = (parts[1] || '').trim().toUpperCase();
   }
 
   let billet = map[numeroRecherche] || null;
 
-  // Recherche par code secours à 4 chiffres si non trouvé directement
   if (!billet && /^\d{4}$/.test(numeroRecherche)) {
-    billet = entries.find((item) => item.code_secours === numeroRecherche) || null;
+    const matches = entries.filter((item) => item.code_secours === numeroRecherche);
+    if (matches.length === 1) {
+      billet = matches[0];
+    } else if (matches.length > 1) {
+      return { resultat: 'FAUX', raison: 'Code secours ambigu, scannez le QR complet' };
+    }
   }
 
   if (!billet) {
     return { resultat: 'FAUX', raison: 'Billet inconnu dans cet événement' };
   }
 
-  // Vérification cryptographique de la signature si fournie dans le QR
   if (signatureFournie) {
-    if (billet.signature && signatureFournie !== billet.signature) {
+    if (billet.signature && signatureFournie !== String(billet.signature).toUpperCase()) {
       return { resultat: 'FAUX', raison: 'Signature QR falsifiée' };
     }
     if (typeof verifierSignature === 'function') {
       try {
-        const sigOk = await verifierSignature(billet.numero, signatureFournie);
+        const secret = typeof getSecretDemo === 'function' ? getSecretDemo() : undefined;
+        const sigOk = await verifierSignature(billet.numero, signatureFournie, secret);
         if (sigOk === false) {
           return { resultat: 'FAUX', raison: 'Signature cryptographique invalide' };
         }
@@ -347,14 +326,12 @@ export async function verifierHorsLigne(entreeBrute) {
     };
   }
 
-  // Marquer immédiatement comme scanné en local (anti double-entrée)
   const horodatage = new Date().toISOString();
   billet.statut = 'scanne';
   billet.scanne_a = horodatage;
   map[billet.numero] = billet;
   ecrireListeLocale(map);
 
-  // Ajouter à la file d'attente de synchronisation du soir
   const scans = lireScansLocaux();
   scans.push({
     billet_id: billet.id,
@@ -374,9 +351,6 @@ export async function verifierHorsLigne(entreeBrute) {
   };
 }
 
-/**
- * Synchronise le soir tous les scans effectués hors-ligne vers Supabase.
- */
 export async function synchroniserSoir(supabase) {
   if (!supabase) throw new Error('Supabase non initialisé.');
   const scans = lireScansLocaux();
