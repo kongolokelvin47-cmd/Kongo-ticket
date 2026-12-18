@@ -973,7 +973,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
             <div class="qr">
               <b>QR CODE</b>
-              <div class="qr-box"></div>
+              <div id="qrBoxPrive" class="qr-box" style="background:none;border:0;outline:0;width:auto;height:auto"></div>
               <b id="pCode">KTG-2026-1001</b><br>
               <span class="small" id="pSign">Signature A9F2-X7K4-M2P8 • 1 QR = 1 scan</span><br>
               <span class="small" id="pQrContent" style="word-break:break-all">Contenu QR : KTG-2026-1001|A9F2-X7K4-M2P8</span>
@@ -1055,7 +1055,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
             <div class="qr">
               <b>QR CODE</b>
-              <div class="qr-box"></div>
+              <div id="qrBoxPublic" class="qr-box" style="background:none;border:0;outline:0;width:auto;height:auto"></div>
               <b id="pPubCode">KTG-2026-2001</b><br>
               <span class="small" id="pPubSign">Signature B7K9-X2M8-Y4Q1</span><br>
               <span class="small" id="pPubQrContent" style="word-break:break-all">Contenu QR : KTG-2026-2001|B7K9-X2M8-Y4Q1</span><br>
@@ -1275,6 +1275,10 @@ const EVENEMENTS_DU_MOMENT_DEFAUT = [
 let supabase = null;
 let creerBillet = null;
 let contenuQR = (num, sig) => `${num}|${sig}`;
+let signerQR = null;
+let getSecretDemo = () => 'KONGOTICKET-SECRET-DEMO-2026';
+let genererQrDataUrl = null;
+let rendreQrElement = null;
 let telechargerListe = null;
 let verifierHorsLigne = null;
 let synchroniserSoir = null;
@@ -1371,6 +1375,71 @@ function nettoyerNumeroTel(raw) {
 function codeSecoursDepuisNumero(numero) {
   const digits = String(numero || '').replace(/\D/g, '');
   return (digits.slice(-4) || '0000').padStart(4, '0');
+}
+
+async function rafraichirQrApercu(cible, numero, signatureFournie = '') {
+  const num = String(numero || '').trim() || (cible === 'public' ? 'KTG-2026-2001' : 'KTG-2026-1001');
+  let sig = String(signatureFournie || '').trim().toUpperCase();
+
+  if (!sig && typeof signerQR === 'function') {
+    try {
+      sig = await signerQR(num, getSecretDemo());
+    } catch (_) {
+      sig = 'A9F2-X7K4-M2P8';
+    }
+  }
+  if (!sig) sig = 'A9F2-X7K4-M2P8';
+
+  const secours = codeSecoursDepuisNumero(num);
+  const payload = contenuQR(num, sig);
+
+  if (cible === 'public') {
+    document.getElementById('pPubCode').textContent = num;
+    document.getElementById('pPubSign').textContent = `Signature ${sig}`;
+    document.getElementById('pPubQrContent').textContent = `Contenu QR : ${payload}`;
+    document.getElementById('pPubSecours').textContent = secours;
+    const box = document.getElementById('qrBoxPublic');
+    if (box && typeof rendreQrElement === 'function') {
+      await rendreQrElement(box, num, sig, { width: 148, margin: 1 });
+    }
+    return { numero: num, signature: sig, secours, payload };
+  }
+
+  dernierBillet = { ...(dernierBillet || {}), numero: num, signature: sig };
+  document.getElementById('pCode').textContent = num;
+  document.getElementById('pSign').textContent = `Signature ${sig} • 1 QR = 1 scan`;
+  document.getElementById('pQrContent').textContent = `Contenu QR : ${payload}`;
+  document.getElementById('pCodeSecours').textContent = secours;
+  const box = document.getElementById('qrBoxPrive');
+  if (box && typeof rendreQrElement === 'function') {
+    await rendreQrElement(box, num, sig, { width: 148, margin: 1 });
+  }
+  return { numero: num, signature: sig, secours, payload };
+}
+
+async function dessinerQrSurCanvas(ctx, numero, signature, x, y, size) {
+  if (typeof genererQrDataUrl === 'function') {
+    try {
+      const dataUrl = await genererQrDataUrl(numero, signature, { width: size * 2, margin: 1 });
+      await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, x, y, size, size);
+          resolve();
+        };
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+      return;
+    } catch (_) {}
+  }
+  const cell = size / 10;
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#0F172A' : '#FFFFFF';
+      ctx.fillRect(x + c * cell, y + r * cell, Math.ceil(cell), Math.ceil(cell));
+    }
+  }
 }
 
 function parserDateEvenement(rawDate) {
@@ -2083,18 +2152,10 @@ async function genererImageInvitationCanvas() {
   const qrSize = 150;
   const qrX = Math.round((width - qrSize) / 2);
   const qrY = cardTop + 24;
-  const cell = qrSize / 10;
-  for (let r = 0; r < 10; r++) {
-    for (let c = 0; c < 10; c++) {
-      ctx.fillStyle = (r + c) % 2 === 0 ? '#0F172A' : '#FFFFFF';
-      ctx.fillRect(qrX + c * cell, qrY + r * cell, Math.ceil(cell), Math.ceil(cell));
-    }
-  }
-  ctx.strokeStyle = '#0F172A';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(qrX, qrY, qrSize, qrSize);
-
   const codeText = document.getElementById('pCode').textContent || 'KTG-2026-1001';
+  const sigInv = dernierBillet?.signature || '';
+  await dessinerQrSurCanvas(ctx, codeText, sigInv, qrX, qrY, qrSize);
+
   const secoursText = document.getElementById('pCodeSecours').textContent || '1001';
   const qrContentText = document.getElementById('pQrContent').textContent || `Contenu QR : ${codeText}`;
 
@@ -2224,19 +2285,11 @@ async function enregistrerBilletPublicCompletImage(format = 'png') {
   const qrSize = 190;
   const qrX = Math.round((width - qrSize) / 2);
   const qrY = 345;
-  const cell = qrSize / 10;
-  for (let r = 0; r < 10; r++) {
-    for (let c = 0; c < 10; c++) {
-      ctx.fillStyle = (r + c) % 2 === 0 ? '#0F172A' : '#FFFFFF';
-      ctx.fillRect(qrX + c * cell, qrY + r * cell, Math.ceil(cell), Math.ceil(cell));
-    }
-  }
-  ctx.strokeStyle = '#0F172A';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(qrX, qrY, qrSize, qrSize);
-
   const codeText = document.getElementById('pPubCode').textContent || 'KTG-2026-2001';
   const signText = document.getElementById('pPubSign').textContent || 'Signature B7K9-X2M8-Y4Q1';
+  const sigPub = signText.replace(/^Signature\s+/i, '').trim();
+  await dessinerQrSurCanvas(ctx, codeText, sigPub, qrX, qrY, qrSize);
+
   const secoursText = document.getElementById('pPubSecours').textContent || '2001';
 
   ctx.fillStyle = '#0F172A';
@@ -2505,10 +2558,7 @@ async function creerVraiBillet() {
     const b = await withBackoff(() => creerBillet(eventId, nom, tel, 'invitation', 0));
     dernierBillet = b;
     const secours = codeSecoursDepuisNumero(b.numero);
-    document.getElementById('pCode').textContent = b.numero;
-    document.getElementById('pSign').textContent = `Signature ${b.signature} • 1 QR = 1 scan`;
-    document.getElementById('pQrContent').textContent = `Contenu QR : ${contenuQR(b.numero, b.signature)}`;
-    document.getElementById('pCodeSecours').textContent = secours;
+    await rafraichirQrApercu('prive', b.numero, b.signature);
     if (supabase) {
       try {
         await supabase.from('billets').update({ photo_url: GUEST_PHOTO_URL || null, code_secours: secours }).eq('id', b.id);
@@ -2567,10 +2617,7 @@ async function payerBillet() {
           }]);
         } catch (_) {}
       }
-      document.getElementById('pPubCode').textContent = billetGenere.numero;
-      document.getElementById('pPubSign').textContent = `Signature ${billetGenere.signature}`;
-      document.getElementById('pPubQrContent').textContent = `Contenu QR : ${contenuQR(billetGenere.numero, billetGenere.signature)}`;
-      document.getElementById('pPubSecours').textContent = secours;
+      await rafraichirQrApercu('public', billetGenere.numero, billetGenere.signature);
     } catch (e) {
       logSup('payerBillet.creerBillet', e, { eventId, cat });
     }
@@ -3064,7 +3111,13 @@ if ('serviceWorker' in navigator) {
     supabase = sbMod.supabase ?? supabase;
     creerBillet = sbMod.creerBillet ?? creerBillet;
   }
-  if (qrMod?.contenuQR) contenuQR = qrMod.contenuQR;
+  if (qrMod) {
+    if (qrMod.contenuQR) contenuQR = qrMod.contenuQR;
+    signerQR = qrMod.signerQR ?? signerQR;
+    getSecretDemo = qrMod.getSecretDemo ?? getSecretDemo;
+    genererQrDataUrl = qrMod.genererQrDataUrl ?? genererQrDataUrl;
+    rendreQrElement = qrMod.rendreQrElement ?? rendreQrElement;
+  }
   if (scanMod) {
     telechargerListe = scanMod.telechargerListe ?? telechargerListe;
     verifierHorsLigne = scanMod.verifierHorsLigne ?? verifierHorsLigne;
@@ -3092,6 +3145,8 @@ if ('serviceWorker' in navigator) {
   }
 
   updatePublic();
+  await rafraichirQrApercu('prive', document.getElementById('pCode')?.textContent);
+  await rafraichirQrApercu('public', document.getElementById('pPubCode')?.textContent);
   await checkSupabase();
   await chargerEvenementsPublics();
   await refreshOrganizerStats();
