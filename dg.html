@@ -23,42 +23,23 @@
 html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--fond);
-  color: var(--texte);
-  line-height: 1.45;
-  overflow-x: hidden;
-  width: 100%;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--fond); color: var(--texte); line-height: 1.45;
+  overflow-x: hidden; width: 100%; padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 img { max-width: 100%; height: auto; }
 
 header {
-  background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu-royal));
-  color: var(--blanc);
+  background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu-royal)); color: var(--blanc);
   padding: clamp(18px, 3vw, 28px) clamp(12px, 3vw, 24px);
   padding-top: calc(clamp(18px, 3vw, 28px) + env(safe-area-inset-top, 0px));
-  text-align: center;
-  border-bottom: 4px solid var(--orange);
+  text-align: center; border-bottom: 4px solid var(--orange);
 }
 header h1 { font-size: clamp(22px, 3.6vw, 32px); color: var(--jaune); font-weight: 900; }
 header p { color: #E2E8F0; font-size: clamp(13px, 1.5vw, 14px); margin-top: 4px; }
 header a { color: var(--jaune); }
 
-main {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: clamp(12px, 2.5vw, 24px);
-}
-
-.card {
-  background: var(--blanc);
-  border-radius: 16px;
-  padding: clamp(14px, 2.2vw, 22px);
-  margin-bottom: 16px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-  border: 1px solid var(--bordure);
-  min-width: 0;
-}
+main { max-width: 1280px; margin: 0 auto; padding: clamp(12px, 2.5vw, 24px); }
+.card { background: var(--blanc); border-radius: 16px; padding: clamp(14px, 2.2vw, 22px); margin-bottom: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); border: 1px solid var(--bordure); min-width: 0; }
 
 .grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
 @media (min-width: 560px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -68,46 +49,17 @@ main {
 @media (min-width: 860px) { .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 
 label { font-weight: 700; font-size: 13px; display: block; margin: 12px 0 4px; }
-input, select, textarea {
-  width: 100%;
-  padding: 11px 12px;
-  border: 1.5px solid #CBD5E1;
-  border-radius: 10px;
-  font-size: 15px;
-  background: var(--blanc);
-  color: var(--texte);
-}
-input[readonly] {
-  background: #F8FAFC;
-  font-weight: 800;
-  color: var(--bleu-royal);
-}
+input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 15px; background: var(--blanc); color: var(--texte); }
+input[readonly] { background: #F8FAFC; font-weight: 800; color: var(--bleu-royal); }
 textarea { min-height: 84px; resize: vertical; }
 
 .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
-
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
 
-.btn {
-  width: 100%;
-  border: 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  margin-top: 10px;
-  font-size: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-decoration: none;
-}
+.btn { width: 100%; border: 0; padding: 12px 14px; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 10px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
 .btn-inline { width: auto; margin-top: 0; padding: 9px 14px; font-size: 13px; }
-@media (max-width: 480px) {
-  .toolbar .btn-inline { flex: 1 1 calc(50% - 8px); }
-}
+@media (max-width: 480px) { .toolbar .btn-inline { flex: 1 1 calc(50% - 8px); } }
 
 .btn-bleu { background: var(--bleu-royal); color: var(--blanc); }
 .btn-orange { background: linear-gradient(90deg, #FF8C00, var(--orange-fonce)); color: var(--blanc); }
@@ -123,15 +75,7 @@ textarea { min-height: 84px; resize: vertical; }
 .badge-warn { background: #FEF3C7; color: #92400E; }
 .badge-err { background: #FEE2E2; color: #991B1B; }
 
-.status {
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  margin-top: 10px;
-  text-align: center;
-  word-break: break-word;
-}
+.status { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; text-align: center; word-break: break-word; }
 .status-ok { background: #DCFCE7; color: #166534; }
 .status-err { background: #FEE2E2; color: #991B1B; }
 .status-warn { background: #FEF3C7; color: #92400E; }
@@ -142,116 +86,47 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 540p
 th, td { padding: 10px; border-bottom: 1px solid var(--bordure); text-align: left; vertical-align: top; }
 th { background: #F8FAFC; }
 
-.event-card {
-  border: 1.5px solid var(--bordure);
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 12px;
-  background: #FFFFFF;
-}
+.event-card { border: 1.5px solid var(--bordure); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #FFFFFF; }
 .event-card h3 { font-size: clamp(15px, 1.9vw, 17px); word-break: break-word; }
 .event-card a { color: var(--bleu-royal); font-weight: 700; }
+.proof-img { max-height: 240px; border-radius: 10px; border: 1px solid var(--bordure); margin-top: 8px; display: block; object-fit: contain; }
 
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-@media (max-width: 600px) {
-  .tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .tabs::-webkit-scrollbar { display: none; }
-}
-.tabs button {
-  border: 1.5px solid var(--bleu-royal);
-  background: var(--blanc);
-  color: var(--bleu-royal);
-  padding: 9px 14px;
-  border-radius: 999px;
-  font-weight: 700;
-  cursor: pointer;
-  font-size: 13px;
-  white-space: nowrap;
-}
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+@media (max-width: 600px) { .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; } }
+.tabs button { border: 1.5px solid var(--bleu-royal); background: var(--blanc); color: var(--bleu-royal); padding: 9px 14px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 13px; white-space: nowrap; }
 .tabs button.active { background: var(--bleu-royal); color: var(--blanc); }
 
 .progress { height: 18px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
 .progress > div { height: 100%; background: #15803D; transition: width 0.4s ease; }
-
-.check-item {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  background: #F8FAFC;
-  border: 1px solid var(--bordure);
-  border-radius: 10px;
-  padding: 10px;
-  margin-bottom: 8px;
-  font-size: 14px;
-}
+.check-item { display: flex; gap: 10px; align-items: flex-start; background: #F8FAFC; border: 1px solid var(--bordure); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 14px; }
 .check-item input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; }
-
-.avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  object-fit: cover;
-  background: #E2E8F0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--bleu-royal);
-  flex-shrink: 0;
-  overflow: hidden;
-}
+.avatar { width: 44px; height: 44px; border-radius: 999px; object-fit: cover; background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: var(--bleu-royal); flex-shrink: 0; overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
-
 .wa-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.wa-pill {
-  display: inline-block;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 13px;
-  text-decoration: none;
-}
-
+.wa-pill { display: inline-block; padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 13px; text-decoration: none; }
 footer { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 16px; }
 footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
 
-@media print {
-  header, .tabs, .btn, .toolbar, footer { display: none !important; }
-  .card { box-shadow: none; border: 1px solid #111; }
-}
+@media print { header, .tabs, .btn, .toolbar, footer { display: none !important; } .card { box-shadow: none; border: 1px solid #111; } }
 </style>
 </head>
 <body>
 <header>
   <div style="font-size:30px">🔒</div>
   <h1>KONGOTICKET — ESPACE DG</h1>
-  <p>Direction Générale • Contrôle séquestre, validation, live, agents &amp; concierge</p>
+  <p>Direction Générale • Contrôle séquestre, validation, preuves dépôt, live, agents &amp; concierge</p>
 </header>
 
 <main>
-  <!-- ÉCRAN PIN -->
   <div id="lockScreen" class="card" style="max-width:480px;margin:28px auto;text-align:center">
     <h2>🔐 Accès DG</h2>
-    <p class="small" style="margin-top:6px">Entre ton code PIN DG (démo : <b>7890</b> — à modifier avant mise en production).</p>
+    <p class="small" style="margin-top:6px">Entre ton code PIN DG (démo : <b>7890</b>).</p>
     <label for="dgPin" style="text-align:left">Code PIN DG</label>
     <input id="dgPin" type="password" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px">
     <button type="button" class="btn btn-bleu" id="btnUnlockDG">Déverrouiller</button>
     <div id="pinMsg"></div>
   </div>
 
-  <!-- DASHBOARD -->
   <div id="dashboard" class="hidden">
     <div class="card" style="background:#FFF7ED;border-color:#FDBA74">
       <b>📱 Statut :</b> <span id="supabaseStatus">Vérification...</span>
@@ -273,16 +148,16 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
       </div>
     </div>
 
-    <!-- STATS -->
     <div class="grid">
       <div class="card" style="margin:0"><div class="small">Événements</div><div class="big" id="statEvents">—</div><div class="small" id="statEventsDetail">—</div></div>
       <div class="card" style="margin:0"><div class="small">Billets / Invitations</div><div class="big" id="statBillets">—</div><div class="small" id="statBilletsDetail">—</div></div>
       <div class="card" style="margin:0"><div class="small">En séquestre</div><div class="big" id="statSequestre">—</div><div class="small">30% avant / 70% après</div></div>
-      <div class="card" style="margin:0"><div class="small">Revenus Kongo-Ticket</div><div class="big" id="statGains">—</div><div class="small">10% + 2,5% + 1 000 CDF/billet</div></div>
+      <div class="card" style="margin:0"><div class="small">Preuves dépôt en attente</div><div class="big" id="statPreuves">0</div><div class="small">M-Pesa manuel / Main propre</div></div>
     </div>
 
     <div class="tabs" id="dgTabs" style="margin-top:16px">
       <button type="button" class="active" data-dg-tab="validation">✅ Validation Public</button>
+      <button type="button" data-dg-tab="preuves">🧾 Preuves Dépôt Privé</button>
       <button type="button" data-dg-tab="live">📡 Live Jour J</button>
       <button type="button" data-dg-tab="events">📅 Tous les événements</button>
       <button type="button" data-dg-tab="sequestre">🔒 Séquestre &amp; Versements</button>
@@ -291,7 +166,6 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
       <button type="button" data-dg-tab="create">➕ Créer événement</button>
     </div>
 
-    <!-- VALIDATION -->
     <div id="dg-validation">
       <div class="card">
         <h2>✅ Événements publics à valider</h2>
@@ -300,7 +174,14 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
       </div>
     </div>
 
-    <!-- LIVE JOUR J -->
+    <div id="dg-preuves" class="hidden">
+      <div class="card">
+        <h2>🧾 Preuves de dépôt — Achats d'invitations privées</h2>
+        <p class="small" style="margin-top:4px">Vérifiez la capture M-Pesa ou le reçu main propre avant de valider et créditer l'événement.</p>
+        <div id="preuvesDepotList" style="margin-top:12px"><p class="small">Chargement...</p></div>
+      </div>
+    </div>
+
     <div id="dg-live" class="hidden">
       <div class="card">
         <h2>📡 Live Jour J — Présents en temps réel</h2>
@@ -315,7 +196,6 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
       </div>
     </div>
 
-    <!-- TOUS LES ÉVÉNEMENTS -->
     <div id="dg-events" class="hidden">
       <div class="card">
         <h2>📅 Tous les événements</h2>
@@ -328,7 +208,6 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
       </div>
     </div>
 
-    <!-- SÉQUESTRE -->
     <div id="dg-sequestre" class="hidden">
       <div class="card">
         <h2>🔒 Séquestre &amp; Versements</h2>
@@ -346,50 +225,24 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
       </div>
     </div>
 
-    <!-- CONCIERGE & AGENTS -->
     <div id="dg-concierge" class="hidden">
       <div class="grid2">
         <div class="card">
           <h2>🛡️ Créer un Agent (Numéro d'ordre auto)</h2>
-          <p class="small" style="margin-top:4px">
-            • <b>Agent de l'effectif</b> : actif en permanence, notifié quand sélectionné.<br>
-            • <b>Agent par occasion</b> : désigné pour 1 événement précis ; fin après l'événement.<br>
-            • <b>Connexion</b> : uniquement par <b>numéro d'ordre</b> (ex. : <i>ngaba joseph</i> → <b>NGA A 2</b>), sans mot de passe.
-          </p>
-
           <form id="formCreerAgentDG">
             <label for="dgAgentNom">Nom complet de l'agent</label>
             <input id="dgAgentNom" required placeholder="Ex : ngaba joseph">
-
             <div class="row">
-              <div>
-                <label for="dgAgentTel">Téléphone / WhatsApp</label>
-                <input id="dgAgentTel" required placeholder="+243 825 000 000">
-              </div>
-              <div>
-                <label for="dgAgentNumeroOrdrePreview">Numéro d'ordre généré (auto)</label>
-                <input id="dgAgentNumeroOrdrePreview" readonly tabindex="-1" placeholder="Ex : NGA A 2">
-              </div>
+              <div><label for="dgAgentTel">Téléphone / WhatsApp</label><input id="dgAgentTel" required placeholder="+243 825 000 000"></div>
+              <div><label for="dgAgentNumeroOrdrePreview">Numéro d'ordre généré (auto)</label><input id="dgAgentNumeroOrdrePreview" readonly tabindex="-1" placeholder="Ex : NGA A 2"></div>
             </div>
-
             <div class="row">
-              <div>
-                <label for="dgAgentType">Catégorie d'agent</label>
-                <select id="dgAgentType">
-                  <option value="effectif">Agent de l'effectif (actif en permanence)</option>
-                  <option value="occasion">Agent par occasion (1 événement uniquement)</option>
-                </select>
-              </div>
-              <div>
-                <label for="dgAgentEvenementOccasion">ID Événement (si par occasion)</label>
-                <input id="dgAgentEvenementOccasion" placeholder="Ex : uuid-evenement">
-              </div>
+              <div><label for="dgAgentType">Catégorie d'agent</label><select id="dgAgentType"><option value="effectif">Agent de l'effectif</option><option value="occasion">Agent par occasion</option></select></div>
+              <div><label for="dgAgentEvenementOccasion">ID Événement (si par occasion)</label><input id="dgAgentEvenementOccasion" placeholder="Ex : uuid-evenement"></div>
             </div>
-
             <button type="submit" class="btn btn-bleu">➕ Créer l'agent &amp; attribuer le numéro d'ordre</button>
           </form>
           <div id="dgCreerAgentMsg"></div>
-
           <hr style="margin:16px 0;border:0;border-top:1px solid var(--bordure)">
           <h3>📋 Agents créés par le DG</h3>
           <div id="dgListeAgentsBox" style="margin-top:10px"><p class="small">Aucun agent créé pour le moment.</p></div>
@@ -397,30 +250,18 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
 
         <div class="card">
           <h2>🎯 Sélectionner un Contrôleur pour un Événement</h2>
-          <p class="small" style="margin-top:4px">Seul un agent créé par le DG et sélectionné comme contrôleur pour l'événement désigné peut scanner le QR.</p>
-
           <label for="dgSelectEventId">ID de l'événement désigné</label>
           <input id="dgSelectEventId" placeholder="Ex : uuid-evenement">
-
           <div class="row">
-            <div>
-              <label for="dgSelectEventNom">Nom de l'événement</label>
-              <input id="dgSelectEventNom" placeholder="Ex : Concert Fally Ipupa">
-            </div>
-            <div>
-              <label for="dgSelectEventDate">Date de l'événement</label>
-              <input type="date" id="dgSelectEventDate" value="2026-12-27">
-            </div>
+            <div><label for="dgSelectEventNom">Nom de l'événement</label><input id="dgSelectEventNom" placeholder="Ex : Concert Fally Ipupa"></div>
+            <div><label for="dgSelectEventDate">Date de l'événement</label><input type="date" id="dgSelectEventDate" value="2026-12-27"></div>
           </div>
-
           <label for="dgSelectAgentId">Choisir l'agent à désigner comme contrôleur</label>
           <select id="dgSelectAgentId"></select>
-
           <button type="button" class="btn btn-orange" id="btnAssignerControleurDG">✅ Désigner comme contrôleur pour cet événement</button>
           <div id="dgAssignMsg"></div>
-
           <hr style="margin:16px 0;border:0;border-top:1px solid var(--bordure)">
-          <h3>🔔 Notifications d'affectation (Agents de l'effectif)</h3>
+          <h3>🔔 Notifications d'affectation</h3>
           <div id="dgNotificationsBox" style="margin-top:10px"><p class="small">Aucune notification de sélection envoyée.</p></div>
         </div>
       </div>
@@ -434,7 +275,6 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
       </div>
     </div>
 
-    <!-- CHECKLIST JOUR J -->
     <div id="dg-checklist" class="hidden">
       <div class="card">
         <h2>📋 Checklist Jour J</h2>
@@ -446,29 +286,21 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
       </div>
     </div>
 
-    <!-- CRÉER ÉVÉNEMENT -->
     <div id="dg-create" class="hidden">
       <div class="card">
         <h2>➕ Créer un événement</h2>
         <label for="newType">Type</label>
-        <select id="newType">
-          <option value="public">Public — Client paie</option>
-          <option value="prive">Privé — Organisateur paie crédit</option>
-        </select>
+        <select id="newType"><option value="public">Public — Client paie</option><option value="prive">Privé — Organisateur paie crédit</option></select>
         <label for="newNom">Nom événement</label>
         <input id="newNom" placeholder="Ex : Mariage de Sarah & Kevin / Concert Live">
         <div class="row">
           <div><label for="newDate">Date</label><input id="newDate" value="2026-12-20"></div>
           <div><label for="newLieu">Lieu</label><input id="newLieu" value="Gombe, Kinshasa"></div>
         </div>
-        <label for="newOrgNom">Organisateur — Nom</label>
-        <input id="newOrgNom" placeholder="Nom complet organisateur">
-        <label for="newOrgTel">Organisateur — Téléphone</label>
-        <input id="newOrgTel" placeholder="+243 900 000 000">
-        <label for="newPrix">Pack / Prix</label>
-        <input id="newPrix" placeholder="Ex : Pack 300 = 50$ ou Standard 20 000 CDF">
-        <label for="newPreuves">Preuves / Notes</label>
-        <textarea id="newPreuves" placeholder="Contrat salle, contrat artiste, pièce d'identité..."></textarea>
+        <label for="newOrgNom">Organisateur — Nom</label><input id="newOrgNom">
+        <label for="newOrgTel">Organisateur — Téléphone</label><input id="newOrgTel">
+        <label for="newPrix">Pack / Prix</label><input id="newPrix">
+        <label for="newPreuves">Preuves / Notes</label><textarea id="newPreuves"></textarea>
         <button type="button" class="btn btn-bleu" id="btnCreerEvent">✅ Créer l'événement</button>
         <div id="createMsg"></div>
       </div>
@@ -476,58 +308,30 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
   </div>
 </main>
 
-<footer>
-  Kongo-Ticket by Technova Solution — Kinshasa, RDC •
-  <a href="https://wa.me/243825888889" target="_blank" rel="noopener noreferrer">0825888889</a> •
-  <a href="https://wa.me/243985924965" target="_blank" rel="noopener noreferrer">0985924965</a> •
-  <a href="https://wa.me/243808926170" target="_blank" rel="noopener noreferrer">0808926170</a>
-</footer>
+<footer>Kongo-Ticket by Technova Solution — Kinshasa, RDC • 0825888889 • 0985924965 • 0808926170</footer>
 
 <script type="module">
 const DG_PIN_DEMO = '7890';
 const DG_TEL_1 = '0825888889';
 
 let supabase = null;
-let calculerSequestre = (revTotal, nbPayes) => {
-  const r = Number(revTotal || 0);
-  const n = Number(nbPayes || 0);
-  return { totalKongoTicket: Math.round(r * 0.125) + n * 1000 };
-};
 let verser30Avant = async () => ({ avant30: 0, apres70: 0 });
 let verser70Apres = async () => ({ apres70: 0 });
 let rembourserAnnulation = async () => ({ rembourses: 0, montantTotal: 0 });
+let validerAchatInvitationDG = null;
+let rejeterAchatInvitationDG = null;
 
-let creerAgentParDG = null;
-let selectionnerControleurPourEvenement = null;
-let retirerControleurPourEvenement = null;
-let basculerActifAgentEffectif = null;
-let genererNumeroOrdreAgent = null;
-let listerAgentsDG = () => [];
-let listerAffectationsControleurs = () => [];
-let lireNotificationsAgent = () => [];
-let cloreEvenementsPasses = () => {};
+let creerAgentParDG = null, selectionnerControleurPourEvenement = null, retirerControleurPourEvenement = null;
+let basculerActifAgentEffectif = null, genererNumeroOrdreAgent = null;
+let listerAgentsDG = () => [], listerAffectationsControleurs = () => [], lireNotificationsAgent = () => [], cloreEvenementsPasses = () => {};
 
-let ALL_EVENTS = [];
-let ALL_PAIEMENTS = [];
-let ALL_BILLETS = [];
-let LIVE_TIMER = null;
-let pendingConfirmAction = null;
+let ALL_EVENTS = [], ALL_PAIEMENTS = [], ALL_BILLETS = [], ALL_PREUVES = [];
+let LIVE_TIMER = null, pendingConfirmAction = null;
 
-function escapeHTML(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function setBanner(type, text) {
-  const el = document.getElementById('dgActionBanner');
-  if (!el) return;
-  el.className = `status ${type}`;
-  el.textContent = text;
-}
+const escapeHTML = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const setBanner = (type, text) => { const el = document.getElementById('dgActionBanner'); if (el) { el.className = `status ${type}`; el.textContent = text; } };
+const estScanne = (b) => Boolean(b.statut === 'scanne' || b.scanne_a);
+const csvEscape = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 
 function waLink(raw) {
   if (!raw) return null;
@@ -537,39 +341,30 @@ function waLink(raw) {
   if (n.length === 9) return 'https://wa.me/243' + n;
   return null;
 }
-
 function telLinkHTML(raw, label) {
   const link = waLink(raw);
-  const safeLabel = escapeHTML(label || raw || '—');
-  if (!link) return safeLabel;
-  return `<a href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">💬 ${safeLabel}</a>`;
+  const safe = escapeHTML(label || raw || '—');
+  return link ? `<a href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">💬 ${safe}</a>` : safe;
 }
-
-function codeSecours(billet) {
-  if (billet.code_secours) return String(billet.code_secours);
-  const digits = String(billet.numero || '0000').replace(/\D/g, '');
-  return (digits.slice(-4) || '0000').padStart(4, '0');
-}
-
-function photoHTML(billet) {
-  const url = billet.photo_url || '';
-  const nom = (billet.nom_invite || '?').trim();
+function codeSecours(b) { return b.code_secours ? String(b.code_secours) : (String(b.numero || '0000').replace(/\D/g, '').slice(-4) || '0000').padStart(4, '0'); }
+function photoHTML(b) {
+  const nom = (b.nom_invite || '?').trim();
   const initial = escapeHTML(nom ? nom.charAt(0).toUpperCase() : '?');
-  if (url) return `<div class="avatar"><img src="${escapeHTML(url)}" alt=""></div>`;
-  return `<div class="avatar">${initial}</div>`;
+  return b.photo_url ? `<div class="avatar"><img src="${escapeHTML(b.photo_url)}" alt=""></div>` : `<div class="avatar">${initial}</div>`;
 }
 
-function estScanne(b) {
-  return Boolean(b.statut === 'scanne' || b.scanne_a);
-}
-
-function csvEscape(v) {
-  return '"' + String(v ?? '').replace(/"/g, '""') + '"';
+async function safeSelect(table, qFn) {
+  if (!supabase) return [];
+  try {
+    let q = supabase.from(table).select('*');
+    if (qFn) q = qFn(q);
+    const { data, error } = await q;
+    return error ? [] : (data || []);
+  } catch (_) { return []; }
 }
 
 function unlockDG() {
-  const pin = document.getElementById('dgPin').value.trim();
-  if (pin !== DG_PIN_DEMO) {
+  if (document.getElementById('dgPin').value.trim() !== DG_PIN_DEMO) {
     document.getElementById('pinMsg').innerHTML = '<div class="status status-err">❌ PIN incorrect</div>';
     return;
   }
@@ -582,785 +377,279 @@ function lockDG() {
   document.getElementById('dashboard').classList.add('hidden');
   document.getElementById('lockScreen').classList.remove('hidden');
   document.getElementById('dgPin').value = '';
-  if (LIVE_TIMER) {
-    clearInterval(LIVE_TIMER);
-    LIVE_TIMER = null;
-    const lbl = document.getElementById('liveAutoLabel');
-    if (lbl) lbl.textContent = 'OFF';
-  }
+  if (LIVE_TIMER) { clearInterval(LIVE_TIMER); LIVE_TIMER = null; document.getElementById('liveAutoLabel').textContent = 'OFF'; }
 }
 
 function showDGTab(id) {
-  document.querySelectorAll('#dgTabs button').forEach((b) => {
-    b.classList.toggle('active', b.dataset.dgTab === id);
-  });
-  ['validation', 'live', 'events', 'sequestre', 'concierge', 'checklist', 'create'].forEach((t) => {
+  document.querySelectorAll('#dgTabs button').forEach((b) => b.classList.toggle('active', b.dataset.dgTab === id));
+  ['validation', 'preuves', 'live', 'events', 'sequestre', 'concierge', 'checklist', 'create'].forEach((t) => {
     document.getElementById('dg-' + t)?.classList.toggle('hidden', t !== id);
   });
   if (id === 'checklist') renderChecklist();
   if (id === 'live') dgLiveRefresh();
   if (id === 'concierge') renderAgentsDGSection();
-}
-
-function mettreAJourApercuNumeroOrdre() {
-  const previewEl = document.getElementById('dgAgentNumeroOrdrePreview');
-  const nomVal = document.getElementById('dgAgentNom')?.value.trim() || '';
-  const typeVal = document.getElementById('dgAgentType')?.value || 'effectif';
-  if (!previewEl) return;
-  if (!nomVal) {
-    previewEl.value = '';
-    return;
-  }
-  if (typeof genererNumeroOrdreAgent === 'function') {
-    previewEl.value = genererNumeroOrdreAgent(nomVal, typeVal, listerAgentsDG());
-  }
-}
-
-function renderAgentsDGSection() {
-  cloreEvenementsPasses();
-  mettreAJourApercuNumeroOrdre();
-  const agents = listerAgentsDG();
-  const affectations = listerAffectationsControleurs();
-  const notifs = lireNotificationsAgent();
-
-  const selectEl = document.getElementById('dgSelectAgentId');
-  if (selectEl) {
-    if (!agents.length) {
-      selectEl.innerHTML = `<option value="">-- Créez d'abord un agent à gauche --</option>`;
-    } else {
-      selectEl.innerHTML = agents.map((ag) => {
-        const numOrdre = ag.numero_ordre || ag.code_pin || '';
-        const etat = ag.type_agent === 'effectif'
-          ? (ag.actif === false ? 'Inactif' : 'Effectif • Actif')
-          : (ag.actif === false ? 'Occasion • Terminé' : 'Occasion');
-        return `<option value="${escapeHTML(ag.id)}">${escapeHTML(ag.nom_complet)} — ${escapeHTML(numOrdre)} (${escapeHTML(etat)})</option>`;
-      }).join('');
-    }
-  }
-
-  const listeBox = document.getElementById('dgListeAgentsBox');
-  if (listeBox) {
-    if (!agents.length) {
-      listeBox.innerHTML = `<p class="small">Aucun agent créé par le DG pour le moment.</p>`;
-    } else {
-      listeBox.innerHTML = agents.map((ag) => {
-        const numOrdre = ag.numero_ordre || ag.code_pin || '';
-        const badgeType = ag.type_agent === 'effectif'
-          ? '<span class="badge badge-ok">Effectif</span>'
-          : '<span class="badge badge-warn">Par occasion</span>';
-        const statutTxt = ag.actif === false ? 'Terminé / Suspendu' : 'Actif';
-        const affs = affectations.filter((af) => af.agent_id === ag.id && af.est_controleur && af.statut === 'actif');
-        const eventsTxt = affs.length
-          ? `Contrôleur actif sur : ${affs.map((a) => a.evenement_nom || a.evenement_id).join(', ')}`
-          : 'Non sélectionné comme contrôleur actif';
-
-        const waUrl = waLink(ag.telephone);
-        const waMsg = encodeURIComponent(
-          `Bonjour ${ag.nom_complet}, votre numéro d'ordre agent Kongo-Ticket est : ${numOrdre}. Utilisez-le pour vous connecter à l'événement désigné.`
-        );
-
-        return `
-          <div class="event-card">
-            <h3>${escapeHTML(ag.nom_complet)} ${badgeType}</h3>
-            <p class="small">${escapeHTML(ag.telephone)} • N° d'ordre : <b>${escapeHTML(numOrdre)}</b> • Statut : <b>${escapeHTML(statutTxt)}</b></p>
-            <p class="small" style="margin-top:4px">${escapeHTML(eventsTxt)}</p>
-            <div class="toolbar">
-              ${waUrl ? `<a href="${escapeHTML(waUrl)}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-inline">💬 Envoyer N° d'ordre</a>` : ''}
-              ${ag.type_agent === 'effectif' ? `<button type="button" class="btn btn-grey btn-inline" data-toggle-agent="${escapeHTML(ag.id)}" data-next-actif="${ag.actif === false ? 'true' : 'false'}">${ag.actif === false ? '✅ Réactiver' : '⏸️ Suspendre'}</button>` : ''}
-              ${affs.map((af) => `<button type="button" class="btn btn-red btn-inline" data-retirer-ev="${escapeHTML(af.evenement_id)}" data-retirer-ag="${escapeHTML(ag.id)}">✖ Retirer (${escapeHTML(af.evenement_nom || af.evenement_id)})</button>`).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      listeBox.querySelectorAll('[data-toggle-agent]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          if (typeof basculerActifAgentEffectif === 'function') {
-            await basculerActifAgentEffectif(supabase, btn.dataset.toggleAgent, btn.dataset.nextActif === 'true');
-            renderAgentsDGSection();
-          }
-        });
-      });
-
-      listeBox.querySelectorAll('[data-retirer-ev]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          if (typeof retirerControleurPourEvenement === 'function') {
-            await retirerControleurPourEvenement(supabase, btn.dataset.retirerEv, btn.dataset.retirerAg);
-            renderAgentsDGSection();
-          }
-        });
-      });
-    }
-  }
-
-  const notifBox = document.getElementById('dgNotificationsBox');
-  if (notifBox) {
-    if (!notifs.length) {
-      notifBox.innerHTML = `<p class="small">Aucune notification de sélection envoyée.</p>`;
-    } else {
-      notifBox.innerHTML = notifs.slice(0, 8).map((n) => `
-        <div class="status status-ok" style="text-align:left;margin-top:6px">
-          ${escapeHTML(n.message)}
-        </div>
-      `).join('');
-    }
-  }
-}
-
-async function handleCreerAgentDG(e) {
-  e.preventDefault();
-  const msgEl = document.getElementById('dgCreerAgentMsg');
-  if (typeof creerAgentParDG !== 'function') {
-    msgEl.innerHTML = `<div class="status status-err">❌ Module agents-dg.js non chargé.</div>`;
-    return;
-  }
-
-  const nomComplet = document.getElementById('dgAgentNom').value.trim();
-  const telephone = document.getElementById('dgAgentTel').value.trim();
-  const typeAgent = document.getElementById('dgAgentType').value;
-  const evenementId = document.getElementById('dgAgentEvenementOccasion').value.trim() || null;
-
-  if (typeAgent === 'occasion' && !evenementId) {
-    msgEl.innerHTML = `<div class="status status-warn">⚠️ Indiquez l'ID de l'événement pour un agent par occasion.</div>`;
-    return;
-  }
-
-  try {
-    const ag = await creerAgentParDG(supabase, {
-      nomComplet,
-      telephone,
-      codePin: '',
-      typeAgent,
-      evenementId
-    });
-    if (evenementId && !document.getElementById('dgSelectEventId').value.trim()) {
-      document.getElementById('dgSelectEventId').value = evenementId;
-    }
-    const numOrdre = ag.numero_ordre || ag.code_pin;
-    msgEl.innerHTML = `<div class="status status-ok">✅ Agent créé : ${escapeHTML(ag.nom_complet)} (${escapeHTML(ag.type_agent === 'effectif' ? 'Effectif' : 'Par occasion')}) • Numéro d'ordre : <b>${escapeHTML(numOrdre)}</b>.</div>`;
-    document.getElementById('dgAgentNom').value = '';
-    document.getElementById('dgAgentTel').value = '';
-    document.getElementById('dgAgentNumeroOrdrePreview').value = '';
-    renderAgentsDGSection();
-  } catch (err) {
-    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err.message)}</div>`;
-  }
-}
-
-async function handleAssignerControleurDG() {
-  const msgEl = document.getElementById('dgAssignMsg');
-  if (typeof selectionnerControleurPourEvenement !== 'function') {
-    msgEl.innerHTML = `<div class="status status-err">❌ Module agents-dg.js non chargé.</div>`;
-    return;
-  }
-
-  const evenementId = document.getElementById('dgSelectEventId').value.trim();
-  const evenementNom = document.getElementById('dgSelectEventNom').value.trim() || 'Événement désigné';
-  const evenementDate = document.getElementById('dgSelectEventDate').value || '';
-  const agentId = document.getElementById('dgSelectAgentId').value;
-
-  try {
-    const aff = await selectionnerControleurPourEvenement(supabase, {
-      evenementId,
-      evenementNom,
-      evenementDate,
-      agentId,
-      estControleur: true
-    });
-    const extraNotif = aff.notifie ? ' • Agent de l’effectif notifié.' : ' • Agent par occasion désigné pour cet événement.';
-    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} (${escapeHTML(aff.numero_ordre || '')}) est sélectionné comme contrôleur pour « ${escapeHTML(evenementNom)} »${escapeHTML(extraNotif)}</div>`;
-    renderAgentsDGSection();
-  } catch (err) {
-    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err.message)}</div>`;
-  }
-}
-
-async function safeSelect(table, queryBuilderFn) {
-  if (!supabase) return [];
-  try {
-    let q = supabase.from(table).select('*');
-    if (queryBuilderFn) q = queryBuilderFn(q);
-    const { data, error } = await q;
-    if (error) return [];
-    return data || [];
-  } catch (_) {
-    return [];
-  }
+  if (id === 'preuves') renderPreuvesDepot();
 }
 
 async function chargerTout() {
   const st = document.getElementById('supabaseStatus');
   if (!supabase) {
-    st.textContent = '⚠️ Mode local / démo actif (supabase.js non connecté)';
-    st.style.color = '#92400E';
-    renderValidation();
-    renderEvents();
-    renderPaiements();
-    renderConcierge([], []);
-    renderAgentsDGSection();
+    st.textContent = '⚠️ Mode local / démo actif';
+    renderValidation(); renderPreuvesDepot(); renderEvents(); renderPaiements(); renderConcierge([], []); renderAgentsDGSection();
     return;
   }
-
   try {
     ALL_EVENTS = await safeSelect('evenements', (q) => q.order('created_at', { ascending: false }).limit(100));
     ALL_BILLETS = await safeSelect('billets', (q) => q.limit(1000));
     ALL_PAIEMENTS = await safeSelect('paiements', (q) => q.order('paye_a', { ascending: false }).limit(50));
-
+    ALL_PREUVES = await safeSelect('achats_invitations_preuves', (q) => q.order('soumis_a', { ascending: false }).limit(50));
     const conciergeA = await safeSelect('demandes_concierge', (q) => q.limit(50));
     const conciergeB = await safeSelect('demandes_concierge_dg', (q) => q.limit(50));
     const agentProposals = await safeSelect('propositions_agents_dg', (q) => q.limit(50));
 
-    st.textContent = `✅ Connecté — ${ALL_EVENTS.length} événements • ${ALL_BILLETS.length} billets • ${ALL_PAIEMENTS.length} paiements`;
+    const preuvesEnAttente = ALL_PREUVES.filter((p) => p.statut === 'en_attente_validation_dg').length;
+    st.textContent = `✅ Connecté — ${ALL_EVENTS.length} événements • ${ALL_BILLETS.length} billets • ${preuvesEnAttente} preuve(s) en attente`;
     st.style.color = '#166534';
 
-    const actifsSequestre = ALL_PAIEMENTS.filter((p) => p.statut === 'sequestre' || p.statut === 'verse_avant');
-    const totalSequestre = actifsSequestre.reduce((s, p) => s + Number(p.montant_billet || p.montant || 0), 0);
-    const revTotal = ALL_PAIEMENTS.filter((p) => p.statut !== 'rembourse').reduce((s, p) => s + Number(p.montant_billet || p.montant || 0), 0);
-    const nbPayes = ALL_PAIEMENTS.filter((p) => p.statut !== 'rembourse').length;
-    const calc = calculerSequestre(revTotal, nbPayes);
+    const actifsSeq = ALL_PAIEMENTS.filter((p) => p.statut === 'sequestre' || p.statut === 'verse_avant');
+    const totalSeq = actifsSeq.reduce((s, p) => s + Number(p.montant_billet || p.montant || 0), 0);
     const scannes = ALL_BILLETS.filter(estScanne).length;
 
     document.getElementById('statEvents').textContent = ALL_EVENTS.length;
-    document.getElementById('statEventsDetail').textContent =
-      `${ALL_EVENTS.filter((e) => e.type === 'public' || e.mode === 'public').length} publics • ${ALL_EVENTS.filter((e) => e.type === 'prive' || e.mode === 'prive').length} privés`;
+    document.getElementById('statEventsDetail').textContent = `${ALL_EVENTS.filter((e) => (e.type || e.mode) === 'public').length} publics • ${ALL_EVENTS.filter((e) => (e.type || e.mode) === 'prive').length} privés`;
     document.getElementById('statBillets').textContent = ALL_BILLETS.length;
     document.getElementById('statBilletsDetail').textContent = `${scannes} scannés • ${ALL_BILLETS.length - scannes} restants`;
-    document.getElementById('statSequestre').textContent = `${totalSequestre.toLocaleString('fr-FR')} CDF`;
-    document.getElementById('statGains').textContent = `${calc.totalKongoTicket.toLocaleString('fr-FR')} CDF`;
+    document.getElementById('statSequestre').textContent = `${totalSeq.toLocaleString('fr-FR')} CDF`;
+    document.getElementById('statPreuves').textContent = String(preuvesEnAttente);
 
     const sel = document.getElementById('liveEventId');
     const current = sel.value;
-    sel.innerHTML = '<option value="">— Choisis un événement —</option>' + ALL_EVENTS.map((e) =>
-      `<option value="${escapeHTML(e.id)}">${escapeHTML(e.nom || 'Sans nom')} — ${escapeHTML(e.date || e.date_evenement || '')}</option>`
-    ).join('');
+    sel.innerHTML = '<option value="">— Choisis un événement —</option>' + ALL_EVENTS.map((e) => `<option value="${escapeHTML(e.id)}">${escapeHTML(e.nom || 'Sans nom')}</option>`).join('');
     if (current) sel.value = current;
 
-    renderValidation();
-    renderEvents();
-    renderPaiements();
-    renderConcierge([...conciergeA, ...conciergeB], agentProposals);
-    renderAgentsDGSection();
+    renderValidation(); renderPreuvesDepot(); renderEvents(); renderPaiements(); renderConcierge([...conciergeA, ...conciergeB], agentProposals); renderAgentsDGSection();
   } catch (e) {
     st.textContent = `❌ Erreur : ${e.message}`;
-    st.style.color = '#991B1B';
   }
+}
+
+function renderPreuvesDepot() {
+  const el = document.getElementById('preuvesDepotList');
+  if (!el) return;
+  if (!ALL_PREUVES.length) {
+    el.innerHTML = '<p class="small">Aucune preuve de dépôt enregistrée pour le moment.</p>';
+    return;
+  }
+  el.innerHTML = ALL_PREUVES.map((p) => {
+    const badge = p.statut === 'valide'
+      ? '<span class="badge badge-ok">✅ VALIDÉ</span>'
+      : p.statut === 'rejete'
+      ? '<span class="badge badge-err">❌ REJETÉ</span>'
+      : '<span class="badge badge-warn">⏳ EN ATTENTE DG</span>';
+    const imgSrc = p.capture_data_url || p.capture_url || '';
+    return `
+      <div class="event-card">
+        <h3>${escapeHTML(p.organisateur_nom || 'Organisateur')} ${badge}</h3>
+        <p class="small">Mode : <b>${escapeHTML(p.mode_depot === 'main_propre' ? 'Main propre' : 'M-Pesa manuel')}</b> • Montant : <b>${escapeHTML(p.montant_declare)} ${escapeHTML(p.devise || 'USD')}</b> • Réf : <b>${escapeHTML(p.reference_depot || '—')}</b></p>
+        <p class="small">Pack : ${escapeHTML(p.pack_nom || '')} (${escapeHTML(p.nb_invitations)} inv.) • Événement : ${escapeHTML(p.evenement_id || 'Non lié')}</p>
+        ${imgSrc ? `<img class="proof-img" src="${escapeHTML(imgSrc)}" alt="Capture dépôt">` : '<p class="small">Aucune capture jointe.</p>'}
+        ${p.dg_note ? `<p class="small" style="margin-top:6px">Note DG : ${escapeHTML(p.dg_note)}</p>` : ''}
+        <div class="row">
+          <button type="button" class="btn btn-green" data-val-preuve="${escapeHTML(p.id)}">✅ Valider &amp; créditer</button>
+          <button type="button" class="btn btn-red" data-rej-preuve="${escapeHTML(p.id)}">❌ Rejeter</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  el.querySelectorAll('[data-val-preuve]').forEach((btn) => btn.addEventListener('click', async () => {
+    if (!supabase || typeof validerAchatInvitationDG !== 'function') return;
+    await validerAchatInvitationDG(supabase, btn.dataset.valPreuve, 'Vérifié et validé par le DG');
+    setBanner('status-ok', '✅ Preuve de dépôt validée et crédit attribué.');
+    chargerTout();
+  }));
+  el.querySelectorAll('[data-rej-preuve]').forEach((btn) => btn.addEventListener('click', async () => {
+    if (!supabase || typeof rejeterAchatInvitationDG !== 'function') return;
+    await rejeterAchatInvitationDG(supabase, btn.dataset.rejPreuve, 'Capture illisible ou référence non trouvée');
+    setBanner('status-warn', '❌ Preuve de dépôt rejetée.');
+    chargerTout();
+  }));
 }
 
 function renderValidation() {
   const el = document.getElementById('validationList');
-  const enAttente = ALL_EVENTS.filter((e) => e.statut === 'en_attente' || e.statut === 'demande' || e.statut === 'nouvelle' || !e.statut);
-  if (enAttente.length === 0) {
-    el.innerHTML = '<p class="small">✅ Aucune demande en attente.</p>';
-    return;
-  }
+  const enAttente = ALL_EVENTS.filter((e) => ['en_attente', 'demande', 'nouvelle'].includes(e.statut) || !e.statut);
+  if (!enAttente.length) { el.innerHTML = '<p class="small">✅ Aucune demande en attente.</p>'; return; }
   el.innerHTML = enAttente.map((ev) => `
     <div class="event-card">
-      <h3>${escapeHTML(ev.nom || ev.organisation_nom || 'Sans nom')} <span class="badge badge-warn">EN ATTENTE</span></h3>
-      <p class="small">${escapeHTML(ev.date || ev.date_evenement || ev.date_souhaitee || '')} • ${escapeHTML(ev.lieu || '')} • ID : ${escapeHTML(ev.id)}</p>
-      <p class="small">Organisateur : ${escapeHTML(ev.organisateur_nom || ev.organisateur || '—')} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
-      <p class="small">Preuves / Notes : ${escapeHTML(ev.preuves || ev.description || ev.annonce || 'Aucune preuve renseignée')}</p>
+      <h3>${escapeHTML(ev.nom || 'Sans nom')} <span class="badge badge-warn">EN ATTENTE</span></h3>
+      <p class="small">${escapeHTML(ev.date || ev.date_evenement || '')} • ${escapeHTML(ev.lieu || '')} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
       <div class="row">
         <button type="button" class="btn btn-green" data-valider-id="${escapeHTML(ev.id)}">✅ Valider</button>
         <button type="button" class="btn btn-red" data-refuser-id="${escapeHTML(ev.id)}">❌ Refuser / Supprimer</button>
       </div>
     </div>
   `).join('');
-
-  el.querySelectorAll('[data-valider-id]').forEach((btn) => {
-    btn.addEventListener('click', () => dgValiderEvent(btn.dataset.validerId));
-  });
-  el.querySelectorAll('[data-refuser-id]').forEach((btn) => {
-    btn.addEventListener('click', () => demanderConfirmation(`Refuser et supprimer l'événement ${btn.dataset.refuserId} ?`, () => dgRefuserEvent(btn.dataset.refuserId)));
-  });
+  el.querySelectorAll('[data-valider-id]').forEach((btn) => btn.addEventListener('click', async () => { await supabase?.from('evenements').update({ statut: 'valide' }).eq('id', btn.dataset.validerId); chargerTout(); }));
+  el.querySelectorAll('[data-refuser-id]').forEach((btn) => btn.addEventListener('click', () => demanderConfirmation(`Supprimer ${btn.dataset.refuserId} ?`, async () => { await supabase?.from('evenements').delete().eq('id', btn.dataset.refuserId); chargerTout(); })));
 }
 
 function renderEvents() {
   const el = document.getElementById('eventsList');
-  if (ALL_EVENTS.length === 0) {
-    el.innerHTML = '<p class="small">Aucun événement enregistré.</p>';
-    return;
-  }
-  el.innerHTML = ALL_EVENTS.map((ev) => {
-    const badge = ev.statut === 'valide'
-      ? '<span class="badge badge-ok">✅ VALIDÉ</span>'
-      : ev.statut === 'refuse'
-      ? '<span class="badge badge-err">❌ REFUSÉ</span>'
-      : '<span class="badge badge-warn">⏳ EN ATTENTE</span>';
-    const billetsEv = ALL_BILLETS.filter((b) => b.evenement_id === ev.id);
-    const entres = billetsEv.filter(estScanne).length;
-    return `
-      <div class="event-card">
-        <h3>${escapeHTML(ev.nom || 'Sans nom')} ${badge}</h3>
-        <p class="small">${escapeHTML(ev.date || ev.date_evenement || '')} • ${escapeHTML(ev.lieu || '')} • ID : ${escapeHTML(ev.id)}</p>
-        <p class="small">Organisateur : ${escapeHTML(ev.organisateur_nom || '—')} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
-        <p class="small">🎟️ ${billetsEv.length} billets • ✅ ${entres} entrés • ⏳ ${billetsEv.length - entres} restants</p>
-        <div class="row">
-          <button type="button" class="btn btn-bleu" data-voir-id="${escapeHTML(ev.id)}">👁️ Voir billets</button>
-          <button type="button" class="btn btn-grey" data-copier-id="${escapeHTML(ev.id)}">📋 Copier ID</button>
-        </div>
+  if (!ALL_EVENTS.length) { el.innerHTML = '<p class="small">Aucun événement.</p>'; return; }
+  el.innerHTML = ALL_EVENTS.map((ev) => `
+    <div class="event-card">
+      <h3>${escapeHTML(ev.nom || 'Sans nom')} <span class="badge ${ev.statut === 'valide' ? 'badge-ok' : 'badge-warn'}">${escapeHTML(ev.statut || 'actif')}</span></h3>
+      <p class="small">${escapeHTML(ev.date || ev.date_evenement || '')} • ${escapeHTML(ev.lieu || '')} • ID : ${escapeHTML(ev.id)}</p>
+      <div class="row">
+        <button type="button" class="btn btn-bleu" data-voir-id="${escapeHTML(ev.id)}">👁️ Voir billets</button>
+        <button type="button" class="btn btn-grey" data-copier-id="${escapeHTML(ev.id)}">📋 Copier ID</button>
       </div>
-    `;
-  }).join('');
-
-  el.querySelectorAll('[data-voir-id]').forEach((btn) => {
-    btn.addEventListener('click', () => dgVoirEvent(btn.dataset.voirId));
-  });
-  el.querySelectorAll('[data-copier-id]').forEach((btn) => {
-    btn.addEventListener('click', () => dgCopierId(btn.dataset.copierId));
-  });
+    </div>
+  `).join('');
+  el.querySelectorAll('[data-voir-id]').forEach((btn) => btn.addEventListener('click', () => dgVoirEvent(btn.dataset.voirId)));
+  el.querySelectorAll('[data-copier-id]').forEach((btn) => btn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(btn.dataset.copierId); setBanner('status-ok', '📋 ID copié'); } catch (_) {} }));
 }
 
 async function dgVoirEvent(id) {
   const ev = ALL_EVENTS.find((e) => e.id === id) || {};
   const detailCard = document.getElementById('eventDetailCard');
   detailCard.classList.remove('hidden');
-  document.getElementById('eventDetail').innerHTML = `
-    <p>
-      <b>${escapeHTML(ev.nom || 'Événement')}</b><br>
-      ${escapeHTML(ev.date || ev.date_evenement || '')} • ${escapeHTML(ev.lieu || '')}<br>
-      ID : ${escapeHTML(id)}<br>
-      Organisateur : ${escapeHTML(ev.organisateur_nom || '—')} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}
-    </p>
-    <button type="button" class="btn btn-grey btn-inline" id="btnExportSingleEvent">⬇️ Exporter cet événement (CSV)</button>
-  `;
-  document.getElementById('btnExportSingleEvent')?.addEventListener('click', () => dgExportEvent(id));
-
-  const billets = supabase
-    ? await safeSelect('billets', (q) => q.eq('evenement_id', id).limit(500))
-    : ALL_BILLETS.filter((b) => b.evenement_id === id);
-  const pays = supabase
-    ? await safeSelect('paiements', (q) => q.eq('evenement_id', id).limit(100))
-    : ALL_PAIEMENTS.filter((p) => p.evenement_id === id);
-
-  const totalPaye = pays.filter((p) => p.statut !== 'rembourse').reduce((s, p) => s + Number(p.montant_total || p.montant || 0), 0);
-
-  document.getElementById('eventBillets').innerHTML = `
-    <hr style="margin:14px 0;border:0;border-top:1px solid var(--bordure)">
-    <p><b>Billets :</b> ${billets.length} • Scannés : ${billets.filter(estScanne).length} • Restants : ${billets.filter((b) => !estScanne(b)).length}</p>
-    <p><b>Total encaissé :</b> ${totalPaye.toLocaleString('fr-FR')} CDF</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Photo</th><th>Numéro</th><th>Nom</th><th>Code secours</th><th>Scanné</th></tr></thead>
-        <tbody>
-          ${billets.slice(0, 200).map((b) => `
-            <tr>
-              <td>${photoHTML(b)}</td>
-              <td>${escapeHTML(b.numero)}</td>
-              <td>${escapeHTML(b.nom_invite || '')}</td>
-              <td><b>${escapeHTML(codeSecours(b))}</b></td>
-              <td>${estScanne(b) ? '✅' : '—'}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
+  document.getElementById('eventDetail').innerHTML = `<p><b>${escapeHTML(ev.nom || 'Événement')}</b> • ID : ${escapeHTML(id)}</p>`;
+  const billets = supabase ? await safeSelect('billets', (q) => q.eq('evenement_id', id).limit(500)) : ALL_BILLETS.filter((b) => b.evenement_id === id);
+  document.getElementById('eventBillets').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Numéro</th><th>Nom</th><th>Secours</th><th>Scanné</th></tr></thead><tbody>${billets.slice(0, 200).map((b) => `<tr><td>${photoHTML(b)}</td><td>${escapeHTML(b.numero)}</td><td>${escapeHTML(b.nom_invite || '')}</td><td><b>${escapeHTML(codeSecours(b))}</b></td><td>${estScanne(b) ? '✅' : '—'}</td></tr>`).join('')}</tbody></table></div>`;
   document.getElementById('versementEventId').value = id;
   document.getElementById('dgSelectEventId').value = id;
-  if (ev.nom) document.getElementById('dgSelectEventNom').value = ev.nom;
-  const liveSel = document.getElementById('liveEventId');
-  if (liveSel) liveSel.value = id;
-  detailCard.scrollIntoView({ behavior: 'smooth' });
 }
 
 async function dgLiveRefresh() {
   const id = document.getElementById('liveEventId').value;
-  const box = document.getElementById('liveBox');
-  const listEl = document.getElementById('liveList');
-  if (!id) {
-    box.innerHTML = '<p class="small">Choisis un événement pour voir le live.</p>';
-    listEl.innerHTML = '';
-    return;
-  }
-  box.innerHTML = '<p class="small">⏳ Actualisation...</p>';
-  try {
-    const list = supabase
-      ? await safeSelect('billets', (q) => q.eq('evenement_id', id).limit(1000))
-      : ALL_BILLETS.filter((b) => b.evenement_id === id);
-
-    const entres = list.filter(estScanne).length;
-    const total = list.length;
-    const pct = total ? Math.round((entres / total) * 100) : 0;
-    const ev = ALL_EVENTS.find((e) => e.id === id);
-
-    box.innerHTML = `
-      <h3>${escapeHTML(ev ? ev.nom : '')}</h3>
-      <p class="small">Mis à jour : ${new Date().toLocaleTimeString('fr-FR')} • Contact DG : ${DG_TEL_1}</p>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:10px">
-        <div class="card" style="margin:0;text-align:center"><div class="small">✅ ENTRÉS</div><div class="big" style="color:#15803D">${entres}</div></div>
-        <div class="card" style="margin:0;text-align:center"><div class="small">⏳ RESTANTS</div><div class="big">${total - entres}</div></div>
-        <div class="card" style="margin:0;text-align:center"><div class="small">🎟️ TOTAL</div><div class="big">${total}</div></div>
-      </div>
-      <div class="progress"><div style="width:${pct}%"></div></div>
-      <p class="small">${pct}% entrés</p>
-    `;
-
-    const derniers = [...list].filter(estScanne).slice(-10).reverse();
-    listEl.innerHTML = '<h3 style="margin-top:14px">🕐 Derniers entrés</h3>' + (derniers.length
-      ? derniers.map((b) => `
-          <div class="check-item">
-            ${photoHTML(b)}
-            <div>
-              <b>${escapeHTML(b.nom_invite || '')}</b><br>
-              <span class="small">${escapeHTML(b.numero)} • Code secours ${escapeHTML(codeSecours(b))}</span>
-            </div>
-          </div>
-        `).join('')
-      : '<p class="small">Aucune entrée enregistrée pour le moment.</p>');
-  } catch (e) {
-    box.innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
-  }
-}
-
-function dgLiveToggleAuto() {
-  if (LIVE_TIMER) {
-    clearInterval(LIVE_TIMER);
-    LIVE_TIMER = null;
-    document.getElementById('liveAutoLabel').textContent = 'OFF';
-  } else {
-    LIVE_TIMER = setInterval(dgLiveRefresh, 30000);
-    document.getElementById('liveAutoLabel').textContent = 'ON — 30s';
-    dgLiveRefresh();
-  }
-}
-
-const CHECKLIST = [
-  '2h avant : Agent arrivé, téléphone chargé à 100%, batterie externe + câble prêts',
-  '2h avant : Liste secours / codes secours prête',
-  '1h avant : Test scan effectué (VALIDE / DÉJÀ SCANNÉ / FAUX)',
-  'Ouverture : 1 poste = 1 agent.',
-  'À chaque scan : vérifier le résultat à l\'écran (VERT = entrée, ORANGE/ROUGE = blocage + appel DG).',
-  'Aucune exception à la porte sans validation DG.',
-  'Point régulier toutes les 30 min avec la coordination.',
-  'Clôture : synchroniser les scans puis effacer le code secret local.'
-];
-
-function renderChecklist() {
-  const el = document.getElementById('checklistBox');
-  const saved = JSON.parse(localStorage.getItem('kt_checklist') || '[]');
-  el.innerHTML = CHECKLIST.map((t, i) => `
-    <label class="check-item">
-      <input type="checkbox" ${saved.includes(i) ? 'checked' : ''} data-check-idx="${i}">
-      <span>${escapeHTML(t)}</span>
-    </label>
-  `).join('');
-
-  el.querySelectorAll('input[type="checkbox"]').forEach((box) => {
-    box.addEventListener('change', dgChecklistSave);
-  });
-}
-
-function dgChecklistSave() {
-  const boxes = document.querySelectorAll('#checklistBox input[type=checkbox]');
-  const checked = [...boxes].map((b, i) => (b.checked ? i : -1)).filter((i) => i >= 0);
-  localStorage.setItem('kt_checklist', JSON.stringify(checked));
-}
-
-function dgChecklistReset() {
-  localStorage.removeItem('kt_checklist');
-  renderChecklist();
-}
-
-function dgExportCSV() {
-  if (!ALL_BILLETS.length) {
-    setBanner('status-warn', '⚠️ Aucun billet à exporter. Clique d\'abord sur Actualiser tout.');
-    return;
-  }
-  const rows = [['evenement_id', 'numero', 'nom', 'telephone', 'statut', 'scanne', 'code_secours', 'signature']];
-  ALL_BILLETS.forEach((b) => rows.push([
-    b.evenement_id || '', b.numero || '', b.nom_invite || '', b.telephone || '',
-    b.statut || '', estScanne(b) ? 'OUI' : 'NON', codeSecours(b), b.signature || ''
-  ]));
-  const csv = rows.map((r) => r.map(csvEscape).join(';')).join('\n');
-  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `kongoticket-billets-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function dgExportEvent(id) {
-  const list = ALL_BILLETS.filter((b) => b.evenement_id === id);
-  if (!list.length) {
-    setBanner('status-warn', '⚠️ Aucun billet trouvé pour cet événement.');
-    return;
-  }
-  const rows = [['numero', 'nom', 'telephone', 'statut', 'scanne', 'code_secours', 'signature']];
-  list.forEach((b) => rows.push([
-    b.numero || '', b.nom_invite || '', b.telephone || '',
-    b.statut || '', estScanne(b) ? 'OUI' : 'NON', codeSecours(b), b.signature || ''
-  ]));
-  const csv = rows.map((r) => r.map(csvEscape).join(';')).join('\n');
-  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `kongoticket-${id.slice(0, 8)}.csv`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (!id) return;
+  const list = supabase ? await safeSelect('billets', (q) => q.eq('evenement_id', id).limit(1000)) : ALL_BILLETS.filter((b) => b.evenement_id === id);
+  const entres = list.filter(estScanne).length;
+  const pct = list.length ? Math.round((entres / list.length) * 100) : 0;
+  document.getElementById('liveBox').innerHTML = `<p>✅ ${entres} / ${list.length} entrés (${pct}%) • DG : ${DG_TEL_1}</p><div class="progress"><div style="width:${pct}%"></div></div>`;
 }
 
 function renderPaiements() {
   const el = document.getElementById('paiementsList');
-  if (ALL_PAIEMENTS.length === 0) {
-    el.innerHTML = '<p class="small">Aucun paiement enregistré.</p>';
-    return;
-  }
-  el.innerHTML = `
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Montant</th><th>Opérateur</th><th>Numéro</th><th>Statut</th><th>Événement</th></tr></thead>
-        <tbody>
-          ${ALL_PAIEMENTS.map((p) => `
-            <tr>
-              <td>${Number(p.montant_total || p.montant || 0).toLocaleString('fr-FR')} CDF</td>
-              <td>${escapeHTML(p.operateur || '')}</td>
-              <td>${telLinkHTML(p.numero_payeur || p.numero_tel || p.telephone, p.numero_payeur || p.numero_tel || p.telephone)}</td>
-              <td>${escapeHTML(p.statut || '')}</td>
-              <td style="font-size:11px">${escapeHTML(p.evenement_id || '')}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
+  if (!ALL_PAIEMENTS.length) { el.innerHTML = '<p class="small">Aucun paiement.</p>'; return; }
+  el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Montant</th><th>Opérateur</th><th>Statut</th></tr></thead><tbody>${ALL_PAIEMENTS.map((p) => `<tr><td>${Number(p.montant_total || p.montant || 0).toLocaleString('fr-FR')} CDF</td><td>${escapeHTML(p.operateur || '')}</td><td>${escapeHTML(p.statut || '')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function renderConcierge(list, agentProposals = []) {
   const el = document.getElementById('conciergeList');
-  if (!list.length) {
-    el.innerHTML = '<p class="small">Aucune demande Concierge.</p>';
-  } else {
-    el.innerHTML = list.map((d) => {
-      const texteListe = d.liste_texte || (Array.isArray(d.invites) ? d.invites.map((i) => `${i.nom} (${i.telephone})`).join('\n') : '');
-      return `
-        <div class="event-card">
-          <h3>Concierge — ${escapeHTML(d.organisateur_nom || d.evenement_nom || '—')} <span class="badge ${d.statut === 'termine' ? 'badge-ok' : 'badge-warn'}">${escapeHTML(d.statut || 'en_attente')}</span></h3>
-          <p class="small">Événement : ${escapeHTML(d.evenement_id || d.evenement_nom || '—')} • ${escapeHTML(d.nb_invites ?? '—')} invités • ${escapeHTML(d.prix ?? 20)}$</p>
-          <p class="small">Organisateur : ${telLinkHTML(d.organisateur_tel, d.organisateur_tel)}</p>
-          <p class="small" style="white-space:pre-line;background:#F8FAFC;padding:10px;border-radius:10px;margin-top:8px">${escapeHTML(String(texteListe).slice(0, 500))}</p>
-          <div class="row">
-            <button type="button" class="btn btn-orange" data-conc-id="${escapeHTML(d.id)}" data-conc-st="en_cours">▶️ En cours</button>
-            <button type="button" class="btn btn-green" data-conc-id="${escapeHTML(d.id)}" data-conc-st="termine">✅ Terminé</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    el.querySelectorAll('[data-conc-id]').forEach((btn) => {
-      btn.addEventListener('click', () => dgConciergeStatut(btn.dataset.concId, btn.dataset.concSt));
-    });
-  }
-
-  const propEl = document.getElementById('agentProposalsList');
-  if (!propEl) return;
-  if (!agentProposals.length) {
-    propEl.innerHTML = '<p class="small">Aucune proposition d\'agent enregistrée.</p>';
-    return;
-  }
-  propEl.innerHTML = agentProposals.map((p) => `
-    <div class="event-card">
-      <h3>${escapeHTML(p.nom_personne || '—')} <span class="badge badge-warn">À FAÇONNER</span></h3>
-      <p class="small">Téléphone : ${telLinkHTML(p.telephone, p.telephone)} • Événement : ${escapeHTML(p.evenement_nom || p.evenement_id || '—')}</p>
-    </div>
-  `).join('');
+  el.innerHTML = list.length ? list.map((d) => `<div class="event-card"><h3>Concierge — ${escapeHTML(d.organisateur_nom || '—')}</h3><p class="small">${escapeHTML(d.statut || 'en_attente')}</p></div>`).join('') : '<p class="small">Aucune demande Concierge.</p>';
+  document.getElementById('agentProposalsList').innerHTML = agentProposals.length ? agentProposals.map((p) => `<div class="event-card"><h3>${escapeHTML(p.nom_personne || '—')}</h3></div>`).join('') : '<p class="small">Aucune proposition.</p>';
 }
 
-function demanderConfirmation(message, actionFn) {
-  pendingConfirmAction = actionFn;
+function mettreAJourApercuNumeroOrdre() {
+  const previewEl = document.getElementById('dgAgentNumeroOrdrePreview');
+  const nomVal = document.getElementById('dgAgentNom')?.value.trim() || '';
+  const typeVal = document.getElementById('dgAgentType')?.value || 'effectif';
+  if (previewEl && typeof genererNumeroOrdreAgent === 'function') previewEl.value = nomVal ? genererNumeroOrdreAgent(nomVal, typeVal, listerAgentsDG()) : '';
+}
+
+function renderAgentsDGSection() {
+  cloreEvenementsPasses();
+  mettreAJourApercuNumeroOrdre();
+  const agents = listerAgentsDG();
+  const sel = document.getElementById('dgSelectAgentId');
+  if (sel) sel.innerHTML = agents.length ? agents.map((a) => `<option value="${escapeHTML(a.id)}">${escapeHTML(a.nom_complet)} — ${escapeHTML(a.numero_ordre || a.code_pin || '')}</option>`).join('') : '<option value="">-- Créez d\'abord un agent --</option>';
+  document.getElementById('dgListeAgentsBox').innerHTML = agents.length ? agents.map((a) => `<div class="event-card"><h3>${escapeHTML(a.nom_complet)}</h3><p class="small">${escapeHTML(a.numero_ordre || a.code_pin || '')}</p></div>`).join('') : '<p class="small">Aucun agent créé.</p>';
+}
+
+const CHECKLIST = ['2h avant : Agent arrivé, téléphone chargé', '1h avant : Test scan effectué', 'Clôture : synchroniser les scans'];
+function renderChecklist() {
+  const saved = JSON.parse(localStorage.getItem('kt_checklist') || '[]');
+  document.getElementById('checklistBox').innerHTML = CHECKLIST.map((t, i) => `<label class="check-item"><input type="checkbox" ${saved.includes(i) ? 'checked' : ''} data-idx="${i}"><span>${escapeHTML(t)}</span></label>`).join('');
+}
+
+function demanderConfirmation(msg, fn) {
+  pendingConfirmAction = fn;
   const el = document.getElementById('dgActionBanner');
-  if (!el) return;
   el.className = 'status status-warn';
-  el.innerHTML = `
-    <div>${escapeHTML(message)}</div>
-    <div class="toolbar" style="justify-content:center">
-      <button type="button" class="btn btn-red btn-inline" id="btnConfirmActionYes">Confirmer</button>
-      <button type="button" class="btn btn-grey btn-inline" id="btnConfirmActionNo">Annuler</button>
-    </div>
-  `;
-  document.getElementById('btnConfirmActionYes')?.addEventListener('click', () => {
-    const fn = pendingConfirmAction;
-    pendingConfirmAction = null;
-    el.className = '';
-    el.innerHTML = '';
-    if (fn) fn();
-  });
-  document.getElementById('btnConfirmActionNo')?.addEventListener('click', () => {
-    pendingConfirmAction = null;
-    el.className = '';
-    el.innerHTML = '';
-  });
+  el.innerHTML = `<div>${escapeHTML(msg)}</div><div class="toolbar" style="justify-content:center"><button type="button" class="btn btn-red btn-inline" id="btnConfirmYes">Confirmer</button><button type="button" class="btn btn-grey btn-inline" id="btnConfirmNo">Annuler</button></div>`;
+  document.getElementById('btnConfirmYes')?.addEventListener('click', () => { const f = pendingConfirmAction; pendingConfirmAction = null; el.className = ''; el.innerHTML = ''; if (f) f(); });
+  document.getElementById('btnConfirmNo')?.addEventListener('click', () => { pendingConfirmAction = null; el.className = ''; el.innerHTML = ''; });
 }
 
-async function dgValiderEvent(id) {
+document.getElementById('btnUnlockDG')?.addEventListener('click', unlockDG);
+document.getElementById('dgPin')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlockDG(); });
+document.getElementById('btnRefreshAll')?.addEventListener('click', chargerTout);
+document.getElementById('btnLockDG')?.addEventListener('click', lockDG);
+document.getElementById('btnExportCsv')?.addEventListener('click', () => {
+  if (!ALL_BILLETS.length) return;
+  const rows = [['evenement_id', 'numero', 'nom', 'statut', 'scanne']].concat(ALL_BILLETS.map((b) => [b.evenement_id || '', b.numero || '', b.nom_invite || '', b.statut || '', estScanne(b) ? 'OUI' : 'NON']));
+  const blob = new Blob(['\ufeff' + rows.map((r) => r.map(csvEscape).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kongoticket-billets.csv'; a.click();
+});
+document.querySelectorAll('#dgTabs button[data-dg-tab]').forEach((b) => b.addEventListener('click', () => showDGTab(b.dataset.dgTab)));
+document.getElementById('dgAgentNom')?.addEventListener('input', mettreAJourApercuNumeroOrdre);
+document.getElementById('dgAgentType')?.addEventListener('change', mettreAJourApercuNumeroOrdre);
+document.getElementById('formCreerAgentDG')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (typeof creerAgentParDG !== 'function') return;
+  const ag = await creerAgentParDG(supabase, {
+    nomComplet: document.getElementById('dgAgentNom').value.trim(),
+    telephone: document.getElementById('dgAgentTel').value.trim(),
+    typeAgent: document.getElementById('dgAgentType').value,
+    evenementId: document.getElementById('dgAgentEvenementOccasion').value.trim() || null
+  });
+  document.getElementById('dgCreerAgentMsg').innerHTML = `<div class="status status-ok">✅ Agent créé : ${escapeHTML(ag.numero_ordre || ag.code_pin)}</div>`;
+  renderAgentsDGSection();
+});
+document.getElementById('btnAssignerControleurDG')?.addEventListener('click', async () => {
+  if (typeof selectionnerControleurPourEvenement !== 'function') return;
+  const aff = await selectionnerControleurPourEvenement(supabase, {
+    evenementId: document.getElementById('dgSelectEventId').value.trim(),
+    evenementNom: document.getElementById('dgSelectEventNom').value.trim() || 'Événement',
+    evenementDate: document.getElementById('dgSelectEventDate').value || '',
+    agentId: document.getElementById('dgSelectAgentId').value,
+    estControleur: true
+  });
+  document.getElementById('dgAssignMsg').innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} désigné contrôleur.</div>`;
+  renderAgentsDGSection();
+});
+document.getElementById('btnLiveRefresh')?.addEventListener('click', dgLiveRefresh);
+document.getElementById('btnLiveToggleAuto')?.addEventListener('click', () => {
+  if (LIVE_TIMER) { clearInterval(LIVE_TIMER); LIVE_TIMER = null; document.getElementById('liveAutoLabel').textContent = 'OFF'; }
+  else { LIVE_TIMER = setInterval(dgLiveRefresh, 30000); document.getElementById('liveAutoLabel').textContent = 'ON — 30s'; dgLiveRefresh(); }
+});
+document.getElementById('btnVerserAvant')?.addEventListener('click', async () => { const c = await verser30Avant(supabase, document.getElementById('versementEventId').value.trim()); document.getElementById('versementMsg').innerHTML = `<div class="status status-ok">✅ 30% versé : ${c.avant30.toLocaleString('fr-FR')} CDF</div>`; chargerTout(); });
+document.getElementById('btnVerserApres')?.addEventListener('click', async () => { const c = await verser70Apres(supabase, document.getElementById('versementEventId').value.trim()); document.getElementById('versementMsg').innerHTML = `<div class="status status-ok">✅ 70% versé : ${c.apres70.toLocaleString('fr-FR')} CDF</div>`; chargerTout(); });
+document.getElementById('btnRembourser')?.addEventListener('click', () => demanderConfirmation('Confirmer le remboursement ?', async () => { const r = await rembourserAnnulation(supabase, document.getElementById('versementEventId').value.trim()); document.getElementById('versementMsg').innerHTML = `<div class="status status-ok">✅ ${r.rembourses} remboursé(s)</div>`; chargerTout(); }));
+document.getElementById('btnPrintChecklist')?.addEventListener('click', () => window.print());
+document.getElementById('btnResetChecklist')?.addEventListener('click', () => { localStorage.removeItem('kt_checklist'); renderChecklist(); });
+document.getElementById('btnCreerEvent')?.addEventListener('click', async () => {
   if (!supabase) return;
-  const { error } = await supabase.from('evenements').update({ statut: 'valide' }).eq('id', id);
-  if (error) { setBanner('status-err', '❌ Erreur : ' + error.message); return; }
-  setBanner('status-ok', '✅ Événement validé.');
+  const { data } = await supabase.from('evenements').insert([{ nom: document.getElementById('newNom').value.trim(), type: document.getElementById('newType').value, date: document.getElementById('newDate').value, lieu: document.getElementById('newLieu').value, statut: 'valide' }]).select().single();
+  document.getElementById('createMsg').innerHTML = `<div class="status status-ok">✅ Créé — ID : <b>${escapeHTML(data?.id || '')}</b></div>`;
   chargerTout();
-}
+});
 
-async function dgRefuserEvent(id) {
-  if (!supabase) return;
-  const { error } = await supabase.from('evenements').delete().eq('id', id);
-  if (error) { setBanner('status-err', '❌ Erreur : ' + error.message); return; }
-  setBanner('status-ok', '✅ Événement supprimé.');
-  chargerTout();
-}
-
-async function dgCopierId(id) {
-  try {
-    await navigator.clipboard.writeText(id);
-    setBanner('status-ok', '📋 ID copié : ' + id);
-  } catch (_) {
-    setBanner('status-warn', 'ID : ' + id);
-  }
-}
-
-async function dgConciergeStatut(id, statut) {
-  if (!supabase) return;
-  const { error } = await supabase.from('demandes_concierge').update({ statut }).eq('id', id);
-  if (error) { setBanner('status-err', '❌ Erreur : ' + error.message); return; }
-  setBanner('status-ok', `✅ Statut Concierge mis à jour : ${statut}`);
-  chargerTout();
-}
-
-async function dgCreerEvent() {
-  const nom = document.getElementById('newNom').value.trim();
-  if (!nom) {
-    document.getElementById('createMsg').innerHTML = '<div class="status status-err">❌ Renseigne un nom d\'événement</div>';
-    return;
-  }
-  if (!supabase) {
-    document.getElementById('createMsg').innerHTML = '<div class="status status-warn">⚠️ Supabase non connecté</div>';
-    return;
-  }
-  const payload = {
-    nom,
-    type: document.getElementById('newType').value,
-    date: document.getElementById('newDate').value,
-    lieu: document.getElementById('newLieu').value,
-    organisateur_nom: document.getElementById('newOrgNom').value,
-    organisateur_tel: document.getElementById('newOrgTel').value,
-    description: `${document.getElementById('newPrix').value || ''} | Preuves : ${document.getElementById('newPreuves').value || ''}`,
-    statut: 'valide'
-  };
-  const { data, error } = await supabase.from('evenements').insert([payload]).select().single();
-  if (error) {
-    document.getElementById('createMsg').innerHTML = `<div class="status status-err">❌ ${escapeHTML(error.message)}</div>`;
-    return;
-  }
-  document.getElementById('createMsg').innerHTML = `<div class="status status-ok">✅ Événement créé — ID : <b>${escapeHTML(data.id)}</b></div>`;
-  chargerTout();
-}
-
-async function dgVerserAvant() {
-  const id = document.getElementById('versementEventId').value.trim();
-  if (!id) {
-    document.getElementById('versementMsg').innerHTML = '<div class="status status-err">❌ Colle l\'ID événement</div>';
-    return;
-  }
-  try {
-    const c = await verser30Avant(supabase, id);
-    document.getElementById('versementMsg').innerHTML = `<div class="status status-ok">✅ 30% versé : ${c.avant30.toLocaleString('fr-FR')} CDF (reste ${c.apres70.toLocaleString('fr-FR')} CDF).</div>`;
-    chargerTout();
-  } catch (e) {
-    document.getElementById('versementMsg').innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
-  }
-}
-
-async function dgVerserApres() {
-  const id = document.getElementById('versementEventId').value.trim();
-  if (!id) {
-    document.getElementById('versementMsg').innerHTML = '<div class="status status-err">❌ Colle l\'ID événement</div>';
-    return;
-  }
-  try {
-    const c = await verser70Apres(supabase, id);
-    document.getElementById('versementMsg').innerHTML = `<div class="status status-ok">✅ 70% versé : ${c.apres70.toLocaleString('fr-FR')} CDF.</div>`;
-    chargerTout();
-  } catch (e) {
-    document.getElementById('versementMsg').innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
-  }
-}
-
-async function dgRembourser() {
-  const id = document.getElementById('versementEventId').value.trim();
-  if (!id) {
-    document.getElementById('versementMsg').innerHTML = '<div class="status status-err">❌ Colle l\'ID événement</div>';
-    return;
-  }
-  demanderConfirmation('Confirmer le remboursement de tous les paiements liés à cet événement ?', async () => {
-    try {
-      const r = await rembourserAnnulation(supabase, id);
-      document.getElementById('versementMsg').innerHTML = `<div class="status status-ok">✅ ${r.rembourses} paiements marqués remboursés (${r.montantTotal.toLocaleString('fr-FR')} CDF).</div>`;
-      chargerTout();
-    } catch (e) {
-      document.getElementById('versementMsg').innerHTML = `<div class="status status-err">❌ ${escapeHTML(e.message)}</div>`;
-    }
-  });
-}
-
-function bindDGEventListeners() {
-  document.getElementById('btnUnlockDG')?.addEventListener('click', unlockDG);
-  document.getElementById('dgPin')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') unlockDG();
-  });
-
-  document.getElementById('btnRefreshAll')?.addEventListener('click', chargerTout);
-  document.getElementById('btnLockDG')?.addEventListener('click', lockDG);
-  document.getElementById('btnExportCsv')?.addEventListener('click', dgExportCSV);
-
-  document.querySelectorAll('#dgTabs button[data-dg-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => showDGTab(btn.dataset.dgTab));
-  });
-
-  document.getElementById('dgAgentNom')?.addEventListener('input', mettreAJourApercuNumeroOrdre);
-  document.getElementById('dgAgentType')?.addEventListener('change', mettreAJourApercuNumeroOrdre);
-  document.getElementById('formCreerAgentDG')?.addEventListener('submit', handleCreerAgentDG);
-  document.getElementById('btnAssignerControleurDG')?.addEventListener('click', handleAssignerControleurDG);
-
-  document.getElementById('liveEventId')?.addEventListener('change', dgLiveRefresh);
-  document.getElementById('btnLiveRefresh')?.addEventListener('click', dgLiveRefresh);
-  document.getElementById('btnLiveToggleAuto')?.addEventListener('click', dgLiveToggleAuto);
-
-  document.getElementById('btnVerserAvant')?.addEventListener('click', dgVerserAvant);
-  document.getElementById('btnVerserApres')?.addEventListener('click', dgVerserApres);
-  document.getElementById('btnRembourser')?.addEventListener('click', dgRembourser);
-
-  document.getElementById('btnPrintChecklist')?.addEventListener('click', () => window.print());
-  document.getElementById('btnResetChecklist')?.addEventListener('click', dgChecklistReset);
-  document.getElementById('btnCreerEvent')?.addEventListener('click', dgCreerEvent);
-}
-
-bindDGEventListeners();
 renderAgentsDGSection();
-
 (async () => {
+  try { const sb = await import('./supabase.js'); supabase = sb.supabase ?? supabase; } catch (_) {}
   try {
-    const sbMod = await import('./supabase.js');
-    supabase = sbMod.supabase ?? supabase;
+    const pay = await import('./paiements.js');
+    verser30Avant = pay.verser30Avant ?? verser30Avant;
+    verser70Apres = pay.verser70Apres ?? verser70Apres;
+    rembourserAnnulation = pay.rembourserAnnulation ?? rembourserAnnulation;
+    validerAchatInvitationDG = pay.validerAchatInvitationDG ?? validerAchatInvitationDG;
+    rejeterAchatInvitationDG = pay.rejeterAchatInvitationDG ?? rejeterAchatInvitationDG;
   } catch (_) {}
   try {
-    const payMod = await import('./paiements.js');
-    calculerSequestre = payMod.calculerSequestre ?? calculerSequestre;
-    verser30Avant = payMod.verser30Avant ?? verser30Avant;
-    verser70Apres = payMod.verser70Apres ?? verser70Apres;
-    rembourserAnnulation = payMod.rembourserAnnulation ?? rembourserAnnulation;
-  } catch (_) {}
-  try {
-    const agMod = await import('./agents-dg.js');
-    creerAgentParDG = agMod.creerAgentParDG ?? creerAgentParDG;
-    selectionnerControleurPourEvenement = agMod.selectionnerControleurPourEvenement ?? selectionnerControleurPourEvenement;
-    retirerControleurPourEvenement = agMod.retirerControleurPourEvenement ?? retirerControleurPourEvenement;
-    basculerActifAgentEffectif = agMod.basculerActifAgentEffectif ?? basculerActifAgentEffectif;
-    genererNumeroOrdreAgent = agMod.genererNumeroOrdreAgent ?? genererNumeroOrdreAgent;
-    listerAgentsDG = agMod.listerAgentsDG ?? listerAgentsDG;
-    listerAffectationsControleurs = agMod.listerAffectationsControleurs ?? listerAffectationsControleurs;
-    lireNotificationsAgent = agMod.lireNotificationsAgent ?? lireNotificationsAgent;
-    cloreEvenementsPasses = agMod.cloreEvenementsPasses ?? cloreEvenementsPasses;
+    const ag = await import('./agents-dg.js');
+    creerAgentParDG = ag.creerAgentParDG ?? creerAgentParDG;
+    selectionnerControleurPourEvenement = ag.selectionnerControleurPourEvenement ?? selectionnerControleurPourEvenement;
+    retirerControleurPourEvenement = ag.retirerControleurPourEvenement ?? retirerControleurPourEvenement;
+    basculerActifAgentEffectif = ag.basculerActifAgentEffectif ?? basculerActifAgentEffectif;
+    genererNumeroOrdreAgent = ag.genererNumeroOrdreAgent ?? genererNumeroOrdreAgent;
+    listerAgentsDG = ag.listerAgentsDG ?? listerAgentsDG;
+    listerAffectationsControleurs = ag.listerAffectationsControleurs ?? listerAffectationsControleurs;
+    lireNotificationsAgent = ag.lireNotificationsAgent ?? lireNotificationsAgent;
+    cloreEvenementsPasses = ag.cloreEvenementsPasses ?? cloreEvenementsPasses;
     renderAgentsDGSection();
   } catch (_) {}
 })();
