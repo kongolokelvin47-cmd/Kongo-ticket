@@ -1,6 +1,6 @@
 // ============================================
-// Kongo-Ticket - Brique 3 Bis - Carte Billet QR (PNG & PDF HD)
-// À placer à la racine sous le nom : billet-visuel.js
+// Kongo-Ticket — Carte Billet QR (PNG & PDF HD)
+// Zéro damier de secours : vrai QR uniquement
 // ============================================
 
 import { contenuQR } from './qr-sign.js';
@@ -8,27 +8,68 @@ import { contenuQR } from './qr-sign.js';
 let QRCodeLib = null;
 let jsPDFLib = null;
 
-async function chargerLibs() {
-  if (!QRCodeLib) {
-    if (typeof window !== 'undefined' && window.QRCode) {
+async function chargerScriptGlobal(src, checkFn) {
+  if (typeof document === 'undefined') return false;
+  const exist = document.querySelector(`script[src="${src}"]`);
+  if (exist && checkFn()) return true;
+
+  return new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve(Boolean(checkFn()));
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}
+
+async function chargerQRCodeLib() {
+  if (QRCodeLib && typeof QRCodeLib.toCanvas === 'function') return QRCodeLib;
+  if (typeof window !== 'undefined' && window.QRCode && typeof window.QRCode.toCanvas === 'function') {
+    QRCodeLib = window.QRCode;
+    return QRCodeLib;
+  }
+
+  const sources = [
+    './vendor/qrcode.min.js',
+    './qrcode.min.js',
+    'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js'
+  ];
+
+  for (const src of sources) {
+    const ok = await chargerScriptGlobal(
+      src,
+      () => Boolean(window.QRCode && typeof window.QRCode.toCanvas === 'function')
+    );
+    if (ok) {
       QRCodeLib = window.QRCode;
-    } else {
-      try {
-        const mod = await import('https://esm.sh/qrcode@1.5.4');
-        QRCodeLib = mod.default || mod;
-      } catch (_) {}
+      return QRCodeLib;
     }
   }
-  if (!jsPDFLib) {
-    if (typeof window !== 'undefined' && window.jspdf?.jsPDF) {
-      jsPDFLib = window.jspdf.jsPDF;
-    } else {
-      try {
-        const mod = await import('https://esm.sh/jspdf@2.5.1');
-        jsPDFLib = mod.jsPDF || mod.default || null;
-      } catch (_) {}
+
+  try {
+    const mod = await import('https://esm.sh/qrcode@1.5.4');
+    const lib = mod.default || mod;
+    if (lib && typeof lib.toCanvas === 'function') {
+      QRCodeLib = lib;
+      return QRCodeLib;
     }
+  } catch (_) {}
+
+  return null;
+}
+
+async function chargerJsPDF() {
+  if (jsPDFLib) return jsPDFLib;
+  if (typeof window !== 'undefined' && window.jspdf?.jsPDF) {
+    jsPDFLib = window.jspdf.jsPDF;
+    return jsPDFLib;
   }
+  try {
+    const mod = await import('https://esm.sh/jspdf@2.5.1');
+    jsPDFLib = mod.jsPDF || mod.default || null;
+  } catch (_) {}
+  return jsPDFLib;
 }
 
 export function extraireCodeSecours4(numero, codeSecours) {
@@ -39,71 +80,23 @@ export function extraireCodeSecours4(numero, codeSecours) {
   return (digits.slice(-4) || '0000').padStart(4, '0');
 }
 
-function dessinerQRRepli(ctx, texte, x, y, taille) {
-  const modules = 25;
-  const cell = Math.floor(taille / modules);
-  const realSize = cell * modules;
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(x, y, realSize, realSize);
-
-  let hash = 2166136261;
-  for (let i = 0; i < texte.length; i++) {
-    hash ^= texte.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
+export async function rendreQRCanvas(payload, taillePx = 310) {
+  const lib = await chargerQRCodeLib();
+  if (!lib) {
+    throw new Error('Encodeur QR indisponible : placez ./vendor/qrcode.min.js pour le mode hors-ligne.');
   }
-
-  ctx.fillStyle = '#051D58';
-  for (let r = 0; r < modules; r++) {
-    for (let c = 0; c < modules; c++) {
-      const inFinder =
-        (r < 7 && c < 7) ||
-        (r < 7 && c >= modules - 7) ||
-        (r >= modules - 7 && c < 7);
-
-      if (inFinder) {
-        const border = r === 0 || r === 6 || c === 0 || c === 6 ||
-          (r < 7 && (c === modules - 7 || c === modules - 1)) ||
-          (c >= modules - 7 && (r === 0 || r === 6)) ||
-          (r >= modules - 7 && (c === 0 || c === 6)) ||
-          (r === modules - 1 || c === modules - 1);
-        const center =
-          (r >= 2 && r <= 4 && c >= 2 && c <= 4) ||
-          (r >= 2 && r <= 4 && c >= modules - 5 && c <= modules - 3) ||
-          (r >= modules - 5 && r <= modules - 3 && c >= 2 && c <= 4);
-        if (border || center) {
-          ctx.fillRect(x + c * cell, y + r * cell, cell, cell);
-        }
-      } else {
-        const mix = (hash ^ (r * 73856093) ^ (c * 19349663)) >>> 0;
-        if ((mix % 3) === 0) {
-          ctx.fillRect(x + c * cell, y + r * cell, cell, cell);
-        }
-      }
-    }
-  }
-}
-
-async function rendreQRCanvas(payload, taillePx = 300) {
-  await chargerLibs();
   const qrCanvas = document.createElement('canvas');
   qrCanvas.width = taillePx;
   qrCanvas.height = taillePx;
-
-  if (QRCodeLib && typeof QRCodeLib.toCanvas === 'function') {
-    await QRCodeLib.toCanvas(qrCanvas, payload, {
-      width: taillePx,
-      margin: 1,
-      color: {
-        dark: '#051D58',
-        light: '#FFFFFF'
-      }
-    });
-    return qrCanvas;
-  }
-
-  const ctx = qrCanvas.getContext('2d');
-  dessinerQRRepli(ctx, payload, 0, 0, taillePx);
+  await lib.toCanvas(qrCanvas, String(payload || ''), {
+    width: taillePx,
+    margin: 2,
+    errorCorrectionLevel: 'M',
+    color: {
+      dark: '#051D58',
+      light: '#FFFFFF'
+    }
+  });
   return qrCanvas;
 }
 
@@ -149,7 +142,7 @@ export async function genererCarteBilletCanvas(billetData = {}) {
     mode = 'public'
   } = billetData;
 
-  const payload = contenuQR(numero, signature || '');
+  const payload = contenuQR(numero, signature);
   const code4 = extraireCodeSecours4(numero, codeSecours);
   const qrCanvas = await rendreQRCanvas(payload, 310);
 
@@ -314,9 +307,9 @@ export async function telechargerBilletPDF(billetData = {}) {
   const imgData = canvas.toDataURL('image/png', 1.0);
   const safeNum = String(billetData.numero || 'billet').replace(/[^a-zA-Z0-9_-]/g, '_');
 
-  await chargerLibs();
-  if (jsPDFLib) {
-    const doc = new jsPDFLib({
+  const JsPDF = await chargerJsPDF();
+  if (JsPDF) {
+    const doc = new JsPDF({
       orientation: 'landscape',
       unit: 'mm',
       format: [103, 180]
