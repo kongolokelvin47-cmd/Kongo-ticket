@@ -55,26 +55,12 @@ img, video, canvas { max-width: 100%; height: auto; }
   gap: 10px;
   flex-wrap: wrap;
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--bleu-royal);
-  flex-shrink: 0;
-}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--bleu-royal); flex-shrink: 0; }
 .brand-qr {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
+  width: 42px; height: 42px; border-radius: 10px;
   background: linear-gradient(135deg, var(--orange-vif), var(--orange-fonce));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--blanc);
-  font-weight: 900;
-  font-size: 13px;
-  letter-spacing: 0.5px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--blanc); font-weight: 900; font-size: 13px; letter-spacing: 0.5px;
   box-shadow: 0 3px 8px rgba(249, 115, 22, 0.3);
 }
 .brand-title { font-size: clamp(19px, 2.2vw, 23px); font-weight: 900; line-height: 1.05; color: var(--bleu-royal); }
@@ -82,47 +68,23 @@ img, video, canvas { max-width: 100%; height: auto; }
 
 .topnav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .nav-btn {
-  border: 1.5px solid transparent;
-  background: transparent;
-  color: var(--bleu-royal);
-  padding: 8px 12px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
+  border: 1.5px solid transparent; background: transparent; color: var(--bleu-royal);
+  padding: 8px 12px; border-radius: 999px; font-weight: 700; font-size: 13px;
+  cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
 }
 .nav-btn:hover { background: #EFF6FF; }
 .nav-btn.active { background: var(--bleu-royal); color: var(--blanc); }
 
 .btn-install {
   background: linear-gradient(90deg, var(--orange-vif), var(--orange-fonce));
-  color: var(--blanc);
-  border: 0;
-  padding: 9px 15px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 13px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
-  white-space: nowrap;
+  color: var(--blanc); border: 0; padding: 9px 15px; border-radius: 999px;
+  font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+  cursor: pointer; box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28); white-space: nowrap;
 }
 
 @media (max-width: 600px) {
   .topbar-inner { gap: 8px; }
-  .topnav {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
+  .topnav { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .topnav::-webkit-scrollbar { display: none; }
   .nav-btn { padding: 7px 11px; font-size: 12.5px; }
   .btn-install { margin-left: auto; padding: 8px 12px; font-size: 12.5px; }
@@ -130,49 +92,26 @@ img, video, canvas { max-width: 100%; height: auto; }
 
 .hero {
   background: radial-gradient(circle at 75% 35%, #1D5BD6 0%, var(--bleu-royal) 48%, var(--bleu-fonce) 100%);
-  color: var(--blanc);
-  padding: clamp(22px, 4vw, 40px) clamp(14px, 3vw, 28px);
-  position: relative;
-  overflow: hidden;
-  border-bottom: 5px solid var(--orange);
+  color: var(--blanc); padding: clamp(22px, 4vw, 40px) clamp(14px, 3vw, 28px);
+  position: relative; overflow: hidden; border-bottom: 5px solid var(--orange);
 }
-.hero-inner {
-  max-width: 1320px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1.25fr 0.85fr;
-  gap: clamp(18px, 3vw, 32px);
-  align-items: center;
-}
+.hero-inner { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: 1.25fr 0.85fr; gap: clamp(18px, 3vw, 32px); align-items: center; }
 @media (max-width: 900px) { .hero-inner { grid-template-columns: 1fr; text-align: left; } }
 .hero h1 { font-size: clamp(28px, 5vw, 52px); font-weight: 900; line-height: 1.05; color: var(--jaune); }
 .hero-tagline { font-size: clamp(18px, 2.8vw, 28px); font-weight: 800; color: var(--blanc); margin-top: 6px; }
 .hero-desc { margin-top: 12px; font-size: clamp(14px, 1.6vw, 16px); color: #E2E8F0; max-width: 580px; }
 .hero-badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; font-weight: 800; font-size: 13.5px; color: var(--jaune); }
 .hero-cta {
-  margin-top: 18px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  margin-top: 18px; display: inline-flex; align-items: center; gap: 8px;
   background: linear-gradient(90deg, var(--orange-vif), var(--orange-fonce));
-  color: var(--blanc);
-  border: 0;
-  padding: 12px 22px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 15px;
-  cursor: pointer;
+  color: var(--blanc); border: 0; padding: 12px 22px; border-radius: 999px;
+  font-weight: 800; font-size: 15px; cursor: pointer;
 }
 
 .phone-frame {
   background: linear-gradient(160deg, #1E3A8A, var(--bleu-fonce));
-  border: 4px solid #F8FAFC;
-  border-radius: 26px;
-  padding: 15px;
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4);
-  width: 100%;
-  max-width: 350px;
-  margin: 0 auto;
+  border: 4px solid #F8FAFC; border-radius: 26px; padding: 15px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4); width: 100%; max-width: 350px; margin: 0 auto;
 }
 .phone-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--jaune); margin-bottom: 10px; }
 .phone-banner { background: linear-gradient(90deg, var(--orange-vif), var(--orange-fonce)); border-radius: 14px; padding: 12px; text-align: center; margin-bottom: 12px; }
@@ -180,14 +119,8 @@ img, video, canvas { max-width: 100%; height: auto; }
 .phone-banner span { font-size: 12px; color: #FEF3C7; }
 .phone-cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .phone-cat {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
-  padding: 9px 6px;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--blanc);
+  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px; padding: 9px 6px; text-align: center; font-size: 11px; font-weight: 700; color: var(--blanc);
 }
 .phone-cat span { display: block; font-size: 18px; margin-bottom: 3px; }
 
@@ -196,96 +129,40 @@ main { max-width: 1240px; margin: 0 auto; padding: clamp(14px, 2.5vw, 26px) clam
 .dual-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 4px; }
 @media (max-width: 760px) { .dual-cards { grid-template-columns: 1fr; } }
 
-.dual-card {
-  border-radius: 18px;
-  padding: clamp(18px, 2.5vw, 24px);
-  color: var(--blanc);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-}
+.dual-card { border-radius: 18px; padding: clamp(18px, 2.5vw, 24px); color: var(--blanc); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
 .dual-public { background: linear-gradient(135deg, #0E4BC4, #06286E); }
 .dual-prive { background: linear-gradient(135deg, #FF9800, #EA580C); }
 .dual-card h2 { font-size: clamp(20px, 2.4vw, 25px); font-weight: 900; }
 .dual-card p { font-size: 14px; color: #F8FAFC; }
 .dual-btn { align-self: flex-start; background: var(--jaune); color: #0F172A; border: 0; padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 14px; cursor: pointer; }
 
-.search-agenda-card {
-  background: var(--blanc);
-  border: 1.5px solid #BFDBFE;
-  border-radius: 16px;
-  padding: clamp(14px, 2vw, 20px);
-  box-shadow: 0 6px 18px rgba(8, 50, 142, 0.06);
-}
+.search-agenda-card { background: var(--blanc); border: 1.5px solid #BFDBFE; border-radius: 16px; padding: clamp(14px, 2vw, 20px); box-shadow: 0 6px 18px rgba(8, 50, 142, 0.06); }
 .search-input-wrap { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 @media (max-width: 480px) { .search-input-wrap { flex-direction: column; align-items: stretch; } }
 .search-input-wrap input { margin: 0; flex: 1; border-color: #93C5FD; }
 .quick-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .matched-accounts-box { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-.account-spotlight-card {
-  background: #EFF6FF;
-  border: 1.5px solid #93C5FD;
-  border-radius: 12px;
-  padding: 12px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+.account-spotlight-card { background: #EFF6FF; border: 1.5px solid #93C5FD; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 
 .feed-single-col { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
-.event-row-card {
-  border: 1.5px solid var(--bordure);
-  border-radius: 14px;
-  padding: 14px 16px;
-  background: #F8FAFC;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.event-row-card.selected { border-color: var(--bleu-royal); background: #EFF6FF; }
+.event-row-card { border: 1.5px solid var(--bordure); border-radius: 14px; padding: 14px 16px; background: #F8FAFC; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .event-row-info { flex: 1 1 280px; min-width: 0; }
 .event-row-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 520px) { .event-row-actions { width: 100%; justify-content: space-between; } }
 
-.card {
-  background: var(--blanc);
-  border-radius: 16px;
-  padding: clamp(14px, 2.2vw, 22px);
-  margin-bottom: 16px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-  border: 1px solid var(--bordure);
-  min-width: 0;
-}
+.card { background: var(--blanc); border-radius: 16px; padding: clamp(14px, 2.2vw, 22px); margin-bottom: 16px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); border: 1px solid var(--bordure); min-width: 0; }
 .grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
 @media (min-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 
 .event-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #DBEAFE; color: var(--bleu-royal); }
 .event-title { font-size: clamp(16px, 2vw, 18px); font-weight: 900; color: var(--texte); margin-top: 6px; word-break: break-word; }
 .event-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
-.event-prices {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--bleu-royal);
-  background: var(--blanc);
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--bordure);
-  flex-wrap: wrap;
-}
+.event-prices { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 800; color: var(--bleu-royal); background: var(--blanc); padding: 8px 12px; border-radius: 10px; border: 1px solid var(--bordure); flex-wrap: wrap; }
 
 .step-box { background: #FFF7ED; border: 1.5px solid #FDBA74; border-radius: 14px; padding: 14px; margin-top: 12px; margin-bottom: 14px; }
 .step-pill { display: inline-block; background: var(--orange-fonce); color: var(--blanc); font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px; }
 .sub-panel { background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 12px; padding: 12px; margin-top: 10px; }
-.guest-entry-row { border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 12px; padding: 10px; margin-top: 8px; }
+.proof-preview { margin-top: 8px; max-height: 180px; border-radius: 10px; border: 1px solid var(--bordure); object-fit: contain; display: none; }
 
 .checkbox-inline { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 4px; font-weight: 700; font-size: 14px; cursor: pointer; }
 .checkbox-inline input[type="checkbox"] { width: auto; margin-top: 3px; flex-shrink: 0; }
@@ -296,32 +173,13 @@ main { max-width: 1240px; margin: 0 auto; padding: clamp(14px, 2.5vw, 26px) clam
 .stat-box strong { display: block; font-size: 20px; color: var(--bleu-royal); margin-top: 4px; }
 
 label { font-weight: 700; font-size: 13px; display: block; margin: 12px 0 4px; color: var(--texte); }
-input, select, textarea {
-  width: 100%;
-  padding: 11px 12px;
-  border: 1.5px solid #CBD5E1;
-  border-radius: 10px;
-  font-size: 15px;
-  background: var(--blanc);
-  color: var(--texte);
-}
+input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 15px; background: var(--blanc); color: var(--texte); }
 input[readonly] { background: #F8FAFC; font-weight: 800; color: var(--bleu-royal); }
 textarea { min-height: 110px; resize: vertical; }
 .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 580px) { .row { grid-template-columns: 1fr; } }
 
-.chip {
-  border: 1.5px solid #CBD5E1;
-  background: var(--blanc);
-  color: var(--texte);
-  padding: 7px 13px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 13px;
-  margin-right: 4px;
-  margin-top: 4px;
-}
+.chip { border: 1.5px solid #CBD5E1; background: var(--blanc); color: var(--texte); padding: 7px 13px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 13px; margin-right: 4px; margin-top: 4px; }
 .chip.active { background: var(--bleu-royal); color: var(--blanc); border-color: var(--bleu-royal); }
 
 .btn { width: 100%; border: 0; padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 10px; }
@@ -335,14 +193,12 @@ textarea { min-height: 110px; resize: vertical; }
 .preview { border-radius: 18px; overflow: hidden; position: relative; color: var(--blanc); min-height: 460px; background: var(--bleu-fonce); }
 .preview-bg { position: absolute; inset: 0; background: linear-gradient(160deg, #F97316, var(--bleu-royal) 55%, #051D58); }
 .preview-bg.concert { background: linear-gradient(160deg, #051D58, var(--bleu-royal) 52%, #EA580C); }
-.preview-bg img { width: 100%; height: 100%; object-fit: cover; }
 .preview-inner { position: relative; z-index: 2; padding: clamp(14px, 2.2vw, 22px); background: linear-gradient(180deg, rgba(5, 29, 88, 0.68), rgba(5, 29, 88, 0.88)); min-height: 460px; }
 .qr { background: var(--blanc); color: var(--texte); border-radius: 14px; padding: 14px; text-align: center; margin-top: 14px; }
 .qr-box { min-height: 148px; display: flex; align-items: center; justify-content: center; margin: 8px auto; }
 .hidden { display: none !important; }
 .scan-result { border-radius: 14px; padding: 14px; text-align: center; font-weight: 800; margin-top: 12px; }
 .scan-valide { background: #DCFCE7; color: #166534; }
-.scan-deja { background: #FFEDD5; color: #9A3412; }
 .scan-faux { background: #FEE2E2; color: #991B1B; }
 .status { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; text-align: center; word-break: break-word; }
 .status-ok { background: #DCFCE7; color: #166534; }
@@ -353,7 +209,6 @@ video { width: 100%; border-radius: 14px; background: #0F172A; display: none; ma
 #qrReaderFallback { width: 100%; border-radius: 14px; overflow: hidden; margin-top: 8px; display: none; }
 hr { margin: 16px 0; border: 0; border-top: 1px solid var(--bordure); }
 .guest-photo { width: 68px; height: 68px; border-radius: 999px; object-fit: cover; border: 3px solid var(--blanc); background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: var(--bleu-royal); overflow: hidden; flex-shrink: 0; }
-.guest-photo img { width: 100%; height: 100%; object-fit: cover; }
 .code-secours { background: var(--bleu-royal); color: var(--blanc); display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 18px; font-weight: 900; letter-spacing: 4px; margin-top: 6px; }
 
 .trust-strip { background: var(--blanc); border-top: 1px solid var(--bordure); border-bottom: 1px solid var(--bordure); padding: 14px 16px; }
@@ -364,7 +219,6 @@ hr { margin: 16px 0; border: 0; border-top: 1px solid var(--bordure); }
 .bottom-banner { background: linear-gradient(90deg, var(--bleu-fonce), var(--bleu-royal)); color: var(--blanc); padding: 18px 16px; text-align: center; }
 .bottom-banner strong { color: var(--jaune); font-size: 20px; display: block; }
 footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13px; padding: 18px 16px; }
-footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -397,17 +251,10 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
     <div>
       <h1>Kongo-Ticket</h1>
       <div class="hero-tagline">Votre billet, à portée de main !</div>
-      <p class="hero-desc">
-        Achetez, réservez et participez facilement à tous vos événements en RDC : concerts, matchs, cérémonies, combats, fêtes, conférences et réunions.
-      </p>
-      <div class="hero-badges">
-        <span>✓ Rapide</span>
-        <span>✓ Sécurisé</span>
-        <span>✓ Accessible partout</span>
-      </div>
+      <p class="hero-desc">Achetez, réservez et participez facilement à tous vos événements en RDC : concerts, matchs, cérémonies, combats, fêtes, conférences et réunions.</p>
+      <div class="hero-badges"><span>✓ Rapide</span><span>✓ Sécurisé</span><span>✓ Accessible partout</span></div>
       <button type="button" class="hero-cta" id="btnHeroExplore">Explorer les événements →</button>
     </div>
-
     <div class="phone-frame" aria-label="Aperçu mobile Kongo-Ticket">
       <div class="phone-top"><span>Kongo-Ticket PWA</span><span>Kinshasa • RDC</span></div>
       <div class="phone-banner"><b>Des événements à ne pas manquer !</b><span>QR signé • Scan hors-ligne • Code secours</span></div>
@@ -436,30 +283,27 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         </div>
         <button type="button" class="dual-btn" id="btnOpenSolliciterPublic">Solliciter un événement public →</button>
       </div>
-
       <div class="dual-card dual-prive">
         <div>
           <h2>Événement Privé</h2>
-          <p>Créez votre événement privé en commençant par l'achat de vos invitations (pack & options), puis générez votre invitation.</p>
+          <p>Créez votre événement privé en commençant par le dépôt manuel (M-Pesa ou main propre) + capture pour validation DG.</p>
         </div>
-        <button type="button" class="dual-btn" id="btnOpenCreationPrivee">Acheter invitations & créer →</button>
+        <button type="button" class="dual-btn" id="btnOpenCreationPrivee">Acheter invitations &amp; créer →</button>
       </div>
     </div>
 
     <div class="search-agenda-card" id="agendaSearchBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <div>
-          <h2>🔎 Agenda & Recherche d'événements</h2>
+          <h2>🔎 Agenda &amp; Recherche d'événements</h2>
           <p class="small">Recherchez par organisation, organisateur, artiste, événement ou catégorie.</p>
         </div>
         <span class="small" id="searchSyncStatus"></span>
       </div>
-
       <div class="search-input-wrap">
         <input type="search" id="agendaSearchInput" placeholder="Ex : Fally, concert, match, Vita, théâtre, sortie, combat, tournoi...">
         <button type="button" class="btn btn-light btn-sm" id="btnClearSearch">Effacer</button>
       </div>
-
       <div class="quick-filters" id="agendaQuickFilters">
         <button type="button" class="chip active" data-filter="">Tout</button>
         <button type="button" class="chip" data-filter="concert">Concerts</button>
@@ -469,7 +313,6 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         <button type="button" class="chip" data-filter="combat">Combats</button>
         <button type="button" class="chip" data-filter="tournoi">Tournois</button>
       </div>
-
       <div class="matched-accounts-box" id="matchedAccountsBox"></div>
     </div>
 
@@ -483,7 +326,6 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
       </div>
       <div class="feed-single-col" id="upcomingPublicColumn"><div class="small">Chargement...</div></div>
     </div>
-
     <div id="supabaseStatus" class="status status-warn hidden" role="status" aria-live="polite">Chargement...</div>
   </div>
 
@@ -491,10 +333,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
   <div id="tab-solliciter-public" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div>
-          <h2>📢 Solliciter la création d'un événement public</h2>
-          <p class="small">Remplissez les formalités et acceptez les conditions pour soumettre votre demande.</p>
-        </div>
+        <div><h2>📢 Solliciter la création d'un événement public</h2><p class="small">Remplissez les formalités et acceptez les conditions.</p></div>
         <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
       </div>
       <form id="formSolliciterPublic">
@@ -510,8 +349,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
           <div><label>Référence</label><input id="solReference" required></div>
           <div><label>Prix du billet (CDF)</label><input type="number" id="solPrixBillet" value="20000" min="0" required></div>
         </div>
-        <label>Message sur l'annonce</label>
-        <textarea id="solMessage" required></textarea>
+        <label>Message sur l'annonce</label><textarea id="solMessage" required></textarea>
         <div class="row">
           <div><label>Nombre de billets à vendre</label><input type="number" id="solCapacite" value="300" min="1" required></div>
           <div><label>Date de l'événement</label><input type="date" id="solDate" required></div>
@@ -591,19 +429,49 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
   <!-- INVITATION PRIVÉE -->
   <div id="tab-prive" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="small"><b>Événement Privé :</b> 1) Achetez vos invitations → 2) Créez et partagez.</span>
+      <span class="small"><b>Événement Privé :</b> 1) Dépôt manuel (M-Pesa / Main) + capture → 2) Validation DG → 3) Création.</span>
       <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
     </div>
     <div class="grid">
       <div class="card">
-        <h2>🎉 Événement Privé — Achat & Création</h2>
+        <h2>🎉 Événement Privé — Achat &amp; Création</h2>
         <div class="step-box" id="priveAchatBox">
-          <span class="step-pill">1. ACHAT DES INVITATIONS & OPTIONS</span>
+          <span class="step-pill">1. DÉPÔT MANUEL &amp; CAPTURE POUR VALIDATION DG</span>
           <label>Référence de l'événement</label><input id="eventIdPrive">
           <div class="row">
             <div><label>Nb invitations</label><input type="number" id="nbInv" value="200" min="1"></div>
             <div><label>Date</label><input id="evDate" value="2026-12-20"></div>
           </div>
+
+          <div class="sub-panel">
+            <b>Mode de dépôt (sans agrégateur)</b>
+            <div class="row">
+              <div>
+                <label for="depotMode">Canal</label>
+                <select id="depotMode">
+                  <option value="mpesa_manuel">M-Pesa manuel (capture + réf.)</option>
+                  <option value="main_propre">Main propre (reçu / capture)</option>
+                </select>
+              </div>
+              <div>
+                <label for="depotDevise">Devise</label>
+                <select id="depotDevise">
+                  <option value="USD">USD ($)</option>
+                  <option value="CDF">CDF (FC)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div><label for="depotMontant">Montant déposé</label><input type="number" id="depotMontant" value="50" min="1"></div>
+              <div><label for="depotReference">Référence / N° reçu</label><input id="depotReference" placeholder="Ex: MPESA-984321 ou RECU-012"></div>
+            </div>
+            <label for="depotCaptureInput">Capture du dépôt (M-Pesa ou reçu)</label>
+            <input type="file" accept="image/*" id="depotCaptureInput">
+            <img id="depotCapturePreview" class="proof-preview" alt="Aperçu capture dépôt">
+            <button type="button" class="btn btn-bleu" id="btnEnvoyerPreuveDG">📤 Envoyer la capture au DG pour validation</button>
+            <div id="preuveDgMsg"></div>
+          </div>
+
           <label class="checkbox-inline"><input type="checkbox" id="concierge"><span>Concierge +20$</span></label>
           <div id="conciergePanel" class="sub-panel hidden">
             <div id="conciergeGuestRows"></div>
@@ -611,11 +479,13 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
             <button type="button" class="btn btn-orange" id="btnEnvoyerListeConciergeDG">🤝 Transmettre la liste</button>
             <div id="conciergeMsg"></div>
           </div>
+
           <label class="checkbox-inline"><input type="checkbox" id="agents"><span>Agents (30$ / agent)</span></label>
           <div id="agentsPayePanel" class="sub-panel hidden">
             <label>Nombre d'agents</label><input type="number" id="nbAgents" value="1" min="1">
             <p class="small" style="margin-top:6px">Montant : <b id="agentsCostLabel">30$</b></p>
           </div>
+
           <div id="selfAgentPanel" class="sub-panel">
             <label>Proposer une personne comme agent (facultatif)</label>
             <div class="row">
@@ -625,12 +495,13 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
             <button type="button" class="btn btn-light btn-sm" style="margin-top:8px" id="btnProposerAgentDG">👤 Proposer</button>
             <div id="proposeAgentMsg"></div>
           </div>
+
           <p style="margin-top:12px"><b id="packLabel">Pack 300 = 50$</b> — <b id="totalLabel">Total : 50$</b></p>
-          <button type="button" class="btn btn-orange" id="btnValiderAchatPrive">💳 Valider l'achat</button>
           <div id="achatPriveMsg"></div>
         </div>
+
         <hr>
-        <span class="step-pill" style="background:var(--bleu-royal)">2. CRÉER & PARTAGER L'INVITATION</span>
+        <span class="step-pill" style="background:var(--bleu-royal)">2. CRÉER &amp; PARTAGER L'INVITATION</span>
         <label>Destinataire</label>
         <div id="recipientScopeChips">
           <button type="button" class="chip active" data-scope="personne">Une personne</button>
@@ -642,7 +513,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
           <button type="button" class="chip" data-type="Anniversaire">Anniversaire</button>
           <button type="button" class="chip" data-type="Conférence privée">Conférence</button>
         </div>
-        <label>Nom événement</label><input id="evName" value="Mariage de Sarah & Kevin">
+        <label>Nom événement</label><input id="evName" value="Mariage de Sarah &amp; Kevin">
         <div class="row">
           <div><label id="labelGuestName">Invité (1 personne)</label><input id="guestName" value="Chère Aline"></div>
           <div><label>Téléphone WhatsApp</label><input id="guestPhone"></div>
@@ -671,7 +542,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
           <div class="preview-bg" id="previewBg"></div>
           <div class="preview-inner">
             <span id="pBadgeScope" style="background:#FFFFFF;color:#08328E;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800">INVITATION PRIVÉE</span>
-            <h3 id="pEvName" style="margin-top:10px;font-size:26px">Mariage de Sarah & Kevin</h3>
+            <h3 id="pEvName" style="margin-top:10px;font-size:26px">Mariage de Sarah &amp; Kevin</h3>
             <p id="pMeta"></p>
             <div style="display:flex;gap:12px;align-items:center;margin:12px 0">
               <div class="guest-photo" id="pGuestPhoto">A</div>
@@ -723,7 +594,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         <label>Numéro Mobile Money</label><input id="payNumero" placeholder="+243 900 000 000">
         <label>Opérateur</label><select id="payOperateur"><option value="mpesa">M-Pesa</option><option value="orange">Orange Money</option><option value="airtel">Airtel Money</option></select>
         <div id="payResume" class="status status-warn"></div>
-        <button type="button" class="btn btn-green" id="btnPayerBillet">💳 Payer & obtenir mon billet</button>
+        <button type="button" class="btn btn-green" id="btnPayerBillet">💳 Payer &amp; obtenir mon billet</button>
         <div id="payMsg"></div>
       </div>
       <div class="card">
@@ -763,17 +634,14 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
         <h2>🔐 Scanner Agent — Hors-ligne</h2>
         <label>Référence de l'événement</label><input id="scanEventId">
         <label>Numéro d'ordre Agent (ex. : NGA A 2)</label><input type="text" id="pin" autocomplete="off">
-        <button type="button" class="btn btn-bleu" id="btnLoginAgent">Vérifier mon habilitation & me connecter</button>
+        <button type="button" class="btn btn-bleu" id="btnLoginAgent">Vérifier mon habilitation &amp; me connecter</button>
         <div id="loginMsg"></div>
-        <div id="agentNotifBanner" class="status status-ok hidden"></div>
-
         <div id="step2" class="hidden">
           <h3 style="margin-top:14px">Étape 2 : Télécharger la liste</h3>
           <button type="button" class="btn btn-orange" id="btnDownloadList">⬇️ Télécharger pour hors-ligne</button>
           <p id="dlStatus" class="small">Non téléchargée — Hors-ligne OFF</p>
           <p id="dlInfos" class="small"></p>
         </div>
-
         <div id="step3" class="hidden">
           <h3>Étape 3 : Scanner</h3>
           <video id="cameraVideo" playsinline muted></video>
@@ -781,7 +649,6 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
           <div id="qrReaderFallback"></div>
           <button type="button" class="btn btn-bleu" id="btnStartCamera">📷 Activer la caméra</button>
           <button type="button" class="btn btn-light" id="btnStopCamera">⏹️ Arrêter caméra</button>
-
           <label>Saisie manuelle / Code secours (4 chiffres)</label>
           <div class="row">
             <input id="manualCode" placeholder="KTG-2026-10001|SIG ou 1001">
@@ -790,14 +657,6 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
           <div id="scanResult"></div>
           <p style="margin-top:10px">Validés : <b id="cValide">0</b> | Fraudes : <b id="cFraude">0</b> | Restants : <b id="cRest">350</b></p>
           <div id="history" class="small">Aucun scan.</div>
-
-          <hr>
-          <h3>🔄 Transfert 1 fois</h3>
-          <input id="transfertNumero" placeholder="Numéro billet">
-          <input id="transfertNom" placeholder="Nouveau nom">
-          <button type="button" class="btn btn-orange" id="btnTransfererBillet">🔄 Transférer 1 fois</button>
-          <div id="transfertMsg"></div>
-
           <button type="button" class="btn btn-light" id="btnSyncEvening">🌙 Synchroniser la file hors-ligne</button>
           <p id="syncMsg" class="small"></p>
         </div>
@@ -813,7 +672,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
   <div id="tab-aide" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <h2>❓ Aide & Contact</h2>
+        <h2>❓ Aide &amp; Contact</h2>
         <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
       </div>
       <p style="margin-top:10px">WhatsApp : 0825888889 • 0985924965 • 0808926170</p>
@@ -823,7 +682,7 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 
 <section class="trust-strip">
   <div class="trust-inner">
-    <div class="trust-item">✅ Paiement Mobile Money via Kongo-Ticket</div>
+    <div class="trust-item">✅ Dépôt manuel M-Pesa / Main propre + validation DG</div>
     <div class="trust-item">⚡ Accès rapide sur tous vos appareils</div>
     <div class="trust-item">🎧 Assistance via WhatsApp : 0825888889, 0808926170</div>
     <div class="trust-item">🤝 Une solution fiable de Technova Solution</div>
@@ -834,123 +693,122 @@ footer a { color: var(--jaune); font-weight: 700; text-decoration: none; }
 <footer>Kongo-Ticket by Technova Solution — Kinshasa, RDC</footer>
 
 <script type="module">
-const DG_TEL_1 = '0825888889', DG_TEL_2 = '0985924965', DG_TEL_3 = '0808926170', DG_WA_1 = '243825888889';
-const PRIX_AGENT_USD = 30;
 const STORAGE_ORG_KEY = 'kongoticket_organizer_account_v1';
-
 const EVENEMENTS_DU_MOMENT_DEFAUT = [
   { id: 'demo-pub-1', nom: 'Concert Fally Ipupa — Kinshasa', organisateur: 'Fally Ipupa', artiste: 'Fally Ipupa', categorie: 'Concert', intitule: 'Divertissement', date: '2026-12-27', lieu: 'Stade des Martyrs', prixStandard: 20000, qteStandard: 300, prixVip: 50000, qteVip: 50, isDemo: true },
   { id: 'demo-pub-2', nom: 'Match Gala — AS Vita Club vs Sélection', organisateur: 'AS Vita Club', artiste: 'Vita', categorie: 'Match', intitule: 'Championnat', date: '2027-01-10', lieu: 'Stade Tata Raphaël, Kinshasa', prixStandard: 15000, qteStandard: 200, prixVip: 35000, qteVip: 40, isDemo: true }
 ];
 
-let supabase = null, creerBillet = null;
+let supabase = null;
 let contenuQR = (num, sig) => sig ? `${num}|${sig}` : num;
 let signerQR = null, getSecretDemo = () => 'KONGOTICKET-SECRET-DEMO-2026';
 let genererQrDataUrl = null, rendreQrElement = null, rendreQRCanvas = null;
 let telechargerListe = null, verifierHorsLigne = null, synchroniserSoir = null, demarrerCamera = null, arreterCamera = null;
 let verifierEtScannerBillet = null, synchroniserFileScans = null;
 let mettreEnCacheBillets = null, listerScansEnAttente = null;
-let calculerTotalClient = (prix) => ({ prixBillet: Number(prix || 0), fraisService: Math.round(Number(prix || 0) * 0.05), totalAPayer: Number(prix || 0) + Math.round(Number(prix || 0) * 0.05) });
-let demanderPaiement = async () => ({ ok: true, transactionId: 'DEMO-' + Date.now() });
-let demanderConcierge = async () => ({ demande: { id: 'LOCAL-' + Date.now() } });
+let calculerTotalClient = (prix) => ({ prixBillet: Number(prix || 0), fraisService: 1000, totalAPayer: Number(prix || 0) + 1000 });
+let soumettrePreuveDepotInvitation = null;
 let telechargerBilletPNG = null, telechargerBilletPDF = null;
-let demarrerSupervision = null, enregistrerErreur = null;
 let verifierControleurAutorise = null, verifierHabilitationControleur = null;
 
-let GUEST_PHOTO_URL = '', PUBLIC_EVENT_PHOTO_URL = '', stopCameraFn = null, html5QrInstance = null, scanCooldown = false;
-let currentType = 'Mariage', recipientScope = 'personne', valide = 0, fraude = 0, rest = 350;
-let dernierBillet = null, publicEventsCache = [], activeAgendaFilter = '', searchDebounceTimer = null;
-let deferredInstallPrompt = null, conciergeRowCounter = 0, controleurConnecte = null;
+let stopCameraFn = null, html5QrInstance = null, scanCooldown = false;
+let valide = 0, fraude = 0, rest = 350, dernierBillet = null;
+let publicEventsCache = [], activeAgendaFilter = '', searchDebounceTimer = null;
+let controleurConnecte = null, depotCaptureDataUrl = '';
 
 const escapeHTML = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const ouvrirLienExterne = (url) => window.open(url, '_blank', 'noopener,noreferrer');
-const logSup = (source, err, extra = {}) => { if (typeof enregistrerErreur === 'function') enregistrerErreur(source, err, extra); };
 const setChargementGlobal = (actif, texte = 'Chargement...') => {
   const el = document.getElementById('supabaseStatus');
   if (!el) return;
-  el.textContent = texte;
-  el.className = 'status status-warn';
-  el.classList.toggle('hidden', !actif);
+  el.textContent = texte; el.className = 'status status-warn'; el.classList.toggle('hidden', !actif);
 };
 
-async function withBackoff(fn, retries = 2, baseDelayMs = 350) {
-  let lastError;
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try { return await fn(); } catch (err) {
-      lastError = err;
-      if (attempt === retries) break;
-      await new Promise((r) => setTimeout(r, baseDelayMs * Math.pow(2, attempt)));
-    }
-  }
-  throw lastError;
+function lireCompteOrganisateur() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_ORG_KEY) || 'null'); } catch (_) { return null; }
 }
 
-const codeSecoursDepuisNumero = (numero) => (String(numero || '').replace(/\D/g, '').slice(-4) || '0000').padStart(4, '0');
-const nettoyerNumeroTel = (raw) => {
-  if (!raw) return null;
-  let n = String(raw).replace(/\D/g, '');
-  if (n.startsWith('0')) n = '243' + n.slice(1);
-  if (n.startsWith('243') && n.length === 12) return n;
-  if (n.length === 9) return '243' + n;
-  return null;
-};
-
-async function rafraichirQrApercu(cible, numero, signatureFournie = '') {
-  const num = String(numero || '').trim() || (cible === 'public' ? 'KTG-2026-2001' : 'KTG-2026-1001');
-  let sig = String(signatureFournie || '').trim().toUpperCase();
-  if (!sig && typeof signerQR === 'function') {
-    try { sig = await signerQR(num, getSecretDemo()); } catch (_) { sig = 'A9F2-X7K4-M2P8'; }
-  }
-  if (!sig) sig = 'A9F2-X7K4-M2P8';
-  const payload = contenuQR(num, sig);
-  const secours = codeSecoursDepuisNumero(num);
-
-  const boxId = cible === 'public' ? 'qrBoxPublic' : 'qrBoxPrive';
-  const box = document.getElementById(boxId);
-  if (box) {
-    if (typeof rendreQrElement === 'function') {
-      await rendreQrElement(box, num, sig, { width: 148, margin: 1 });
-    } else if (typeof rendreQRCanvas === 'function') {
-      try {
-        const c = await rendreQRCanvas(payload, 148);
-        box.replaceChildren(c);
-      } catch (_) {}
-    }
-  }
-
-  if (cible === 'public') {
-    document.getElementById('pPubCode').textContent = num;
-    document.getElementById('pPubSign').textContent = `Signature ${sig}`;
-    document.getElementById('pPubQrContent').textContent = `Contenu QR : ${payload}`;
-    document.getElementById('pPubSecours').textContent = secours;
-  } else {
-    dernierBillet = { ...(dernierBillet || {}), numero: num, signature: sig };
-    document.getElementById('pCode').textContent = num;
-    document.getElementById('pSign').textContent = `Signature ${sig} • 1 QR = 1 scan`;
-    document.getElementById('pQrContent').textContent = `Contenu QR : ${payload}`;
-    document.getElementById('pCodeSecours').textContent = secours;
-  }
+async function compresserCapture(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 900;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
-async function dessinerQrSurCanvas(ctx, numero, signature, x, y, size) {
-  const payload = contenuQR(numero, signature);
-  if (typeof rendreQRCanvas === 'function') {
-    try {
-      const qrCanvas = await rendreQRCanvas(payload, size * 2);
-      ctx.drawImage(qrCanvas, x, y, size, size);
-      return;
-    } catch (_) {}
+async function envoyerPreuveDepotDG() {
+  const msgEl = document.getElementById('preuveDgMsg');
+  const acc = lireCompteOrganisateur();
+  const modeDepot = document.getElementById('depotMode').value;
+  const devise = document.getElementById('depotDevise').value;
+  const montantDeclare = Number(document.getElementById('depotMontant').value || 0);
+  const referenceDepot = document.getElementById('depotReference').value.trim();
+  const nbInvitations = Number(document.getElementById('nbInv').value || 1);
+  const evenementId = document.getElementById('eventIdPrive').value.trim() || null;
+
+  if (montantDeclare <= 0) {
+    msgEl.innerHTML = `<div class="status status-err">Indiquez le montant déposé.</div>`;
+    return;
   }
-  if (typeof genererQrDataUrl === 'function') {
-    try {
-      const dataUrl = await genererQrDataUrl(numero, signature, { width: size * 2, margin: 1 });
-      await new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => { ctx.drawImage(img, x, y, size, size); resolve(); };
-        img.onerror = reject;
-        img.src = dataUrl;
-      });
-    } catch (_) {}
+  if (modeDepot === 'mpesa_manuel' && !depotCaptureDataUrl && !referenceDepot) {
+    msgEl.innerHTML = `<div class="status status-err">Ajoutez la capture M-Pesa ou la référence du dépôt.</div>`;
+    return;
+  }
+
+  msgEl.innerHTML = `<div class="status status-warn">⏳ Envoi de la preuve au DG...</div>`;
+  try {
+    const payload = {
+      evenementId,
+      organisateurNom: acc?.fullName || document.getElementById('evName').value.trim() || 'Organisateur Privé',
+      organisateurTel: acc?.phone || '',
+      organisateurGmail: acc?.gmail || '',
+      modeDepot,
+      devise,
+      montantDeclare,
+      referenceDepot,
+      nbInvitations,
+      optionsResume: `Agents: ${document.getElementById('agents').checked ? document.getElementById('nbAgents').value : 0}, Concierge: ${document.getElementById('concierge').checked ? 'Oui' : 'Non'}`,
+      captureDataUrl: depotCaptureDataUrl
+    };
+
+    let saved = null;
+    if (typeof soumettrePreuveDepotInvitation === 'function') {
+      saved = await soumettrePreuveDepotInvitation(supabase, payload);
+    } else if (supabase) {
+      const { data, error } = await supabase.from('achats_invitations_preuves').insert([{
+        evenement_id: evenementId,
+        organisateur_nom: payload.organisateurNom,
+        mode_depot: modeDepot,
+        devise,
+        montant_declare: montantDeclare,
+        reference_depot: referenceDepot || null,
+        nb_invitations: nbInvitations,
+        capture_data_url: depotCaptureDataUrl || null,
+        statut: 'en_attente_validation_dg'
+      }]).select().single();
+      if (error) throw error;
+      saved = data;
+    } else {
+      saved = { id: 'LOCAL-' + Date.now() };
+    }
+
+    msgEl.innerHTML = `<div class="status status-ok">✅ Preuve envoyée au DG (Réf: ${escapeHTML(saved.id)}). En attente de validation.</div>`;
+  } catch (err) {
+    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err?.message || 'Erreur lors de l’envoi.')}</div>`;
   }
 }
 
@@ -964,8 +822,7 @@ function parserDateEvenement(rawDate) {
 function estNonPasse(dateStr) {
   const d = parserDateEvenement(dateStr);
   if (!d) return true;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
   return d >= today;
 }
 
@@ -974,38 +831,16 @@ function stopCamera() {
   if (typeof arreterCamera === 'function') { try { arreterCamera(document.getElementById('cameraVideo')); } catch (_) {} }
   const video = document.getElementById('cameraVideo');
   if (video) video.style.display = 'none';
-  const fallbackBox = document.getElementById('qrReaderFallback');
-  if (html5QrInstance) {
-    html5QrInstance.stop().catch(() => {}).finally(() => {
-      try { html5QrInstance.clear(); } catch (_) {}
-      html5QrInstance = null;
-      if (fallbackBox) fallbackBox.style.display = 'none';
-    });
-  } else if (fallbackBox) fallbackBox.style.display = 'none';
 }
 
 function showTab(id) {
-  const targetId = id === 'dg' ? 'accueil' : id;
-  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === targetId));
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === id));
   ['accueil', 'solliciter-public', 'organisateur', 'prive', 'public', 'scanner', 'aide'].forEach((t) => {
-    document.getElementById('tab-' + t)?.classList.toggle('hidden', t !== targetId);
+    document.getElementById('tab-' + t)?.classList.toggle('hidden', t !== id);
   });
-  if (targetId !== 'scanner') stopCamera();
-  if (targetId === 'accueil') renderUpcomingSingleColumn();
-  if (targetId === 'organisateur') refreshOrganizerStats();
+  if (id !== 'scanner') stopCamera();
+  if (id === 'accueil') renderUpcomingSingleColumn();
   window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function normaliserEvenementPublic(row) {
-  return {
-    id: row.id || '', nom: row.nom || row.titre || 'Événement Public',
-    organisateur: row.organisateur || row.organisation_nom || row.artiste || '',
-    artiste: row.artiste || row.organisateur || '', categorie: row.categorie || 'Concert',
-    intitule: row.intitule || '', date: row.date_evenement || row.date || '',
-    lieu: row.lieu || 'Kinshasa, RDC',
-    prixStandard: Number(row.prix_standard ?? 20000), qteStandard: Number(row.qte_standard ?? 300),
-    prixVip: Number(row.prix_vip ?? 50000), qteVip: Number(row.qte_vip ?? 50), isDemo: false
-  };
 }
 
 function getFilteredUpcomingEvents() {
@@ -1019,26 +854,10 @@ function getFilteredUpcomingEvents() {
   });
 }
 
-function renderMatchedAccounts(list) {
-  const box = document.getElementById('matchedAccountsBox');
-  if (!box) return;
-  const q = String(document.getElementById('agendaSearchInput')?.value || '').trim();
-  if (!q) { box.innerHTML = ''; return; }
-  if (!list.length) { box.innerHTML = `<div class="status status-warn">Aucun résultat.</div>`; return; }
-  box.innerHTML = list.slice(0, 3).map((ev) => `
-    <div class="account-spotlight-card">
-      <div><span class="event-tag">Organisateur</span><div class="event-title">${escapeHTML(ev.organisateur || ev.nom)}</div></div>
-      <button type="button" class="btn btn-bleu btn-sm" data-account-reserve="${escapeHTML(ev.id)}">Réserver →</button>
-    </div>
-  `).join('');
-  box.querySelectorAll('[data-account-reserve]').forEach((btn) => btn.addEventListener('click', () => selectionnerEvenementPublic(btn.dataset.accountReserve)));
-}
-
 function renderUpcomingSingleColumn() {
   const col = document.getElementById('upcomingPublicColumn');
   if (!col) return;
   const list = getFilteredUpcomingEvents();
-  renderMatchedAccounts(list);
   if (!list.length) { col.innerHTML = `<div class="small">Aucun événement à venir.</div>`; return; }
   col.innerHTML = list.map((ev) => `
     <div class="event-row-card">
@@ -1053,20 +872,18 @@ function renderUpcomingSingleColumn() {
       </div>
     </div>
   `).join('');
-  col.querySelectorAll('[data-buy-event]').forEach((btn) => btn.addEventListener('click', () => selectionnerEvenementPublic(btn.dataset.buyEvent)));
-}
-
-function selectionnerEvenementPublic(id) {
-  const ev = publicEventsCache.find((x) => x.id === id);
-  if (!ev) return;
-  document.getElementById('pubEventId').value = ev.isDemo ? '' : ev.id;
-  document.getElementById('pubName').value = ev.nom;
-  document.getElementById('pubDate').value = ev.date;
-  document.getElementById('pubPlace').value = ev.lieu;
-  document.getElementById('stdPrice').value = ev.prixStandard;
-  document.getElementById('vipPrice').value = ev.prixVip;
-  updatePublic();
-  showTab('public');
+  col.querySelectorAll('[data-buy-event]').forEach((btn) => btn.addEventListener('click', () => {
+    const ev = publicEventsCache.find((x) => x.id === btn.dataset.buyEvent);
+    if (!ev) return;
+    document.getElementById('pubEventId').value = ev.isDemo ? '' : ev.id;
+    document.getElementById('pubName').value = ev.nom;
+    document.getElementById('pubDate').value = ev.date;
+    document.getElementById('pubPlace').value = ev.lieu;
+    document.getElementById('stdPrice').value = ev.prixStandard;
+    document.getElementById('vipPrice').value = ev.prixVip;
+    updatePublic();
+    showTab('public');
+  }));
 }
 
 function updatePublic() {
@@ -1081,12 +898,26 @@ function updatePublic() {
   document.getElementById('payResume').textContent = `Billet ${cat.toUpperCase()} : ${tot.prixBillet.toLocaleString('fr-FR')} + Frais ${tot.fraisService.toLocaleString('fr-FR')} = ${tot.totalAPayer.toLocaleString('fr-FR')} CDF`;
 }
 
-function lireCompteOrganisateur() { try { return JSON.parse(localStorage.getItem(STORAGE_ORG_KEY) || 'null'); } catch (_) { return null; } }
-async function refreshOrganizerStats() {
-  const acc = lireCompteOrganisateur();
-  document.getElementById('orgActiveBanner').textContent = acc ? `Organisateur : ${acc.fullName} • ${acc.gmail}` : 'Connectez-vous ou créez un compte.';
-  document.getElementById('orgStatScans').textContent = String(valide);
-  document.getElementById('orgEndNotificationBox')?.classList.toggle('hidden', document.getElementById('orgEventLifecycle')?.value !== 'termine');
+async function rafraichirQrApercu(cible, numero, signatureFournie = '') {
+  const num = String(numero || '').trim() || (cible === 'public' ? 'KTG-2026-2001' : 'KTG-2026-1001');
+  let sig = String(signatureFournie || '').trim().toUpperCase();
+  if (!sig && typeof signerQR === 'function') { try { sig = await signerQR(num, getSecretDemo()); } catch (_) { sig = 'A9F2-X7K4-M2P8'; } }
+  if (!sig) sig = 'A9F2-X7K4-M2P8';
+  const payload = contenuQR(num, sig);
+  const box = document.getElementById(cible === 'public' ? 'qrBoxPublic' : 'qrBoxPrive');
+  if (box && typeof rendreQrElement === 'function') await rendreQrElement(box, num, sig, { width: 148, margin: 1 });
+  if (cible === 'public') {
+    document.getElementById('pPubCode').textContent = num;
+    document.getElementById('pPubSign').textContent = `Signature ${sig}`;
+    document.getElementById('pPubQrContent').textContent = `Contenu QR : ${payload}`;
+    document.getElementById('pPubSecours').textContent = (num.replace(/\D/g, '').slice(-4) || '2001').padStart(4, '0');
+  } else {
+    dernierBillet = { ...(dernierBillet || {}), numero: num, signature: sig };
+    document.getElementById('pCode').textContent = num;
+    document.getElementById('pSign').textContent = `Signature ${sig} • 1 QR = 1 scan`;
+    document.getElementById('pQrContent').textContent = `Contenu QR : ${payload}`;
+    document.getElementById('pCodeSecours').textContent = (num.replace(/\D/g, '').slice(-4) || '1001').padStart(4, '0');
+  }
 }
 
 async function loginAgent() {
@@ -1095,20 +926,12 @@ async function loginAgent() {
   const msg = document.getElementById('loginMsg');
   controleurConnecte = null;
   if (!eventId || numOrdre.length < 3) { msg.innerHTML = `<div class="scan-result scan-faux">Événement et numéro d'ordre requis.</div>`; return; }
-
   if (typeof verifierHabilitationControleur === 'function') {
     const hab = await verifierHabilitationControleur({ supabase, agentId: numOrdre, evenementId: eventId });
     if (!hab.autorise) { msg.innerHTML = `<div class="scan-result scan-faux">Accès refusé.</div>`; return; }
-    controleurConnecte = { autorise: true, agentId: numOrdre, nom_complet: hab.codeOrdre || numOrdre };
-  } else if (typeof verifierControleurAutorise === 'function') {
-    const auth = await verifierControleurAutorise(supabase, eventId, numOrdre);
-    if (!auth?.autorise) { msg.innerHTML = `<div class="scan-result scan-faux">Accès refusé.</div>`; return; }
-    controleurConnecte = auth;
-  } else {
-    controleurConnecte = { autorise: true, agentId: numOrdre, nom_complet: numOrdre };
   }
-
-  msg.innerHTML = `<div class="scan-result scan-valide">Contrôleur habilité : ${escapeHTML(controleurConnecte.nom_complet)}</div>`;
+  controleurConnecte = { autorise: true, agentId: numOrdre, nom_complet: numOrdre };
+  msg.innerHTML = `<div class="scan-result scan-valide">Contrôleur habilité : ${escapeHTML(numOrdre)}</div>`;
   document.getElementById('step2').classList.remove('hidden');
 }
 
@@ -1130,69 +953,11 @@ async function traiterValeurScan(rawValue) {
   const eventId = document.getElementById('scanEventId').value.trim();
   const v = String(rawValue || '').trim();
   if (!v) return;
-
   if (typeof verifierEtScannerBillet === 'function') {
-    const res = await verifierEtScannerBillet({
-      supabase,
-      payloadBrut: v,
-      agentId: controleurConnecte.agentId || controleurConnecte.id || null,
-      evenementId: eventId
-    });
-    if (res.ok) {
-      valide++; rest = Math.max(0, rest - 1);
-      document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-valide">${escapeHTML(res.message)}</div>`;
-    } else {
-      fraude++;
-      document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">${escapeHTML(res.message)}</div>`;
-    }
-    document.getElementById('cValide').textContent = valide;
-    document.getElementById('cFraude').textContent = fraude;
-    document.getElementById('cRest').textContent = rest;
-    return;
-  }
-
-  if (typeof verifierHorsLigne === 'function') {
-    const res = await verifierHorsLigne(v);
-    if (res.resultat === 'VALIDE') { valide++; rest = Math.max(0, rest - 1); } else { fraude++; }
-    document.getElementById('cValide').textContent = valide;
-    document.getElementById('cFraude').textContent = fraude;
-    document.getElementById('cRest').textContent = rest;
-  }
-}
-
-async function syncEvening() {
-  const el = document.getElementById('syncMsg');
-  if (typeof synchroniserFileScans === 'function') {
-    const res = await synchroniserFileScans(supabase);
-    el.textContent = `Synchronisés : ${res.synchronises} • Restants : ${res.restants}`;
-    return;
-  }
-  if (typeof synchroniserSoir === 'function' && supabase) {
-    const res = await synchroniserSoir(supabase);
-    el.textContent = `${res.envoyes} élément(s) synchronisé(s).`;
-  }
-}
-
-async function startCamera() {
-  if (!controleurConnecte?.autorise) return;
-  stopCamera();
-  const video = document.getElementById('cameraVideo');
-  const canvas = document.getElementById('scanCanvas');
-  if (typeof demarrerCamera === 'function') {
-    video.style.display = 'block';
-    await demarrerCamera({
-      videoEl: video,
-      canvasEl: canvas,
-      onPayloadDetecte: (payload) => {
-        if (scanCooldown) return;
-        scanCooldown = true;
-        document.getElementById('manualCode').value = payload;
-        traiterValeurScan(payload).finally(() => setTimeout(() => { scanCooldown = false; }, 1400));
-      },
-      onErreur: (err) => {
-        document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">${escapeHTML(err)}</div>`;
-      }
-    });
+    const res = await verifierEtScannerBillet({ supabase, payloadBrut: v, agentId: controleurConnecte.agentId, evenementId: eventId });
+    if (res.ok) { valide++; rest = Math.max(0, rest - 1); document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-valide">${escapeHTML(res.message)}</div>`; }
+    else { fraude++; document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">${escapeHTML(res.message)}</div>`; }
+    document.getElementById('cValide').textContent = valide; document.getElementById('cFraude').textContent = fraude; document.getElementById('cRest').textContent = rest;
   }
 }
 
@@ -1207,6 +972,23 @@ function bindEvents() {
   document.getElementById('btnClearSearch')?.addEventListener('click', () => { document.getElementById('agendaSearchInput').value = ''; activeAgendaFilter = ''; renderUpcomingSingleColumn(); });
   document.querySelectorAll('#agendaQuickFilters .chip').forEach((c) => c.addEventListener('click', () => { activeAgendaFilter = c.dataset.filter || ''; renderUpcomingSingleColumn(); }));
   ['pubEventId', 'pubName', 'pubDate', 'pubPlace', 'stdPrice', 'vipPrice', 'payCategorie', 'payNomClient'].forEach((id) => document.getElementById(id)?.addEventListener('input', updatePublic));
+
+  document.getElementById('depotCaptureInput')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    const img = document.getElementById('depotCapturePreview');
+    if (!file) { depotCaptureDataUrl = ''; if (img) img.style.display = 'none'; return; }
+    depotCaptureDataUrl = await compresserCapture(file);
+    if (img) { img.src = depotCaptureDataUrl; img.style.display = 'block'; }
+  });
+  document.getElementById('btnEnvoyerPreuveDG')?.addEventListener('click', envoyerPreuveDepotDG);
+
+  document.getElementById('concierge')?.addEventListener('change', (e) => document.getElementById('conciergePanel')?.classList.toggle('hidden', !e.target.checked));
+  document.getElementById('agents')?.addEventListener('change', (e) => document.getElementById('agentsPayePanel')?.classList.toggle('hidden', !e.target.checked));
+  document.getElementById('nbAgents')?.addEventListener('input', (e) => {
+    const n = Math.max(1, Number(e.target.value || 1));
+    document.getElementById('agentsCostLabel').textContent = `${n * 30}$`;
+  });
+
   document.getElementById('btnExportInvPNG')?.addEventListener('click', async () => {
     if (typeof telechargerBilletPNG === 'function') await telechargerBilletPNG({ numero: document.getElementById('pCode').textContent, signature: dernierBillet?.signature || '', nomInvite: document.getElementById('guestName').value, evenementNom: document.getElementById('evName').value, dateEvenement: document.getElementById('evDate').value, lieuEvenement: document.getElementById('evPlace').value, mode: 'prive' });
   });
@@ -1219,24 +1001,22 @@ function bindEvents() {
   document.getElementById('btnSaveFullTicketPDF')?.addEventListener('click', async () => {
     if (typeof telechargerBilletPDF === 'function') await telechargerBilletPDF({ numero: document.getElementById('pPubCode').textContent, signature: document.getElementById('pPubSign').textContent.replace(/^Signature\s+/i, ''), nomInvite: document.getElementById('payNomClient').value, evenementNom: document.getElementById('pubName').value, dateEvenement: document.getElementById('pubDate').value, lieuEvenement: document.getElementById('pubPlace').value, typeBillet: document.getElementById('payCategorie').value.toUpperCase(), mode: 'public' });
   });
+
   document.getElementById('btnLoginAgent')?.addEventListener('click', loginAgent);
   document.getElementById('btnDownloadList')?.addEventListener('click', downloadList);
-  document.getElementById('btnStartCamera')?.addEventListener('click', startCamera);
-  document.getElementById('btnStopCamera')?.addEventListener('click', stopCamera);
   document.getElementById('btnManualScan')?.addEventListener('click', () => traiterValeurScan(document.getElementById('manualCode').value));
-  document.getElementById('btnSyncEvening')?.addEventListener('click', syncEvening);
-  document.getElementById('btnRefreshOrgStats')?.addEventListener('click', refreshOrganizerStats);
-  document.getElementById('orgEventLifecycle')?.addEventListener('change', refreshOrganizerStats);
+  document.getElementById('btnSyncEvening')?.addEventListener('click', async () => {
+    if (typeof synchroniserFileScans === 'function') {
+      const res = await synchroniserFileScans(supabase);
+      document.getElementById('syncMsg').textContent = `Synchronisés : ${res.synchronises} • Restants : ${res.restants}`;
+    }
+  });
 }
-
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
-window.addEventListener('online', () => { syncEvening().catch(() => {}); });
 
 bindEvents();
 publicEventsCache = EVENEMENTS_DU_MOMENT_DEFAUT.filter((ev) => estNonPasse(ev.date));
 updatePublic();
 renderUpcomingSingleColumn();
-refreshOrganizerStats();
 
 const estContexteSecurise = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 if ('serviceWorker' in navigator && estContexteSecurise) {
@@ -1246,25 +1026,16 @@ if ('serviceWorker' in navigator && estContexteSecurise) {
 (async () => {
   const safeImport = async (p) => { try { return await import(p); } catch (_) { return null; } };
   setChargementGlobal(true, 'Chargement...');
-  const [supMod, sbMod, qrMod, scanMod, dbMod, payMod, visMod, agMod] = await Promise.all([
-    safeImport('./supervision.js'), safeImport('./supabase.js'), safeImport('./qr-sign.js'),
-    safeImport('./scan-offline.js'), safeImport('./offline-db.js'), safeImport('./paiements.js'),
-    safeImport('./billet-visuel.js'), safeImport('./agents-dg.js')
+  const [sbMod, qrMod, scanMod, dbMod, payMod, visMod, agMod] = await Promise.all([
+    safeImport('./supabase.js'), safeImport('./qr-sign.js'), safeImport('./scan-offline.js'),
+    safeImport('./offline-db.js'), safeImport('./paiements.js'), safeImport('./billet-visuel.js'),
+    safeImport('./agents-dg.js')
   ]);
-  if (supMod) { demarrerSupervision = supMod.demarrerSupervision ?? null; enregistrerErreur = supMod.enregistrerErreur ?? null; }
-  if (sbMod) { supabase = sbMod.supabase ?? supabase; creerBillet = sbMod.creerBillet ?? creerBillet; }
+  if (sbMod) supabase = sbMod.supabase ?? supabase;
   if (qrMod) { contenuQR = qrMod.contenuQR ?? contenuQR; signerQR = qrMod.signerQR ?? signerQR; genererQrDataUrl = qrMod.genererQrDataUrl ?? genererQrDataUrl; rendreQrElement = qrMod.rendreQrElement ?? rendreQrElement; }
-  if (scanMod) {
-    telechargerListe = scanMod.telechargerListe ?? telechargerListe;
-    verifierHorsLigne = scanMod.verifierHorsLigne ?? verifierHorsLigne;
-    synchroniserSoir = scanMod.synchroniserSoir ?? synchroniserSoir;
-    demarrerCamera = scanMod.demarrerCamera ?? demarrerCamera;
-    arreterCamera = scanMod.arreterCamera ?? arreterCamera;
-    verifierEtScannerBillet = scanMod.verifierEtScannerBillet ?? verifierEtScannerBillet;
-    synchroniserFileScans = scanMod.synchroniserFileScans ?? synchroniserFileScans;
-  }
+  if (scanMod) { telechargerListe = scanMod.telechargerListe ?? telechargerListe; verifierHorsLigne = scanMod.verifierHorsLigne ?? verifierHorsLigne; synchroniserSoir = scanMod.synchroniserSoir ?? synchroniserSoir; demarrerCamera = scanMod.demarrerCamera ?? demarrerCamera; arreterCamera = scanMod.arreterCamera ?? arreterCamera; verifierEtScannerBillet = scanMod.verifierEtScannerBillet ?? verifierEtScannerBillet; synchroniserFileScans = scanMod.synchroniserFileScans ?? synchroniserFileScans; }
   if (dbMod) { mettreEnCacheBillets = dbMod.mettreEnCacheBillets ?? mettreEnCacheBillets; listerScansEnAttente = dbMod.listerScansEnAttente ?? listerScansEnAttente; }
-  if (payMod) { calculerTotalClient = payMod.calculerTotalClient ?? calculerTotalClient; demanderPaiement = payMod.demanderPaiement ?? demanderPaiement; }
+  if (payMod) { calculerTotalClient = payMod.calculerTotalClient ?? calculerTotalClient; soumettrePreuveDepotInvitation = payMod.soumettrePreuveDepotInvitation ?? soumettrePreuveDepotInvitation; }
   if (visMod) { telechargerBilletPNG = visMod.telechargerBilletPNG ?? telechargerBilletPNG; telechargerBilletPDF = visMod.telechargerBilletPDF ?? telechargerBilletPDF; rendreQRCanvas = visMod.rendreQRCanvas ?? rendreQRCanvas; }
   if (agMod) { verifierControleurAutorise = agMod.verifierControleurAutorise ?? verifierControleurAutorise; verifierHabilitationControleur = agMod.verifierHabilitationControleur ?? verifierHabilitationControleur; }
 
