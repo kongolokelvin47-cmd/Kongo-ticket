@@ -1,9 +1,9 @@
 // ============================================
 // Kongo-Ticket - Brique 5 - Mobile Money + Séquestre
-// M-Pesa (Vodacom) / Orange Money / Airtel Money
+// + Dépôt manuel (M-Pesa / Main) & Validation DG
 // ============================================
 
-export const PROVIDER_ACTIF = 'demo'; // 'demo' | 'mpesa' | 'orange' | 'airtel'
+export const PROVIDER_ACTIF = 'manuel'; // 'demo' | 'manuel' | 'mpesa' | 'orange' | 'airtel'
 
 export const FRAIS_SERVICE_PAR_BILLET = 1000; // CDF, payé par le client
 export const COMMISSION_POURCENT = 0.10;       // 10% sur revenu billets
@@ -68,10 +68,139 @@ export async function demanderPaiement({ numeroTel, montant, operateur, evenemen
     };
   }
 
+  if (PROVIDER_ACTIF === 'manuel') {
+    return {
+      ok: false,
+      mode: 'manuel',
+      message: 'Agrégateur non actif : effectuez un dépôt M-Pesa ou en main propre puis envoyez la capture au DG.'
+    };
+  }
+
   return {
     ok: false,
     message: `Provider ${PROVIDER_ACTIF} non branché en production.`
   };
+}
+
+// --- 3B. DÉPÔT MANUEL (M-PESA / MAIN) : SOUMETTRE CAPTURE AU DG ---
+export async function soumettrePreuveDepotInvitation(
+  supabase,
+  {
+    evenementId = null,
+    organisateurNom,
+    organisateurTel = '',
+    organisateurGmail = '',
+    modeDepot = 'mpesa_manuel', // 'mpesa_manuel' | 'main_propre'
+    devise = 'USD',
+    montantDeclare,
+    referenceDepot = '',
+    nbInvitations,
+    optionsResume = '',
+    captureDataUrl = '',
+    captureUrl = ''
+  }
+) {
+  const montant = Number(montantDeclare || 0);
+  const nbInv = Math.max(1, Number(nbInvitations || 0));
+
+  if (!organisateurNom || montant <= 0) {
+    throw new Error('Nom organisateur et montant déposé requis.');
+  }
+  if (modeDepot === 'mpesa_manuel' && !captureDataUrl && !captureUrl && !referenceDepot) {
+    throw new Error('Ajoutez la capture du dépôt M-Pesa ou la référence de transaction.');
+  }
+
+  const credit = calculerCreditInvitation(nbInv);
+  const payload = {
+    evenement_id: evenementId || null,
+    organisateur_nom: organisateurNom,
+    organisateur_tel: organisateurTel,
+    organisateur_gmail: organisateurGmail,
+    mode_depot: modeDepot,
+    devise,
+    montant_declare: montant,
+    reference_depot: referenceDepot || null,
+    nb_invitations: nbInv,
+    pack_nom: credit.nom,
+    options_resume: optionsResume,
+    capture_url: captureUrl || null,
+    capture_data_url: captureDataUrl || null,
+    statut: 'en_attente_validation_dg',
+    soumis_a: new Date().toISOString()
+  };
+
+  if (!supabase) {
+    return { id: 'LOCAL-' + Date.now(), ...payload };
+  }
+
+  const { data, error } = await supabase
+    .from('achats_invitations_preuves')
+    .insert([payload])
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+// --- 3C. DG : VALIDER L'ACHAT D'INVITATIONS APRÈS VÉRIFICATION ---
+export async function validerAchatInvitationDG(supabase, achatId, dgNote = '') {
+  if (!supabase || !achatId) throw new Error('Supabase et achatId requis.');
+
+  const { data: achat, error: errRead } = await supabase
+    .from('achats_invitations_preuves')
+    .select('*')
+    .eq('id', achatId)
+    .single();
+
+  if (errRead) throw errRead;
+
+  const credit = calculerCreditInvitation(achat.nb_invitations);
+
+  const { data: updated, error: errUpd } = await supabase
+    .from('achats_invitations_preuves')
+    .update({
+      statut: 'valide',
+      dg_note: dgNote || 'Vérifié et validé par la DG',
+      valide_a: new Date().toISOString(),
+      credit_expire_le: credit.expireLe
+    })
+    .eq('id', achatId)
+    .select()
+    .single();
+
+  if (errUpd) throw errUpd;
+
+  if (achat.evenement_id) {
+    await supabase
+      .from('evenements')
+      .update({
+        credits_invitations_restants: credit.max,
+        credits_expire_le: credit.expireLe
+      })
+      .eq('id', achat.evenement_id);
+  }
+
+  return updated;
+}
+
+// --- 3D. DG : REJETER UNE PREUVE D'ACHAT ---
+export async function rejeterAchatInvitationDG(supabase, achatId, motif = 'Capture non lisible') {
+  if (!supabase || !achatId) throw new Error('Supabase et achatId requis.');
+
+  const { data, error } = await supabase
+    .from('achats_invitations_preuves')
+    .update({
+      statut: 'rejete',
+      dg_note: motif,
+      valide_a: new Date().toISOString()
+    })
+    .eq('id', achatId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
 }
 
 // --- 4. ENREGISTRER LE PAIEMENT DANS SUPABASE ---
