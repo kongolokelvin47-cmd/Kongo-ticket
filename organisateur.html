@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Espace Organisateur — Suivi & Notifications | Kongo-Ticket</title>
+<title>Espace Organisateur — Suivi &amp; Notifications | Kongo-Ticket</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#08328E">
 <style>
@@ -62,9 +62,7 @@ header {
   font-size: 13px;
   white-space: nowrap;
 }
-.nav-link.orange {
-  background: linear-gradient(90deg, var(--orange), var(--orange-fonce));
-}
+.nav-link.orange { background: linear-gradient(90deg, var(--orange), var(--orange-fonce)); }
 
 main {
   max-width: 1280px;
@@ -72,11 +70,7 @@ main {
   padding: clamp(12px, 2.5vw, 24px) clamp(12px, 2.5vw, 24px) 36px;
 }
 
-.grid-auth {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
+.grid-auth { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 860px) { .grid-auth { grid-template-columns: 1fr; } }
 
 .card {
@@ -89,29 +83,12 @@ main {
   min-width: 0;
 }
 
-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  margin: 11px 0 4px;
-  color: var(--texte);
-}
-.row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
+label { display: block; font-size: 13px; font-weight: 700; margin: 11px 0 4px; color: var(--texte); }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
 
-.search-bar {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 10px;
-  margin-top: 12px;
-}
-@media (max-width: 720px) {
-  .search-bar { grid-template-columns: 1fr; }
-}
+.search-bar { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; margin-top: 12px; }
+@media (max-width: 720px) { .search-bar { grid-template-columns: 1fr; } }
 
 input, select {
   width: 100%;
@@ -143,25 +120,12 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
 .btn-green { background: var(--vert); color: var(--blanc); }
 .btn-light { background: #F1F5F9; color: var(--texte); border: 1px solid #CBD5E1; }
 
-.status {
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  margin-top: 10px;
-  word-break: break-word;
-}
+.status { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; word-break: break-word; }
 .status-ok { background: #DCFCE7; color: #166534; }
 .status-warn { background: #FEF3C7; color: #92400E; }
 .status-err { background: #FEE2E2; color: #991B1B; }
 
-.badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-}
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
 .badge-public { background: #DBEAFE; color: #1E40AF; }
 .badge-prive { background: #FFEDD5; color: #9A3412; }
 .badge-info { background: #F1F5F9; color: #334155; }
@@ -182,31 +146,16 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
 .profile-coords { color: #E2E8F0; font-size: 14px; margin-top: 4px; }
 .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 14px;
-}
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } }
 
-.kpi {
-  background: #F8FAFC;
-  border: 1px solid var(--bordure);
-  border-radius: 14px;
-  padding: 14px;
-  min-width: 0;
-}
+.kpi { background: #F8FAFC; border: 1px solid var(--bordure); border-radius: 14px; padding: 14px; min-width: 0; }
 .kpi .label { font-size: 12px; color: var(--muted); font-weight: 700; }
 .kpi .val { font-size: clamp(19px, 2.4vw, 23px); font-weight: 900; color: var(--bleu-royal); margin-top: 4px; word-break: break-word; }
 .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-.two-cols {
-  display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
-  gap: 16px;
-}
+.two-cols { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 16px; }
 @media (max-width: 900px) { .two-cols { grid-template-columns: 1fr; align-items: start; } }
 
 .notif-list {
@@ -218,37 +167,17 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
-.notif-item {
-  border-left: 4px solid var(--bleu-royal);
-  background: #F8FAFC;
-  border-radius: 10px;
-  padding: 10px 12px;
-}
+.notif-item { border-left: 4px solid var(--bleu-royal); background: #F8FAFC; border-radius: 10px; padding: 10px 12px; }
 .notif-item.orange { border-left-color: var(--orange); }
 .notif-item.green { border-left-color: #15803D; }
 .notif-item.red { border-left-color: #DC2626; }
-.notif-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  flex-wrap: wrap;
-}
+.notif-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; flex-wrap: wrap; }
 .notif-date { color: var(--muted); font-weight: 600; }
 .notif-msg { font-size: 13px; margin-top: 3px; color: var(--texte); word-break: break-word; }
 
 .small { font-size: 13px; color: var(--muted); word-break: break-word; }
 .hidden { display: none !important; }
-.note-box {
-  background: #FFF7ED;
-  border: 1px solid #FDBA74;
-  border-radius: 12px;
-  padding: 12px;
-  font-size: 13px;
-  color: #7C2D12;
-  margin-top: 14px;
-}
+.note-box { background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 12px; padding: 12px; font-size: 13px; color: #7C2D12; margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -267,7 +196,6 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
 </header>
 
 <main>
-  <!-- ÉTAPE 1 : CONNEXION & CRÉATION DE COMPTE -->
   <section id="authSection">
     <div class="grid-auth">
       <div class="card">
@@ -327,7 +255,6 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
     </div>
   </section>
 
-  <!-- ÉTAPE 2 : PROFIL ORGANISATEUR COMPLET -->
   <section id="profileSection" class="hidden">
     <div class="card">
       <div class="profile-banner">
@@ -337,17 +264,13 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
           <div class="profile-coords" id="profileCoords">—</div>
         </div>
         <div class="profile-actions">
-          <button type="button" class="btn btn-green" id="btnCreateEventWA">
-            💬 Créer un événement (WhatsApp DG)
-          </button>
-          <button type="button" class="btn btn-light" id="btnLogout">
-            Déconnexion
-          </button>
+          <button type="button" class="btn btn-green" id="btnCreateEventWA">💬 Créer un événement (WhatsApp DG)</button>
+          <button type="button" class="btn btn-light" id="btnLogout">Déconnexion</button>
         </div>
       </div>
 
       <div class="note-box">
-        <b>ℹ️ Création &amp; publication par le DG :</b> C'est la Direction Générale (dans l'espace DG) qui crée et publie l'événement sur votre compte. Utilisez le bouton <b>« Créer un événement »</b> pour ouvrir WhatsApp avec vos coordonnées et négocier les modalités.
+        <b>ℹ️ Création &amp; publication par le DG :</b> C'est la Direction Générale qui crée et publie l'événement sur votre compte. Utilisez <b>« Créer un événement »</b> pour ouvrir WhatsApp avec vos coordonnées.
       </div>
 
       <div class="search-bar">
@@ -372,7 +295,6 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
             <button type="button" class="btn btn-light" id="btnCopierLien">🔗 Copier lien de suivi</button>
           </div>
         </div>
-
         <div class="kpis" id="kpiGrid"></div>
       </div>
 
@@ -387,10 +309,7 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
           <h3>📌 Résumé d'avancement</h3>
           <div id="summaryDetails" class="small" style="margin-top:10px"></div>
           <hr style="margin:14px 0;border:0;border-top:1px solid var(--bordure)">
-          <p class="small">
-            Assistance Kongo-Ticket :
-            <b>0825888889</b> / <b>0985924965</b> / <b>0808926170</b>.
-          </p>
+          <p class="small">Assistance Kongo-Ticket : <b>0825888889</b> / <b>0985924965</b> / <b>0808926170</b>.</p>
         </div>
       </div>
     </div>
@@ -403,6 +322,7 @@ const STORAGE_ORG_ACCOUNT = 'kongoticket_organizer_account_v1';
 const STORAGE_ORG_SESSION = 'kongoticket_organizer_session_v1';
 
 let supabase = null;
+let listerScansEnAttente = null;
 let calculerSequestre = (revTotal, nbBillets) => {
   const r = Number(revTotal || 0);
   const n = Number(nbBillets || 0);
@@ -416,23 +336,20 @@ let autoTimer = null;
 
 function escapeHTML(str) {
   return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function formatDateFR(iso) {
   if (!iso) return 'Date non précisée';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleString('fr-FR', {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
+  return d.toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+async function hashMotDePasse(pwd) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pwd)));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function setMsg(type, text) {
@@ -451,31 +368,20 @@ function lireSession() {
 }
 
 function ouvrirProfil(account) {
-  localStorage.setItem(STORAGE_ORG_SESSION, JSON.stringify({
-    gmail: account.gmail,
-    connectedAt: new Date().toISOString()
-  }));
-
+  localStorage.setItem(STORAGE_ORG_SESSION, JSON.stringify({ gmail: account.gmail, connectedAt: new Date().toISOString() }));
   document.getElementById('authSection').classList.add('hidden');
   document.getElementById('profileSection').classList.remove('hidden');
-
   document.getElementById('profileBadge').textContent =
     account.eventType === 'prive' ? 'ORGANISATEUR • ÉVÉNEMENT PRIVÉ' : 'ORGANISATEUR • ÉVÉNEMENT PUBLIC';
   document.getElementById('profileName').textContent = account.fullName;
-  document.getElementById('profileCoords').textContent =
-    `📞 ${account.phone} • ✉️ ${account.gmail}`;
-
+  document.getElementById('profileCoords').textContent = `📞 ${account.phone} • ✉️ ${account.gmail}`;
   if (account.lastEventId && !document.getElementById('eventIdInput').value.trim()) {
     document.getElementById('eventIdInput').value = account.lastEventId;
   }
 }
 
 function deconnecter() {
-  if (autoTimer) {
-    clearInterval(autoTimer);
-    autoTimer = null;
-    document.getElementById('autoBtn').textContent = '⏱️ Auto : OFF';
-  }
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; document.getElementById('autoBtn').textContent = '⏱️ Auto : OFF'; }
   localStorage.removeItem(STORAGE_ORG_SESSION);
   document.getElementById('profileSection').classList.add('hidden');
   document.getElementById('dashboardContent').classList.add('hidden');
@@ -485,20 +391,17 @@ function deconnecter() {
 function ouvrirWhatsAppDG() {
   const acc = lireCompte();
   if (!acc) return;
-
   const eventId = document.getElementById('eventIdInput').value.trim();
   const lines = [
     'Bonjour Monsieur/Madame le DG de Kongo-Ticket,',
-    'Je souhaite créer et publier un événement sur mon compte organisateur. Voici mes coordonnées pour négocier :',
+    'Je souhaite créer et publier un événement sur mon compte organisateur :',
     `• Organisateur : ${acc.fullName}`,
     `• Téléphone / WhatsApp : ${acc.phone}`,
     `• Gmail : ${acc.gmail}`,
-    `• Type d'événement : ${acc.eventType === 'prive' ? 'Événement Privé' : 'Événement Public'}`
+    `• Type : ${acc.eventType === 'prive' ? 'Événement Privé' : 'Événement Public'}`
   ];
   if (eventId) lines.push(`• Référence / ID suivi : ${eventId}`);
-
-  const url = `https://wa.me/${DG_WA}?text=${encodeURIComponent(lines.join('\n'))}`;
-  window.open(url, '_blank', 'noopener,noreferrer');
+  window.open(`https://wa.me/${DG_WA}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
 }
 
 async function inscrireOrganisateur(e) {
@@ -515,24 +418,13 @@ async function inscrireOrganisateur(e) {
     return;
   }
 
-  const account = {
-    fullName,
-    phone,
-    gmail,
-    password,
-    eventType,
-    createdAt: new Date().toISOString()
-  };
+  const passwordHash = await hashMotDePasse(password);
+  const account = { fullName, phone, gmail, passwordHash, eventType, createdAt: new Date().toISOString() };
   localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(account));
 
   if (supabase) {
     try {
-      await supabase.from('organisateurs').insert([{
-        nom_complet: fullName,
-        telephone: phone,
-        gmail,
-        type_evenement: eventType
-      }]);
+      await supabase.from('organisateurs').insert([{ nom_complet: fullName, telephone: phone, gmail, type_evenement: eventType }]);
     } catch (_) {}
   }
 
@@ -540,28 +432,35 @@ async function inscrireOrganisateur(e) {
   ouvrirProfil(account);
 }
 
-function connecterOrganisateur() {
+async function connecterOrganisateur() {
   const idInput = document.getElementById('loginIdentifier').value.trim().toLowerCase();
   const pwdInput = document.getElementById('loginPassword').value.trim();
   const msgEl = document.getElementById('loginMsg');
   const acc = lireCompte();
 
   if (!acc) {
-    msgEl.innerHTML = `<div class="status status-warn">Aucun compte trouvé sur cet appareil. Créez d'abord votre compte.</div>`;
+    msgEl.innerHTML = `<div class="status status-warn">Aucun compte trouvé sur cet appareil.</div>`;
     return;
   }
 
   const matchId = idInput === acc.gmail.toLowerCase() || idInput === acc.phone.toLowerCase();
-  if (!matchId || pwdInput !== acc.password) {
+  const pwdHash = await hashMotDePasse(pwdInput);
+  const matchPwd = acc.passwordHash ? pwdHash === acc.passwordHash : pwdInput === acc.password;
+
+  if (!matchId || !matchPwd) {
     msgEl.innerHTML = `<div class="status status-err">Identifiants ou mot de passe incorrects.</div>`;
     return;
   }
 
+  if (!acc.passwordHash) {
+    acc.passwordHash = pwdHash;
+    delete acc.password;
+    localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(acc));
+  }
+
   msgEl.innerHTML = `<div class="status status-ok">Connexion réussie.</div>`;
   ouvrirProfil(acc);
-  if (document.getElementById('eventIdInput').value.trim()) {
-    chargerSuivi();
-  }
+  if (document.getElementById('eventIdInput').value.trim()) chargerSuivi();
 }
 
 function recupererGmail() {
@@ -569,76 +468,55 @@ function recupererGmail() {
   const idInput = document.getElementById('loginIdentifier').value.trim().toLowerCase();
   const cible = idInput || acc?.gmail || '';
   const msgEl = document.getElementById('loginMsg');
-
-  if (!cible) {
-    msgEl.innerHTML = `<div class="status status-warn">Saisissez votre adresse Gmail.</div>`;
-    return;
-  }
-  msgEl.innerHTML = `<div class="status status-ok">Demande de récupération enregistrée pour ${escapeHTML(cible)}.</div>`;
+  msgEl.innerHTML = cible
+    ? `<div class="status status-ok">Demande de récupération enregistrée pour ${escapeHTML(cible)}.</div>`
+    : `<div class="status status-warn">Saisissez votre adresse Gmail.</div>`;
 }
 
 async function safeSelect(table, eventId) {
   if (!supabase) return [];
   try {
-    const { data, error } = await supabase
-      .from(table)
-      .select('*')
-      .eq('evenement_id', eventId);
-    if (error) return [];
-    return data || [];
-  } catch (_) {
-    return [];
-  }
+    const { data, error } = await supabase.from(table).select('*').eq('evenement_id', eventId);
+    return error ? [] : (data || []);
+  } catch (_) { return []; }
 }
 
 async function chargerSuivi() {
   const eventId = document.getElementById('eventIdInput').value.trim();
-  if (!eventId) {
-    setMsg('warn', '⚠️ Colle l’ID de ton événement publié par le DG.');
-    return;
-  }
-  if (!supabase) {
-    setMsg('warn', '⚠️ Connexion Supabase indisponible ou non configurée.');
-    return;
-  }
+  if (!eventId) { setMsg('warn', '⚠️ Colle l’ID de ton événement publié par le DG.'); return; }
+  if (!supabase) { setMsg('warn', '⚠️ Connexion Supabase indisponible.'); return; }
 
   setMsg('warn', '⏳ Chargement des notifications et indicateurs...');
 
   let ev = null;
   try {
-    const { data, error: evErr } = await supabase
-      .from('evenements')
-      .select('*')
-      .eq('id', eventId)
-      .maybeSingle();
-    if (evErr) throw evErr;
+    const { data, error } = await supabase.from('evenements').select('*').eq('id', eventId).maybeSingle();
+    if (error) throw error;
     ev = data;
   } catch (_) {
-    setMsg('err', '❌ Impossible de charger l’événement (vérifiez la connexion ou l’ID).');
+    setMsg('err', '❌ Impossible de charger l’événement.');
     document.getElementById('dashboardContent').classList.add('hidden');
     return;
   }
 
   if (!ev) {
-    setMsg('err', '❌ Événement introuvable. Vérifie l’ID dans Supabase.');
+    setMsg('err', '❌ Événement introuvable.');
     document.getElementById('dashboardContent').classList.add('hidden');
     return;
   }
 
   const acc = lireCompte();
-  if (acc) {
-    acc.lastEventId = eventId;
-    localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(acc));
-  }
+  if (acc) { acc.lastEventId = eventId; localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(acc)); }
 
-  const [billets, paiements, versements, scans, demandesA, demandesB, envois] = await Promise.all([
+  const [billets, paiements, versements, scans, demandesA, demandesB, envois, pendingLocal] = await Promise.all([
     safeSelect('billets', eventId),
     safeSelect('paiements', eventId),
     safeSelect('versements', eventId),
     safeSelect('scans', eventId),
     safeSelect('demandes_concierge', eventId),
     safeSelect('demandes_concierge_dg', eventId),
-    safeSelect('envois_whatsapp', eventId)
+    safeSelect('envois_whatsapp', eventId),
+    typeof listerScansEnAttente === 'function' ? listerScansEnAttente().catch(() => []) : Promise.resolve([])
   ]);
 
   const demandes = [...demandesA, ...demandesB];
@@ -646,13 +524,11 @@ async function chargerSuivi() {
 
   document.getElementById('dashboardContent').classList.remove('hidden');
   document.getElementById('evTitle').textContent = ev.nom || ev.titre || 'Événement sans nom';
-  document.getElementById('evDetails').textContent =
-    `${ev.date_evenement || ev.date || 'Date à confirmer'} • ${ev.lieu || 'Lieu à confirmer'} • ID : ${ev.id}`;
+  document.getElementById('evDetails').textContent = `${ev.date_evenement || ev.date || 'Date à confirmer'} • ${ev.lieu || 'Lieu à confirmer'} • ID : ${ev.id}`;
 
   const typeBadge = document.getElementById('evTypeBadge');
   typeBadge.textContent = estPublic ? 'Événement Public' : 'Événement Privé';
   typeBadge.className = `badge ${estPublic ? 'badge-public' : 'badge-prive'}`;
-
   document.getElementById('evStatutBadge').textContent = `Statut : ${ev.statut || 'actif'}`;
 
   const totalBillets = billets.length;
@@ -663,16 +539,11 @@ async function chargerSuivi() {
   const summaryEl = document.getElementById('summaryDetails');
 
   if (estPublic) {
-    const paiementsValides = paiements.filter(
-      (p) => !p.statut || ['valide', 'paye', 'confirme', 'complete', 'sequestre', 'verse_avant'].includes(String(p.statut).toLowerCase())
-    );
-    const recettes = paiementsValides.reduce(
-      (accSum, p) => accSum + Number(p.montant_total || p.montant_billet || p.montant || p.total || 0),
-      0
-    );
+    const paiementsValides = paiements.filter((p) => !p.statut || ['valide', 'paye', 'confirme', 'complete', 'sequestre', 'verse_avant'].includes(String(p.statut).toLowerCase()));
+    const recettes = paiementsValides.reduce((s, p) => s + Number(p.montant_total || p.montant_billet || p.montant || p.total || 0), 0);
     const capacite = Number(ev.capacite || ev.capacite_estimee || totalBillets || 0);
     const seq = calculerSequestre(recettes, capacite);
-    const totalVerse = versements.reduce((accSum, v) => accSum + Number(v.montant || 0), 0);
+    const totalVerse = versements.reduce((s, v) => s + Number(v.montant || 0), 0);
 
     kpiGrid.innerHTML = `
       <div class="kpi"><div class="label">Billets émis</div><div class="val">${totalBillets}</div><div class="sub">Capacité : ${capacite || '—'}</div></div>
@@ -683,13 +554,12 @@ async function chargerSuivi() {
     summaryEl.innerHTML = `
       • <b>Billets créés :</b> ${totalBillets}<br>
       • <b>Scans enregistrés :</b> ${scans.length} (${billetsScannes} entrées validées)<br>
-      • <b>Part nette estimée :</b> ${seq.netOrganisateur.toLocaleString('fr-FR')} CDF<br>
-      • <b>Versements :</b> ${versements.length} (${totalVerse.toLocaleString('fr-FR')} CDF)
+      • <b>File hors-ligne locale :</b> ${pendingLocal.length} scan(s) en attente<br>
+      • <b>Part nette estimée :</b> ${seq.netOrganisateur.toLocaleString('fr-FR')} CDF
     `;
   } else {
     const envoisReussis = envois.filter((e) => e.statut !== 'erreur').length;
     const conciergeEnCours = demandes.filter((d) => d.statut !== 'termine').length;
-
     kpiGrid.innerHTML = `
       <div class="kpi"><div class="label">Invitations créées</div><div class="val">${totalBillets}</div><div class="sub">QR signés actifs</div></div>
       <div class="kpi"><div class="label">Envois WhatsApp</div><div class="val">${envoisReussis}</div><div class="sub">${envois.length} trace(s)</div></div>
@@ -699,67 +569,29 @@ async function chargerSuivi() {
     summaryEl.innerHTML = `
       • <b>Invitations générées :</b> ${totalBillets}<br>
       • <b>Invités entrés :</b> ${billetsScannes} / ${totalBillets}<br>
-      • <b>Envois WhatsApp :</b> ${envoisReussis}<br>
+      • <b>File hors-ligne locale :</b> ${pendingLocal.length} scan(s) en attente<br>
       • <b>Concierge :</b> ${demandes.length} demande(s)
     `;
   }
 
   const notifs = [
-    {
-      date: ev.created_at || new Date().toISOString(),
-      titre: 'Événement publié par le DG',
-      texte: `« ${ev.nom || ev.titre || 'Événement'} » est actif (${estPublic ? 'Public' : 'Privé'}).`,
-      tone: ''
-    },
-    ...billets.map((b) => ({
-      date: b.created_at || new Date().toISOString(),
-      titre: 'Billet / Invitation créé',
-      texte: `${b.nom_invite || 'Invité'} — ${b.numero || ''}.`,
-      tone: ''
-    })),
-    ...envois.map((e) => ({
-      date: e.created_at || new Date().toISOString(),
-      titre: 'Envoi WhatsApp',
-      texte: `${e.telephone || e.numero_wa || ''} — ${e.statut || 'ouvert'}.`,
-      tone: 'green'
-    })),
-    ...demandes.map((d) => ({
-      date: d.created_at || new Date().toISOString(),
-      titre: 'Suivi Concierge',
-      texte: `${d.nb_invites ?? '?'} invité(s) — ${d.statut || 'en_attente'}.`,
-      tone: 'orange'
-    })),
-    ...paiements.map((p) => ({
-      date: p.created_at || p.paye_a || new Date().toISOString(),
-      titre: 'Paiement billet',
-      texte: `${Number(p.montant_total || p.montant_billet || p.montant || 0).toLocaleString('fr-FR')} CDF (${p.operateur || 'Mobile Money'}).`,
-      tone: 'green'
-    })),
-    ...versements.map((v) => ({
-      date: v.created_at || v.verse_a || new Date().toISOString(),
-      titre: 'Versement séquestre',
-      texte: `${Number(v.montant || 0).toLocaleString('fr-FR')} CDF (${v.tranche || v.type || 'tranche'}).`,
-      tone: 'orange'
-    })),
+    { date: ev.created_at || new Date().toISOString(), titre: 'Événement publié par le DG', texte: `« ${ev.nom || ev.titre || 'Événement'} » est actif.`, tone: '' },
+    ...billets.map((b) => ({ date: b.created_at || new Date().toISOString(), titre: 'Billet / Invitation créé', texte: `${b.nom_invite || 'Invité'} — ${b.numero || ''}.`, tone: '' })),
+    ...envois.map((e) => ({ date: e.created_at || new Date().toISOString(), titre: 'Envoi WhatsApp', texte: `${e.telephone || e.numero_wa || ''} — ${e.statut || 'ouvert'}.`, tone: 'green' })),
+    ...demandes.map((d) => ({ date: d.created_at || new Date().toISOString(), titre: 'Suivi Concierge', texte: `${d.nb_invites ?? '?'} invité(s) — ${d.statut || 'en_attente'}.`, tone: 'orange' })),
+    ...paiements.map((p) => ({ date: p.created_at || p.paye_a || new Date().toISOString(), titre: 'Paiement billet', texte: `${Number(p.montant_total || p.montant_billet || p.montant || 0).toLocaleString('fr-FR')} CDF.`, tone: 'green' })),
+    ...versements.map((v) => ({ date: v.created_at || v.verse_a || new Date().toISOString(), titre: 'Versement séquestre', texte: `${Number(v.montant || 0).toLocaleString('fr-FR')} CDF (${v.tranche || 'tranche'}).`, tone: 'orange' })),
     ...scans.map((s) => {
       const resTxt = String(s.resultat || 'VALIDE');
       const isFraud = resTxt.includes('FAUX') || resTxt.includes('DEJA') || resTxt.includes('DOUBLON');
-      return {
-        date: s.scanne_a || s.created_at || new Date().toISOString(),
-        titre: isFraud ? 'Alerte contrôle d’accès' : 'Entrée validée',
-        texte: `Scan (${s.mode || 'en-ligne'}) — ${resTxt}.`,
-        tone: isFraud ? 'red' : 'green'
-      };
+      return { date: s.scanne_a || s.created_at || new Date().toISOString(), titre: isFraud ? 'Alerte contrôle d’accès' : 'Entrée validée', texte: `Scan (${s.mode || 'en-ligne'}) — ${resTxt}.`, tone: isFraud ? 'red' : 'green' };
     })
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   document.getElementById('notifList').innerHTML = notifs.length
     ? notifs.map((n) => `
       <div class="notif-item ${escapeHTML(n.tone)}">
-        <div class="notif-top">
-          <span>${escapeHTML(n.titre)}</span>
-          <span class="notif-date">${escapeHTML(formatDateFR(n.date))}</span>
-        </div>
+        <div class="notif-top"><span>${escapeHTML(n.titre)}</span><span class="notif-date">${escapeHTML(formatDateFR(n.date))}</span></div>
         <div class="notif-msg">${escapeHTML(n.texte)}</div>
       </div>
     `).join('')
@@ -778,14 +610,9 @@ async function copierLienSuivi() {
 
 function toggleAutoRefresh() {
   const btn = document.getElementById('autoBtn');
-  if (autoTimer) {
-    clearInterval(autoTimer);
-    autoTimer = null;
-    btn.textContent = '⏱️ Auto : OFF';
-  } else {
-    autoTimer = setInterval(() => {
-      if (document.getElementById('eventIdInput').value.trim()) chargerSuivi();
-    }, 15000);
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; btn.textContent = '⏱️ Auto : OFF'; }
+  else {
+    autoTimer = setInterval(() => { if (document.getElementById('eventIdInput').value.trim()) chargerSuivi(); }, 15000);
     btn.textContent = '⏱️ Auto : ON (15s)';
     chargerSuivi();
   }
@@ -799,19 +626,17 @@ document.getElementById('btnLogout')?.addEventListener('click', deconnecter);
 document.getElementById('btnChargerSuivi')?.addEventListener('click', chargerSuivi);
 document.getElementById('autoBtn')?.addEventListener('click', toggleAutoRefresh);
 document.getElementById('btnCopierLien')?.addEventListener('click', copierLienSuivi);
-document.getElementById('eventIdInput')?.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') chargerSuivi();
-});
+document.getElementById('eventIdInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') chargerSuivi(); });
+
+const estContexteSecurise = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+if ('serviceWorker' in navigator && estContexteSecurise) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
 
 (async () => {
-  try {
-    const sbMod = await import('./supabase.js');
-    supabase = sbMod.supabase ?? supabase;
-  } catch (_) {}
-  try {
-    const payMod = await import('./paiements.js');
-    if (typeof payMod.calculerSequestre === 'function') calculerSequestre = payMod.calculerSequestre;
-  } catch (_) {}
+  try { const sbMod = await import('./supabase.js'); supabase = sbMod.supabase ?? supabase; } catch (_) {}
+  try { const payMod = await import('./paiements.js'); if (typeof payMod.calculerSequestre === 'function') calculerSequestre = payMod.calculerSequestre; } catch (_) {}
+  try { const dbMod = await import('./offline-db.js'); listerScansEnAttente = dbMod.listerScansEnAttente ?? null; } catch (_) {}
 
   const params = new URLSearchParams(window.location.search);
   const initialEvent = params.get('event');
