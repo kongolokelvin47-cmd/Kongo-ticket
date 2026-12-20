@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Espace Organisateur — Suivi &amp; Notifications | Kongo-Ticket</title>
+<title>Connexion Organisateur — Kongo-Ticket</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#08328E">
 <style>
 :root {
+  --bleu-meta: #0866FF;
   --bleu-royal: #08328E;
   --bleu-fonce: #051D58;
   --orange: #F97316;
@@ -15,33 +16,208 @@
   --jaune: #FACC15;
   --vert: #15803D;
   --blanc: #FFFFFF;
-  --fond: #F1F5F9;
+  --fond-auth: #F5F7FA;
+  --fond-app: #F1F5F9;
   --texte: #0F172A;
   --muted: #64748B;
-  --bordure: #E2E8F0;
+  --bordure: #CBD5E1;
+  --bordure-claire: #E2E8F0;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--fond);
+  background: var(--fond-auth);
   color: var(--texte);
   line-height: 1.45;
+  min-height: 100dvh;
   overflow-x: hidden;
-  width: 100%;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+body.is-logged-in { background: var(--fond-app); }
 
-header {
+/* ÉCRAN AUTH — FIDÈLE À LA CAPTURE */
+.auth-screen {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.back-arrow {
+  width: 40px; height: 40px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--texte);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.back-arrow:hover { background: rgba(15, 23, 42, 0.06); }
+.lang-select {
+  border: 0;
+  background: transparent;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.auth-center {
+  width: 100%;
+  margin: auto 0;
+  padding: 18px 0;
+}
+.auth-logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 34px;
+}
+.auth-logo-circle {
+  width: 68px; height: 68px;
+  border-radius: 999px;
+  background: var(--blanc);
+  border: 1.5px solid #CBD5E1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+.auth-logo-badge {
+  width: 52px; height: 52px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--bleu-royal), var(--bleu-meta));
+  color: var(--blanc);
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-input {
+  width: 100%;
+  height: 56px;
+  border: 1.5px solid var(--bordure);
+  border-radius: 16px;
+  background: var(--blanc);
+  padding: 0 18px;
+  font-size: 16px;
+  color: var(--texte);
+  margin-bottom: 14px;
+}
+.auth-input::placeholder { color: #64748B; }
+.auth-input:focus {
+  outline: none;
+  border-color: var(--bleu-meta);
+  box-shadow: 0 0 0 3px rgba(8, 102, 255, 0.14);
+}
+
+.btn-login-pill {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bleu-meta);
+  color: var(--blanc);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 2px;
+}
+.btn-login-pill:active { transform: scale(0.99); }
+
+.forgot-link {
+  display: block;
+  margin: 18px auto 0;
+  border: 0;
+  background: transparent;
+  color: #1E293B;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.forgot-link:hover { text-decoration: underline; }
+
+.auth-feedback {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+}
+.fb-ok { background: #DCFCE7; color: #166534; }
+.fb-err { background: #FEE2E2; color: #991B1B; }
+.fb-warn { background: #FEF3C7; color: #92400E; }
+
+.auth-bottom {
+  width: 100%;
+  padding-top: 12px;
+}
+.btn-create-outline {
+  width: 100%;
+  height: 46px;
+  border: 1.5px solid var(--bleu-meta);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bleu-meta);
+  font-size: 15.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-create-outline:hover { background: rgba(8, 102, 255, 0.06); }
+.auth-footer-brand {
+  margin-top: 16px;
+  text-align: center;
+  color: #475569;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Modal / panneau création de compte (uniquement au clic sur "Créer un nouveau compte") */
+.register-sheet {
+  background: var(--blanc);
+  border: 1px solid var(--bordure-claire);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+.register-sheet h2 { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+.register-sheet p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+.reg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 420px) { .reg-row { grid-template-columns: 1fr; } }
+
+/* ESPACE PROFIL CONNECTÉ */
+header.app-header {
   background: linear-gradient(90deg, var(--bleu-fonce), var(--bleu-royal));
   color: var(--blanc);
-  padding: clamp(14px, 2.5vw, 20px) clamp(12px, 3vw, 24px);
-  padding-top: calc(clamp(14px, 2.5vw, 20px) + env(safe-area-inset-top, 0px));
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 16px;
   border-bottom: 4px solid var(--orange);
 }
 .header-inner {
-  max-width: 1280px;
+  max-width: 1240px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -49,8 +225,6 @@ header {
   gap: 12px;
   flex-wrap: wrap;
 }
-.header-title { font-size: clamp(19px, 2.6vw, 24px); font-weight: 900; color: var(--jaune); }
-.header-sub { font-size: clamp(12px, 1.5vw, 13.5px); color: #E2E8F0; margin-top: 2px; }
 .header-links { display: flex; gap: 8px; flex-wrap: wrap; }
 .nav-link {
   text-decoration: none;
@@ -60,150 +234,51 @@ header {
   border-radius: 999px;
   font-weight: 700;
   font-size: 13px;
-  white-space: nowrap;
 }
 .nav-link.orange { background: linear-gradient(90deg, var(--orange), var(--orange-fonce)); }
 
-main {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: clamp(12px, 2.5vw, 24px) clamp(12px, 2.5vw, 24px) 36px;
-}
-
-/* Auth Big Tech centrée */
-.auth-shell {
-  min-height: calc(100vh - 150px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 4px;
-}
-.auth-card {
-  width: 100%;
-  max-width: 430px;
-  background: var(--blanc);
-  border: 1px solid var(--bordure);
-  border-radius: 24px;
-  padding: clamp(24px, 4vw, 36px);
-  box-shadow: 0 20px 50px rgba(5, 29, 88, 0.12);
-}
-.auth-brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.auth-qr {
-  width: 36px; height: 36px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--orange), var(--orange-fonce));
-  color: var(--blanc); font-weight: 900; font-size: 12px;
-  display: flex; align-items: center; justify-content: center;
-}
-.auth-title { font-size: 22px; font-weight: 900; text-align: center; letter-spacing: -0.02em; }
-.auth-sub { font-size: 13.5px; color: var(--muted); text-align: center; margin: 5px 0 20px; }
-.field { margin-bottom: 14px; }
-.field label { margin: 0 0 6px; }
-.field input, .field select { height: 48px; border-radius: 12px; }
-.field input:focus, .field select:focus {
-  outline: none;
-  border-color: var(--bleu-royal);
-  box-shadow: 0 0 0 4px rgba(8, 50, 142, 0.12);
-}
-.forgot-row { display: flex; justify-content: flex-end; margin: -4px 0 16px; }
-.link-btn {
-  background: none; border: 0; padding: 0;
-  color: var(--bleu-royal); font-size: 12.5px; font-weight: 700; cursor: pointer;
-}
-.link-btn:hover { text-decoration: underline; }
-.btn-auth-primary {
-  width: 100%; height: 48px; border: 0; border-radius: 12px;
-  background: var(--bleu-royal); color: var(--blanc); font-size: 15px; font-weight: 800; cursor: pointer;
-}
-.btn-auth-primary:hover { background: var(--bleu-fonce); }
-.divider {
-  display: flex; align-items: center; gap: 12px;
-  margin: 20px 0; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase;
-}
-.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--bordure); }
-.btn-create-big {
-  width: 100%; height: 54px; border: 2px solid var(--bleu-royal); border-radius: 14px;
-  background: #EFF6FF; color: var(--bleu-royal); font-size: 16px; font-weight: 900; cursor: pointer;
-}
-.btn-create-big:hover { background: var(--bleu-royal); color: var(--blanc); }
-
+main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
 .card {
   background: var(--blanc);
   border-radius: 16px;
-  padding: clamp(14px, 2.2vw, 22px);
+  padding: 20px;
   margin-bottom: 16px;
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--bordure-claire);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-  min-width: 0;
 }
-
-label { display: block; font-size: 13px; font-weight: 700; margin: 11px 0 4px; color: var(--texte); }
-.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
-
-.search-bar { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; margin-top: 12px; }
-@media (max-width: 720px) { .search-bar { grid-template-columns: 1fr; } }
-
-input, select {
-  width: 100%;
-  padding: 11px 13px;
-  border: 1.5px solid #CBD5E1;
-  border-radius: 10px;
-  font-size: 15px;
-  background: var(--blanc);
-  color: var(--texte);
-}
-input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
-
-.btn {
-  border: 0;
-  padding: 11px 16px;
-  border-radius: 10px;
-  font-weight: 800;
-  font-size: 13.5px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.btn-bleu { background: var(--bleu-royal); color: var(--blanc); }
-.btn-orange { background: linear-gradient(90deg, var(--orange), var(--orange-fonce)); color: var(--blanc); }
-.btn-green { background: var(--vert); color: var(--blanc); }
-.btn-light { background: #F1F5F9; color: var(--texte); border: 1px solid #CBD5E1; }
-
-.status { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; word-break: break-word; }
-.status-ok { background: #DCFCE7; color: #166534; }
-.status-warn { background: #FEF3C7; color: #92400E; }
-.status-err { background: #FEE2E2; color: #991B1B; }
-
-.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
-.badge-public { background: #DBEAFE; color: #1E40AF; }
-.badge-prive { background: #FFEDD5; color: #9A3412; }
-.badge-info { background: #F1F5F9; color: #334155; }
-.badge-ok { background: #DCFCE7; color: #166534; }
-
 .profile-banner {
   background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu-royal));
   color: var(--blanc);
   border-radius: 16px;
-  padding: clamp(16px, 2.5vw, 24px);
+  padding: 22px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 14px;
   flex-wrap: wrap;
 }
-.profile-banner h2 { color: var(--jaune); font-size: clamp(20px, 2.6vw, 26px); margin-top: 6px; }
+.profile-banner h2 { color: var(--jaune); font-size: 24px; margin-top: 6px; }
 .profile-coords { color: #E2E8F0; font-size: 14px; margin-top: 4px; }
-.profile-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.badge-ok { background: #DCFCE7; color: #166534; }
+.badge-public { background: #DBEAFE; color: #1E40AF; }
+.badge-prive { background: #FFEDD5; color: #9A3412; }
+.badge-info { background: #F1F5F9; color: #334155; }
 
+.btn {
+  border: 0; padding: 10px 15px; border-radius: 10px;
+  font-weight: 800; font-size: 13.5px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-bleu { background: var(--bleu-royal); color: var(--blanc); }
+.btn-green { background: var(--vert); color: var(--blanc); }
+.btn-light { background: #F1F5F9; color: var(--texte); border: 1px solid #CBD5E1; }
+
+.search-bar { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; margin-top: 14px; }
+@media (max-width: 720px) { .search-bar { grid-template-columns: 1fr; } }
+.search-bar input, .card input, .card select {
+  width: 100%; padding: 11px 13px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 15px;
+}
 .event-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .ev-chip {
   border: 1.5px solid #CBD5E1; background: #F8FAFC; color: var(--texte);
@@ -214,124 +289,107 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } }
-
-.kpi { background: #F8FAFC; border: 1px solid var(--bordure); border-radius: 14px; padding: 14px; min-width: 0; }
+.kpi { background: #F8FAFC; border: 1px solid var(--bordure-claire); border-radius: 14px; padding: 14px; }
 .kpi .label { font-size: 12px; color: var(--muted); font-weight: 700; }
-.kpi .val { font-size: clamp(19px, 2.4vw, 23px); font-weight: 900; color: var(--bleu-royal); margin-top: 4px; word-break: break-word; }
+.kpi .val { font-size: 22px; font-weight: 900; color: var(--bleu-royal); margin-top: 4px; }
 .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
 .two-cols { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 16px; }
-@media (max-width: 900px) { .two-cols { grid-template-columns: 1fr; align-items: start; } }
-
-.notif-list {
-  display: flex; flex-direction: column; gap: 10px; margin-top: 12px;
-  max-height: clamp(320px, 55vh, 520px); overflow-y: auto; -webkit-overflow-scrolling: touch;
-}
+@media (max-width: 900px) { .two-cols { grid-template-columns: 1fr; } }
+.notif-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; max-height: 460px; overflow-y: auto; }
 .notif-item { border-left: 4px solid var(--bleu-royal); background: #F8FAFC; border-radius: 10px; padding: 10px 12px; }
 .notif-item.orange { border-left-color: var(--orange); }
 .notif-item.green { border-left-color: #15803D; }
 .notif-item.red { border-left-color: #DC2626; }
-.notif-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; flex-wrap: wrap; }
+.notif-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; }
 .notif-date { color: var(--muted); font-weight: 600; }
-.notif-msg { font-size: 13px; margin-top: 3px; color: var(--texte); word-break: break-word; }
+.notif-msg { font-size: 13px; margin-top: 3px; }
 
-.small { font-size: 13px; color: var(--muted); word-break: break-word; }
+.status { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; }
+.status-ok { background: #DCFCE7; color: #166534; }
+.status-warn { background: #FEF3C7; color: #92400E; }
+.status-err { background: #FEE2E2; color: #991B1B; }
+.small { font-size: 13px; color: var(--muted); }
 .hidden { display: none !important; }
-.note-box { background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 12px; padding: 12px; font-size: 13px; color: #7C2D12; margin-top: 14px; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <div>
-      <div class="header-title">📋 Espace Organisateur</div>
-      <div class="header-sub">Connexion, profil, preuves DG &amp; suivi — Kongo-Ticket</div>
+<!-- ÉCRAN DE CONNEXION (REPÈRES VISUELS IDENTIQUES À LA CAPTURE) -->
+<section id="authSection" class="auth-screen">
+  <div class="auth-top">
+    <a href="index.html" class="back-arrow" id="authBackLink" aria-label="Retour">←</a>
+    <select id="authLangSelect" class="lang-select" aria-label="Langue">
+      <option value="fr" selected>Français (RDC)</option>
+      <option value="en">English (DRC)</option>
+    </select>
+  </div>
+
+  <div class="auth-center">
+    <div id="loginPanel">
+      <div class="auth-logo-wrap">
+        <div class="auth-logo-circle">
+          <div class="auth-logo-badge">KT</div>
+        </div>
+      </div>
+
+      <form id="formLogin">
+        <input id="loginIdentifier" class="auth-input" type="text" autocomplete="username" placeholder="Numéro mobile ou e-mail" required>
+        <input id="loginPassword" class="auth-input" type="password" maxlength="8" autocomplete="current-password" placeholder="Mot de passe" required>
+        <button type="submit" class="btn-login-pill" id="btnLogin">Se connecter</button>
+      </form>
+
+      <button type="button" class="forgot-link" id="btnRecoverGmail">Mot de passe oublié ?</button>
+      <div id="loginMsg" class="hidden"></div>
     </div>
-    <div class="header-links">
-      <a class="nav-link" href="index.html">← Billetterie / Scanner</a>
-      <a class="nav-link orange" href="dg.html">Espace DG</a>
+
+    <div id="registerPanel" class="register-sheet hidden">
+      <div style="margin-bottom:10px">
+        <button type="button" class="forgot-link" style="margin:0;text-align:left" id="btnBackToLogin">← Retour à la connexion</button>
+      </div>
+      <h2>Créer un nouveau compte</h2>
+      <p>Vos informations seront enregistrées dans votre profil organisateur.</p>
+      <form id="formRegister">
+        <input id="regName" class="auth-input" style="height:48px;border-radius:12px" required placeholder="Nom complet / Organisation">
+        <div class="reg-row">
+          <input id="regPhone" class="auth-input" style="height:48px;border-radius:12px" required placeholder="Numéro mobile">
+          <input id="regGmail" class="auth-input" style="height:48px;border-radius:12px" type="email" required placeholder="Adresse e-mail / Gmail">
+        </div>
+        <div class="reg-row">
+          <input id="regPassword" class="auth-input" style="height:48px;border-radius:12px" type="password" minlength="4" maxlength="8" pattern="[A-Za-z0-9]{4,8}" required placeholder="Mot de passe (4–8 car.)">
+          <select id="regEventType" class="auth-input" style="height:48px;border-radius:12px">
+            <option value="public">Événement Public</option>
+            <option value="prive">Événement Privé</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-login-pill">Créer un nouveau compte</button>
+      </form>
+      <div id="registerMsg" class="hidden"></div>
     </div>
   </div>
-</header>
 
-<main>
-  <!-- VUE AUTHENTIFICATION (Connexion seule au premier clic) -->
-  <section id="authSection" class="auth-shell">
-    <div class="auth-card">
-      <div class="auth-brand">
-        <div class="auth-qr">QR</div>
-        <span style="font-weight:900;font-size:18px;color:var(--bleu-royal)">Kongo-Ticket</span>
+  <div class="auth-bottom">
+    <button type="button" class="btn-create-outline" id="btnShowRegister">Créer un nouveau compte</button>
+    <div class="auth-footer-brand">∞ Kongo-Ticket</div>
+  </div>
+</section>
+
+<!-- PROFIL COMPLET (TOUTES LES INFOS RATTACHÉES AU COMPTE APRÈS CONNEXION) -->
+<div id="profileShell" class="hidden">
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <div style="font-size:20px;font-weight:900;color:var(--jaune)">📋 Profil Organisateur</div>
+        <div style="font-size:13px;color:#E2E8F0">Suivi, preuves DG &amp; notifications — Kongo-Ticket</div>
       </div>
-
-      <div id="loginPanel">
-        <h1 class="auth-title">Connectez-vous à votre organisation</h1>
-        <p class="auth-sub">Suivez vos événements, preuves de dépôt et scans en temps réel.</p>
-
-        <form id="formLogin">
-          <div class="field">
-            <label for="loginIdentifier">Numéro de téléphone ou Gmail</label>
-            <input id="loginIdentifier" type="text" autocomplete="username" placeholder="+243 825 888 889 ou nom@gmail.com" required>
-          </div>
-          <div class="field">
-            <label for="loginPassword">Mot de passe</label>
-            <input id="loginPassword" type="password" maxlength="8" autocomplete="current-password" placeholder="4 à 8 caractères" required>
-          </div>
-          <div class="forgot-row">
-            <button type="button" class="link-btn" id="btnRecoverGmail">Mot de passe oublié</button>
-          </div>
-          <button type="submit" class="btn-auth-primary" id="btnLogin">Connexion</button>
-        </form>
-        <div id="loginMsg"></div>
-
-        <div class="divider">ou</div>
-        <button type="button" class="btn-create-big" id="btnShowRegister">Créer un compte</button>
-      </div>
-
-      <div id="registerPanel" class="hidden">
-        <div style="margin-bottom:12px">
-          <button type="button" class="link-btn" id="btnBackToLogin">← Retour à la connexion</button>
-        </div>
-        <h2 class="auth-title">Créer un compte Organisateur</h2>
-        <p class="auth-sub">Ouvrez votre espace pour demander et suivre vos événements.</p>
-
-        <form id="formRegister">
-          <div class="field">
-            <label for="regName">Nom complet / Organisation</label>
-            <input id="regName" required placeholder="Ex: Kelvin Kongolo">
-          </div>
-          <div class="row">
-            <div class="field">
-              <label for="regPhone">Téléphone / WhatsApp</label>
-              <input id="regPhone" required placeholder="+243 825 888 889">
-            </div>
-            <div class="field">
-              <label for="regGmail">Gmail</label>
-              <input type="email" id="regGmail" required placeholder="exemple@gmail.com">
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label for="regPassword">Mot de passe (4–8 car.)</label>
-              <input type="password" id="regPassword" minlength="4" maxlength="8" pattern="[A-Za-z0-9]{4,8}" required>
-            </div>
-            <div class="field">
-              <label for="regEventType">Type d'événement</label>
-              <select id="regEventType">
-                <option value="public">Événement Public</option>
-                <option value="prive">Événement Privé</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" class="btn-auth-primary">Créer mon compte</button>
-        </form>
-        <div id="registerMsg"></div>
+      <div class="header-links">
+        <a class="nav-link" href="index.html">← Billetterie / Scanner</a>
+        <a class="nav-link orange" href="dg.html">Espace DG</a>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- VUE PROFIL & SUIVI (visible uniquement après connexion) -->
-  <section id="profileSection" class="hidden">
+  <main class="app-main">
     <div class="card">
       <div class="profile-banner">
         <div>
@@ -339,24 +397,19 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
           <h2 id="profileName">—</h2>
           <div class="profile-coords" id="profileCoords">—</div>
         </div>
-        <div class="profile-actions">
-          <button type="button" class="btn btn-green" id="btnCreateEventWA">💬 Créer un événement (WhatsApp DG)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-green" id="btnCreateEventWA">💬 Demander au DG (WhatsApp)</button>
           <button type="button" class="btn btn-light" id="btnLogout">Déconnexion</button>
         </div>
       </div>
 
-      <div class="note-box">
-        <b>ℹ️ Création &amp; publication par le DG :</b> La Direction Générale valide vos preuves de dépôt et publie vos événements.
-      </div>
-
       <div class="search-bar">
-        <input id="eventIdInput" placeholder="ID de l'événement publié par le DG (ex: a1b2c3d4-...)">
+        <input id="eventIdInput" placeholder="ID de l'événement publié par le DG">
         <button type="button" class="btn btn-bleu" id="btnChargerSuivi">🔔 Charger le suivi</button>
         <button type="button" class="btn btn-light" id="autoBtn">⏱️ Auto : OFF</button>
       </div>
-
       <div class="event-chips" id="savedEventsChips"></div>
-      <div id="loadMsg" class="status status-warn">Profil prêt. Collez l'ID de votre événement ou sélectionnez-en un.</div>
+      <div id="loadMsg" class="status status-warn">Profil connecté. Sélectionnez ou collez l'ID de votre événement.</div>
     </div>
 
     <div id="endEventBanner" class="status status-ok hidden" style="margin-bottom:14px">
@@ -373,7 +426,7 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <span class="badge badge-info" id="evTypeBadge">Type</span>
             <span class="badge badge-info" id="evStatutBadge">Statut</span>
-            <button type="button" class="btn btn-light" id="btnCopierLien">🔗 Copier lien de suivi</button>
+            <button type="button" class="btn btn-light" id="btnCopierLien">🔗 Copier lien</button>
           </div>
         </div>
         <div class="kpis" id="kpiGrid"></div>
@@ -381,21 +434,17 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
 
       <div class="two-cols">
         <div class="card">
-          <h3>🔔 Fil des notifications (déroulement)</h3>
-          <p class="small">Classé du plus récent au plus ancien.</p>
+          <h3>🔔 Fil des notifications</h3>
           <div class="notif-list" id="notifList"></div>
         </div>
-
         <div class="card">
-          <h3>📌 Résumé d'avancement</h3>
+          <h3>📌 Résumé du profil</h3>
           <div id="summaryDetails" class="small" style="margin-top:10px"></div>
-          <hr style="margin:14px 0;border:0;border-top:1px solid var(--bordure)">
-          <p class="small">Assistance Kongo-Ticket : <b>0825888889</b> / <b>0985924965</b> / <b>0808926170</b>.</p>
         </div>
       </div>
     </div>
-  </section>
-</main>
+  </main>
+</div>
 
 <script type="module">
 const DG_WA = '243825888889';
@@ -406,30 +455,26 @@ const STORAGE_ORG_SESSION = 'kongoticket_organizer_session_v1';
 let supabase = null;
 let listerScansEnAttente = null;
 let calculerSequestre = (revTotal, nbBillets) => {
-  const r = Number(revTotal || 0);
-  const n = Number(nbBillets || 0);
-  const avant30 = Math.round(r * 0.3);
-  const apres70 = Math.max(0, r - avant30);
-  const fraisPlateforme = Math.round(r * 0.125) + n * 1000;
-  return { avant30, apres70, netOrganisateur: Math.max(0, r - fraisPlateforme) };
+  const r = Number(revTotal || 0), n = Number(nbBillets || 0);
+  const avant30 = Math.round(r * 0.3), apres70 = Math.max(0, r - avant30);
+  const frais = Math.round(r * 0.125) + n * 1000;
+  return { avant30, apres70, netOrganisateur: Math.max(0, r - frais) };
 };
-
 let autoTimer = null;
 
-function escapeHTML(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-function formatDateFR(iso) {
-  if (!iso) return 'Date non précisée';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return String(iso);
-  return d.toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-}
+const escapeHTML = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const formatDateFR = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? String(iso || '') : d.toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 async function hashMotDePasse(pwd) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pwd)));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function setFeedback(id, type, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `auth-feedback fb-${type}`;
+  el.textContent = text;
+  el.classList.remove('hidden');
 }
 function setMsg(type, text) {
   const el = document.getElementById('loadMsg');
@@ -437,9 +482,8 @@ function setMsg(type, text) {
   el.className = `status status-${type}`;
   el.textContent = text;
 }
-function lireCompteActif() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_ORG_ACCOUNT) || 'null'); } catch (_) { return null; }
-}
+
+function lireCompteActif() { try { return JSON.parse(localStorage.getItem(STORAGE_ORG_ACCOUNT) || 'null'); } catch (_) { return null; } }
 function lireComptes() {
   try {
     const arr = JSON.parse(localStorage.getItem(STORAGE_ORG_ACCOUNTS) || '[]');
@@ -448,49 +492,38 @@ function lireComptes() {
     return single ? [single] : [];
   } catch (_) { return []; }
 }
-function sauvegarderComptes(list) {
-  localStorage.setItem(STORAGE_ORG_ACCOUNTS, JSON.stringify(list));
-}
-function lireSession() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_ORG_SESSION) || 'null'); } catch (_) { return null; }
-}
+function sauvegarderComptes(list) { localStorage.setItem(STORAGE_ORG_ACCOUNTS, JSON.stringify(list)); }
+function lireSession() { try { return JSON.parse(localStorage.getItem(STORAGE_ORG_SESSION) || 'null'); } catch (_) { return null; } }
 
 function renderSavedEventChips(account, activeId = '') {
   const box = document.getElementById('savedEventsChips');
   if (!box) return;
   const ids = Array.isArray(account?.eventIds) ? account.eventIds : (account?.lastEventId ? [account.lastEventId] : []);
-  if (!ids.length) { box.innerHTML = ''; return; }
-  box.innerHTML = ids.map((id) => `
-    <button type="button" class="ev-chip ${id === activeId ? 'active' : ''}" data-ev-id="${escapeHTML(id)}">📌 ${escapeHTML(id)}</button>
-  `).join('');
-  box.querySelectorAll('[data-ev-id]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.getElementById('eventIdInput').value = btn.dataset.evId;
-      chargerSuivi();
-    });
-  });
+  box.innerHTML = ids.map((id) => `<button type="button" class="ev-chip ${id === activeId ? 'active' : ''}" data-ev-id="${escapeHTML(id)}">📌 ${escapeHTML(id)}</button>`).join('');
+  box.querySelectorAll('[data-ev-id]').forEach((b) => b.addEventListener('click', () => { document.getElementById('eventIdInput').value = b.dataset.evId; chargerSuivi(); }));
 }
 
 function ouvrirProfil(account) {
   localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(account));
   localStorage.setItem(STORAGE_ORG_SESSION, JSON.stringify({ gmail: account.gmail, connectedAt: new Date().toISOString() }));
+  document.body.classList.add('is-logged-in');
   document.getElementById('authSection').classList.add('hidden');
-  document.getElementById('profileSection').classList.remove('hidden');
-  document.getElementById('profileBadge').textContent =
-    account.eventType === 'prive' ? 'ORGANISATEUR • ÉVÉNEMENT PRIVÉ' : 'ORGANISATEUR • ÉVÉNEMENT PUBLIC';
+  document.getElementById('profileShell').classList.remove('hidden');
+  document.getElementById('profileBadge').textContent = account.eventType === 'prive' ? 'ORGANISATEUR • ÉVÉNEMENT PRIVÉ' : 'ORGANISATEUR • ÉVÉNEMENT PUBLIC';
   document.getElementById('profileName').textContent = account.fullName;
   document.getElementById('profileCoords').textContent = `📞 ${account.phone} • ✉️ ${account.gmail}`;
-  const currentInput = document.getElementById('eventIdInput').value.trim();
-  if (!currentInput && account.lastEventId) document.getElementById('eventIdInput').value = account.lastEventId;
+  if (!document.getElementById('eventIdInput').value.trim() && account.lastEventId) {
+    document.getElementById('eventIdInput').value = account.lastEventId;
+  }
   renderSavedEventChips(account, document.getElementById('eventIdInput').value.trim());
 }
 
 function deconnecter() {
   if (autoTimer) { clearInterval(autoTimer); autoTimer = null; document.getElementById('autoBtn').textContent = '⏱️ Auto : OFF'; }
   localStorage.removeItem(STORAGE_ORG_SESSION);
-  document.getElementById('profileSection').classList.add('hidden');
+  document.body.classList.remove('is-logged-in');
+  document.getElementById('profileShell').classList.add('hidden');
   document.getElementById('dashboardContent').classList.add('hidden');
-  document.getElementById('endEventBanner').classList.add('hidden');
   document.getElementById('registerPanel').classList.add('hidden');
   document.getElementById('loginPanel').classList.remove('hidden');
   document.getElementById('authSection').classList.remove('hidden');
@@ -501,14 +534,13 @@ function ouvrirWhatsAppDG() {
   if (!acc) return;
   const eventId = document.getElementById('eventIdInput').value.trim();
   const lines = [
-    'Bonjour Monsieur/Madame le DG de Kongo-Ticket,',
-    'Je souhaite créer et publier un événement sur mon compte organisateur :',
-    `• Organisateur : ${acc.fullName}`,
-    `• Téléphone / WhatsApp : ${acc.phone}`,
-    `• Gmail : ${acc.gmail}`,
-    `• Type : ${acc.eventType === 'prive' ? 'Événement Privé' : 'Événement Public'}`
+    'Bonjour DG Kongo-Ticket,',
+    `Organisateur : ${acc.fullName}`,
+    `Téléphone : ${acc.phone}`,
+    `Gmail : ${acc.gmail}`,
+    `Type : ${acc.eventType === 'prive' ? 'Événement Privé' : 'Événement Public'}`
   ];
-  if (eventId) lines.push(`• Référence / ID suivi : ${eventId}`);
+  if (eventId) lines.push(`ID : ${eventId}`);
   window.open(`https://wa.me/${DG_WA}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
 }
 
@@ -519,24 +551,13 @@ async function inscrireOrganisateur(e) {
   const gmail = document.getElementById('regGmail').value.trim().toLowerCase();
   const password = document.getElementById('regPassword').value.trim();
   const eventType = document.getElementById('regEventType').value;
-  const msgEl = document.getElementById('registerMsg');
-
-  if (!/^[A-Za-z0-9]{4,8}$/.test(password)) {
-    msgEl.innerHTML = `<div class="status status-err">Le mot de passe doit contenir 4 à 8 lettres ou chiffres.</div>`;
-    return;
-  }
-
+  if (!/^[A-Za-z0-9]{4,8}$/.test(password)) { setFeedback('registerMsg', 'err', '4 à 8 lettres ou chiffres requis.'); return; }
   const passwordHash = await hashMotDePasse(password);
   const account = { fullName, phone, gmail, passwordHash, eventType, eventIds: [], createdAt: new Date().toISOString() };
   const accounts = lireComptes().filter((x) => x.gmail.toLowerCase() !== gmail && x.phone !== phone);
   accounts.push(account);
   sauvegarderComptes(accounts);
-
-  if (supabase) {
-    try { await supabase.from('organisateurs').insert([{ nom_complet: fullName, telephone: phone, gmail, type_evenement: eventType }]); } catch (_) {}
-  }
-
-  msgEl.innerHTML = `<div class="status status-ok">Compte créé. Ouverture de votre espace...</div>`;
+  if (supabase) { try { await supabase.from('organisateurs').insert([{ nom_complet: fullName, telephone: phone, gmail, type_evenement: eventType }]); } catch (_) {} }
   ouvrirProfil(account);
 }
 
@@ -544,33 +565,17 @@ async function connecterOrganisateur(e) {
   e?.preventDefault();
   const idInput = document.getElementById('loginIdentifier').value.trim().toLowerCase();
   const pwdInput = document.getElementById('loginPassword').value.trim();
-  const msgEl = document.getElementById('loginMsg');
   const accounts = lireComptes();
-
-  if (!accounts.length) {
-    msgEl.innerHTML = `<div class="status status-warn">Aucun compte trouvé. Cliquez sur « Créer un compte ».</div>`;
-    return;
-  }
-
+  if (!accounts.length) { setFeedback('loginMsg', 'warn', 'Aucun compte trouvé. Cliquez sur « Créer un nouveau compte ».'); return; }
   const pwdHash = await hashMotDePasse(pwdInput);
   const found = accounts.find((acc) => {
     const matchId = idInput === String(acc.gmail || '').toLowerCase() || idInput === String(acc.phone || '').toLowerCase();
     const matchPwd = acc.passwordHash ? pwdHash === acc.passwordHash : pwdInput === acc.password;
     return matchId && matchPwd;
   });
-
-  if (!found) {
-    msgEl.innerHTML = `<div class="status status-err">Identifiants ou mot de passe incorrects.</div>`;
-    return;
-  }
-
-  if (!found.passwordHash) {
-    found.passwordHash = pwdHash;
-    delete found.password;
-    sauvegarderComptes(accounts.map((x) => (x.gmail === found.gmail ? found : x)));
-  }
-
-  msgEl.innerHTML = '';
+  if (!found) { setFeedback('loginMsg', 'err', 'Identifiants ou mot de passe incorrects.'); return; }
+  if (!found.passwordHash) { found.passwordHash = pwdHash; delete found.password; sauvegarderComptes(accounts.map((x) => (x.gmail === found.gmail ? found : x))); }
+  document.getElementById('loginMsg').classList.add('hidden');
   ouvrirProfil(found);
   if (document.getElementById('eventIdInput').value.trim()) chargerSuivi();
 }
@@ -578,75 +583,44 @@ async function connecterOrganisateur(e) {
 function recupererGmail() {
   const idInput = document.getElementById('loginIdentifier').value.trim().toLowerCase();
   const found = lireComptes().find((x) => x.gmail.toLowerCase() === idInput || x.phone.toLowerCase() === idInput);
-  const msgEl = document.getElementById('loginMsg');
-  msgEl.innerHTML = found
-    ? `<div class="status status-ok">Demande de récupération préparée pour ${escapeHTML(found.gmail)}.</div>`
-    : `<div class="status status-warn">Saisissez votre Gmail ou téléphone enregistré.</div>`;
+  setFeedback('loginMsg', found ? 'ok' : 'warn', found ? `Récupération préparée pour ${found.gmail}.` : 'Saisissez votre numéro mobile ou e-mail.');
 }
 
 async function safeSelect(table, eventId) {
   if (!supabase) return [];
-  try {
-    const { data, error } = await supabase.from(table).select('*').eq('evenement_id', eventId);
-    return error ? [] : (data || []);
-  } catch (_) { return []; }
+  try { const { data, error } = await supabase.from(table).select('*').eq('evenement_id', eventId); return error ? [] : (data || []); } catch (_) { return []; }
 }
 
 async function chargerSuivi() {
   const eventId = document.getElementById('eventIdInput').value.trim();
-  if (!eventId) { setMsg('warn', '⚠️ Colle l’ID de ton événement publié par le DG.'); return; }
+  if (!eventId) { setMsg('warn', '⚠️ Collez l’ID de votre événement.'); return; }
   if (!supabase) { setMsg('warn', '⚠️ Connexion Supabase indisponible.'); return; }
-
-  setMsg('warn', '⏳ Chargement des notifications et indicateurs...');
-
+  setMsg('warn', '⏳ Chargement...');
   let ev = null;
-  try {
-    const { data, error } = await supabase.from('evenements').select('*').eq('id', eventId).maybeSingle();
-    if (error) throw error;
-    ev = data;
-  } catch (_) {
-    setMsg('err', '❌ Impossible de charger l’événement.');
-    document.getElementById('dashboardContent').classList.add('hidden');
-    return;
-  }
-
-  if (!ev) {
-    setMsg('err', '❌ Événement introuvable.');
-    document.getElementById('dashboardContent').classList.add('hidden');
-    return;
-  }
+  try { const { data, error } = await supabase.from('evenements').select('*').eq('id', eventId).maybeSingle(); if (error) throw error; ev = data; } catch (_) { setMsg('err', '❌ Événement introuvable.'); return; }
+  if (!ev) { setMsg('err', '❌ Événement introuvable.'); return; }
 
   const acc = lireCompteActif();
   if (acc) {
-    const setIds = new Set([...(acc.eventIds || []), eventId]);
     acc.lastEventId = eventId;
-    acc.eventIds = Array.from(setIds).slice(-8);
+    acc.eventIds = Array.from(new Set([...(acc.eventIds || []), eventId])).slice(-8);
     localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(acc));
     sauvegarderComptes(lireComptes().map((x) => (x.gmail === acc.gmail ? acc : x)));
     renderSavedEventChips(acc, eventId);
   }
 
-  const [billets, paiements, versements, scans, demandesA, demandesB, envois, preuves, pendingLocal] = await Promise.all([
-    safeSelect('billets', eventId),
-    safeSelect('paiements', eventId),
-    safeSelect('versements', eventId),
-    safeSelect('scans', eventId),
-    safeSelect('demandes_concierge', eventId),
-    safeSelect('demandes_concierge_dg', eventId),
-    safeSelect('envois_whatsapp', eventId),
-    safeSelect('achats_invitations_preuves', eventId),
+  const [billets, paiements, versements, scans, preuves, pendingLocal] = await Promise.all([
+    safeSelect('billets', eventId), safeSelect('paiements', eventId), safeSelect('versements', eventId),
+    safeSelect('scans', eventId), safeSelect('achats_invitations_preuves', eventId),
     typeof listerScansEnAttente === 'function' ? listerScansEnAttente().catch(() => []) : Promise.resolve([])
   ]);
 
-  const demandes = [...demandesA, ...demandesB];
   const estPublic = String(ev.type || ev.mode || ev.categorie || '').toLowerCase().includes('public');
   const estTermine = ['termine', 'terminé', 'cloture', 'clôturé'].includes(String(ev.statut || '').toLowerCase());
   document.getElementById('endEventBanner').classList.toggle('hidden', !estTermine);
-
   document.getElementById('dashboardContent').classList.remove('hidden');
-  document.getElementById('evTitle').textContent = ev.nom || ev.titre || 'Événement sans nom';
-  document.getElementById('evDetails').textContent = `${ev.date_evenement || ev.date || 'Date à confirmer'} • ${ev.lieu || 'Lieu à confirmer'} • ID : ${ev.id}`;
-
+  document.getElementById('evTitle').textContent = ev.nom || ev.titre || 'Événement';
+  document.getElementById('evDetails').textContent = `${ev.date_evenement || ev.date || ''} • ${ev.lieu || ''} • ID : ${ev.id}`;
   const typeBadge = document.getElementById('evTypeBadge');
   typeBadge.textContent = estPublic ? 'Événement Public' : 'Événement Privé';
   typeBadge.className = `badge ${estPublic ? 'badge-public' : 'badge-prive'}`;
@@ -656,130 +630,67 @@ async function chargerSuivi() {
   const billetsScannes = billets.filter((b) => b.statut === 'scanne' || Boolean(b.scanne_a)).length;
   const restants = Math.max(0, totalBillets - billetsScannes);
 
-  const kpiGrid = document.getElementById('kpiGrid');
-  const summaryEl = document.getElementById('summaryDetails');
-
   if (estPublic) {
-    const paiementsValides = paiements.filter((p) => !p.statut || ['valide', 'paye', 'confirme', 'complete', 'sequestre', 'verse_avant'].includes(String(p.statut).toLowerCase()));
-    const recettes = paiementsValides.reduce((s, p) => s + Number(p.montant_total || p.montant_billet || p.montant || p.total || 0), 0);
-    const capacite = Number(ev.capacite || ev.capacite_estimee || totalBillets || 0);
-    const seq = calculerSequestre(recettes, capacite);
+    const recettes = paiements.reduce((s, p) => s + Number(p.montant_total || p.montant_billet || p.montant || 0), 0);
+    const seq = calculerSequestre(recettes, Number(ev.capacite || totalBillets || 0));
     const totalVerse = versements.reduce((s, v) => s + Number(v.montant || 0), 0);
-
-    kpiGrid.innerHTML = `
-      <div class="kpi"><div class="label">Billets émis</div><div class="val">${totalBillets}</div><div class="sub">Capacité : ${capacite || '—'}</div></div>
-      <div class="kpi"><div class="label">Entrées validées</div><div class="val">${billetsScannes}</div><div class="sub">Restants : ${restants}</div></div>
-      <div class="kpi"><div class="label">Recettes enregistrées</div><div class="val">${recettes.toLocaleString('fr-FR')} CDF</div><div class="sub">${paiementsValides.length} paiement(s)</div></div>
-      <div class="kpi"><div class="label">Séquestre &amp; Versements</div><div class="val">${totalVerse.toLocaleString('fr-FR')} CDF</div><div class="sub">30% : ${seq.avant30.toLocaleString('fr-FR')} • 70% : ${seq.apres70.toLocaleString('fr-FR')}</div></div>
-    `;
-    summaryEl.innerHTML = `
-      • <b>Billets créés :</b> ${totalBillets}<br>
-      • <b>Scans enregistrés :</b> ${scans.length} (${billetsScannes} entrées validées)<br>
-      • <b>File hors-ligne locale :</b> ${pendingLocal.length} scan(s) en attente<br>
-      • <b>Part nette estimée :</b> ${seq.netOrganisateur.toLocaleString('fr-FR')} CDF
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi"><div class="label">Billets émis</div><div class="val">${totalBillets}</div><div class="sub">Restants : ${restants}</div></div>
+      <div class="kpi"><div class="label">Entrées validées</div><div class="val">${billetsScannes}</div><div class="sub">${scans.length} scan(s)</div></div>
+      <div class="kpi"><div class="label">Recettes</div><div class="val">${recettes.toLocaleString('fr-FR')} CDF</div><div class="sub">${paiements.length} paiement(s)</div></div>
+      <div class="kpi"><div class="label">Séquestre</div><div class="val">${totalVerse.toLocaleString('fr-FR')} CDF</div><div class="sub">30% : ${seq.avant30.toLocaleString('fr-FR')}</div></div>
     `;
   } else {
-    const envoisReussis = envois.filter((e) => e.statut !== 'erreur').length;
-    const preuvesValidees = preuves.filter((p) => String(p.statut || '').toLowerCase().includes('valid')).length;
-    kpiGrid.innerHTML = `
-      <div class="kpi"><div class="label">Invitations créées</div><div class="val">${totalBillets}</div><div class="sub">QR signés actifs</div></div>
-      <div class="kpi"><div class="label">Preuves DG</div><div class="val">${preuves.length}</div><div class="sub">${preuvesValidees} validée(s)</div></div>
-      <div class="kpi"><div class="label">Envois WhatsApp</div><div class="val">${envoisReussis}</div><div class="sub">${envois.length} trace(s)</div></div>
-      <div class="kpi"><div class="label">Entrées validées</div><div class="val">${billetsScannes}</div><div class="sub">Restants : ${restants}</div></div>
-    `;
-    summaryEl.innerHTML = `
-      • <b>Invitations générées :</b> ${totalBillets}<br>
-      • <b>Invités entrés :</b> ${billetsScannes} / ${totalBillets}<br>
-      • <b>Preuves dépôt :</b> ${preuves.length} (${preuvesValidees} validée(s))<br>
-      • <b>File hors-ligne locale :</b> ${pendingLocal.length} scan(s) en attente
+    const preuvesVal = preuves.filter((p) => String(p.statut || '').toLowerCase().includes('valid')).length;
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi"><div class="label">Invitations</div><div class="val">${totalBillets}</div><div class="sub">Restants : ${restants}</div></div>
+      <div class="kpi"><div class="label">Preuves DG</div><div class="val">${preuves.length}</div><div class="sub">${preuvesVal} validée(s)</div></div>
+      <div class="kpi"><div class="label">Entrées validées</div><div class="val">${billetsScannes}</div><div class="sub">${scans.length} scan(s)</div></div>
+      <div class="kpi"><div class="label">File locale</div><div class="val">${pendingLocal.length}</div><div class="sub">En attente</div></div>
     `;
   }
 
+  document.getElementById('summaryDetails').innerHTML = `• <b>Billets :</b> ${totalBillets} • <b>Validés :</b> ${billetsScannes} • <b>Preuves DG :</b> ${preuves.length}`;
   const notifs = [
-    { date: ev.created_at || new Date().toISOString(), titre: 'Événement publié par le DG', texte: `« ${ev.nom || ev.titre || 'Événement'} » est actif.`, tone: '' },
-    ...preuves.map((p) => ({ date: p.created_at || new Date().toISOString(), titre: 'Preuve de dépôt DG', texte: `${Number(p.montant_declare || 0)} ${p.devise || 'USD'} (${p.mode_depot || 'manuel'}) — ${p.statut || 'en_attente'}.`, tone: 'orange' })),
-    ...billets.map((b) => ({ date: b.created_at || new Date().toISOString(), titre: 'Billet / Invitation créé', texte: `${b.nom_invite || 'Invité'} — ${b.numero || ''}.`, tone: '' })),
-    ...envois.map((e) => ({ date: e.created_at || new Date().toISOString(), titre: 'Envoi WhatsApp', texte: `${e.telephone || e.numero_wa || ''} — ${e.statut || 'ouvert'}.`, tone: 'green' })),
-    ...demandes.map((d) => ({ date: d.created_at || new Date().toISOString(), titre: 'Suivi Concierge', texte: `${d.nb_invites ?? '?'} invité(s) — ${d.statut || 'en_attente'}.`, tone: 'orange' })),
-    ...paiements.map((p) => ({ date: p.created_at || p.paye_a || new Date().toISOString(), titre: 'Paiement billet', texte: `${Number(p.montant_total || p.montant_billet || p.montant || 0).toLocaleString('fr-FR')} CDF.`, tone: 'green' })),
-    ...versements.map((v) => ({ date: v.created_at || v.verse_a || new Date().toISOString(), titre: 'Versement séquestre', texte: `${Number(v.montant || 0).toLocaleString('fr-FR')} CDF (${v.tranche || 'tranche'}).`, tone: 'orange' })),
-    ...scans.map((s) => {
-      const resTxt = String(s.resultat || 'VALIDE');
-      const isFraud = resTxt.includes('FAUX') || resTxt.includes('DEJA') || resTxt.includes('DOUBLON');
-      return { date: s.scanne_a || s.created_at || new Date().toISOString(), titre: isFraud ? 'Alerte contrôle d’accès' : 'Entrée validée', texte: `Scan (${s.mode || 'en-ligne'}) — ${resTxt}.`, tone: isFraud ? 'red' : 'green' };
-    })
+    { date: ev.created_at || new Date().toISOString(), titre: 'Événement publié', texte: ev.nom || '', tone: '' },
+    ...preuves.map((p) => ({ date: p.created_at || new Date().toISOString(), titre: 'Preuve DG', texte: `${Number(p.montant_declare || 0)} ${p.devise || 'USD'} — ${p.statut || 'en_attente'}`, tone: 'orange' })),
+    ...scans.map((s) => ({ date: s.scanne_a || s.created_at || new Date().toISOString(), titre: 'Scan', texte: s.resultat || 'VALIDE', tone: 'green' }))
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-  document.getElementById('notifList').innerHTML = notifs.length
-    ? notifs.map((n) => `
-      <div class="notif-item ${escapeHTML(n.tone)}">
-        <div class="notif-top"><span>${escapeHTML(n.titre)}</span><span class="notif-date">${escapeHTML(formatDateFR(n.date))}</span></div>
-        <div class="notif-msg">${escapeHTML(n.texte)}</div>
-      </div>
-    `).join('')
-    : `<div class="small">Aucune notification pour le moment.</div>`;
-
-  setMsg('ok', `✅ Suivi mis à jour (${notifs.length} notification(s)).`);
+  document.getElementById('notifList').innerHTML = notifs.map((n) => `<div class="notif-item ${escapeHTML(n.tone)}"><div class="notif-top"><span>${escapeHTML(n.titre)}</span><span class="notif-date">${escapeHTML(formatDateFR(n.date))}</span></div><div class="notif-msg">${escapeHTML(n.texte)}</div></div>`).join('');
+  setMsg('ok', '✅ Suivi mis à jour.');
 }
 
-async function copierLienSuivi() {
-  const eventId = document.getElementById('eventIdInput').value.trim();
-  if (!eventId) return;
-  const url = `${window.location.origin}${window.location.pathname}?event=${encodeURIComponent(eventId)}`;
-  try { await navigator.clipboard?.writeText(url); } catch (_) {}
-  setMsg('ok', `🔗 Lien de suivi copié : ${url}`);
-}
-
-function toggleAutoRefresh() {
-  const btn = document.getElementById('autoBtn');
-  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; btn.textContent = '⏱️ Auto : OFF'; }
-  else {
-    autoTimer = setInterval(() => { if (document.getElementById('eventIdInput').value.trim()) chargerSuivi(); }, 15000);
-    btn.textContent = '⏱️ Auto : ON (15s)';
-    chargerSuivi();
-  }
-}
-
-document.getElementById('btnShowRegister')?.addEventListener('click', () => {
-  document.getElementById('loginPanel').classList.add('hidden');
-  document.getElementById('registerPanel').classList.remove('hidden');
-  document.getElementById('loginMsg').innerHTML = '';
-});
-document.getElementById('btnBackToLogin')?.addEventListener('click', () => {
-  document.getElementById('registerPanel').classList.add('hidden');
-  document.getElementById('loginPanel').classList.remove('hidden');
-  document.getElementById('registerMsg').innerHTML = '';
-});
+document.getElementById('btnShowRegister')?.addEventListener('click', () => { document.getElementById('loginPanel').classList.add('hidden'); document.getElementById('registerPanel').classList.remove('hidden'); });
+document.getElementById('btnBackToLogin')?.addEventListener('click', () => { document.getElementById('registerPanel').classList.add('hidden'); document.getElementById('loginPanel').classList.remove('hidden'); });
 document.getElementById('formRegister')?.addEventListener('submit', inscrireOrganisateur);
 document.getElementById('formLogin')?.addEventListener('submit', connecterOrganisateur);
 document.getElementById('btnRecoverGmail')?.addEventListener('click', recupererGmail);
 document.getElementById('btnCreateEventWA')?.addEventListener('click', ouvrirWhatsAppDG);
 document.getElementById('btnLogout')?.addEventListener('click', deconnecter);
 document.getElementById('btnChargerSuivi')?.addEventListener('click', chargerSuivi);
-document.getElementById('autoBtn')?.addEventListener('click', toggleAutoRefresh);
-document.getElementById('btnCopierLien')?.addEventListener('click', copierLienSuivi);
-document.getElementById('eventIdInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') chargerSuivi(); });
-
-const estContexteSecurise = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-if ('serviceWorker' in navigator && estContexteSecurise) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
-}
+document.getElementById('btnCopierLien')?.addEventListener('click', async () => { const id = document.getElementById('eventIdInput').value.trim(); if (!id) return; const url = `${location.origin}${location.pathname}?event=${encodeURIComponent(id)}`; try { await navigator.clipboard?.writeText(url); } catch (_) {} setMsg('ok', `🔗 ${url}`); });
+document.getElementById('autoBtn')?.addEventListener('click', () => {
+  const btn = document.getElementById('autoBtn');
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; btn.textContent = '⏱️ Auto : OFF'; }
+  else { autoTimer = setInterval(() => { if (document.getElementById('eventIdInput').value.trim()) chargerSuivi(); }, 15000); btn.textContent = '⏱️ Auto : ON (15s)'; chargerSuivi(); }
+});
+document.getElementById('authLangSelect')?.addEventListener('change', (e) => {
+  const en = e.target.value === 'en';
+  document.getElementById('loginIdentifier').placeholder = en ? 'Mobile number or email' : 'Numéro mobile ou e-mail';
+  document.getElementById('loginPassword').placeholder = en ? 'Password' : 'Mot de passe';
+  document.getElementById('btnLogin').textContent = en ? 'Log in' : 'Se connecter';
+  document.getElementById('btnRecoverGmail').textContent = en ? 'Forgot password?' : 'Mot de passe oublié ?';
+  document.getElementById('btnShowRegister').textContent = en ? 'Create new account' : 'Créer un nouveau compte';
+});
 
 (async () => {
   try { const sbMod = await import('./supabase.js'); supabase = sbMod.supabase ?? supabase; } catch (_) {}
   try { const payMod = await import('./paiements.js'); if (typeof payMod.calculerSequestre === 'function') calculerSequestre = payMod.calculerSequestre; } catch (_) {}
   try { const dbMod = await import('./offline-db.js'); listerScansEnAttente = dbMod.listerScansEnAttente ?? null; } catch (_) {}
-
-  const params = new URLSearchParams(window.location.search);
-  const initialEvent = params.get('event');
+  const initialEvent = new URLSearchParams(location.search).get('event');
   if (initialEvent) document.getElementById('eventIdInput').value = initialEvent;
-
-  const acc = lireCompteActif();
-  const sess = lireSession();
-  if (acc && sess && sess.gmail === acc.gmail) {
-    ouvrirProfil(acc);
-    if (initialEvent || acc.lastEventId) await chargerSuivi();
-  }
+  const acc = lireCompteActif(), sess = lireSession();
+  if (acc && sess && sess.gmail === acc.gmail) { ouvrirProfil(acc); if (initialEvent || acc.lastEventId) await chargerSuivi(); }
 })();
 </script>
 </body>
