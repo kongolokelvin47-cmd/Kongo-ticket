@@ -98,7 +98,7 @@ th { background: #F8FAFC; }
 
 .progress { height: 18px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
 .progress > div { height: 100%; background: #15803D; transition: width 0.4s ease; }
-.check-item { display: flex; gap: 10px; align-items: flex-start; background: #F8FAFC; border: 1px solid var(--bordure); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 14px; }
+.check-item { display: flex; gap: 10px; align-items: flex-start; background: #F8FAFC; border: 1px solid var(--bordure); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 14px; cursor: pointer; }
 .check-item input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; }
 .avatar { width: 44px; height: 44px; border-radius: 999px; object-fit: cover; background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: var(--bleu-royal); flex-shrink: 0; overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -260,6 +260,9 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
           <select id="dgSelectAgentId"></select>
           <button type="button" class="btn btn-orange" id="btnAssignerControleurDG">✅ Désigner comme contrôleur pour cet événement</button>
           <div id="dgAssignMsg"></div>
+          <hr style="margin:16px 0;border:0;border-top:1px solid var(--bordure)">
+          <h3>📌 Affectations actives</h3>
+          <div id="dgAffectationsBox" style="margin-top:10px"><p class="small">Aucune affectation enregistrée.</p></div>
           <hr style="margin:16px 0;border:0;border-top:1px solid var(--bordure)">
           <h3>🔔 Notifications d'affectation</h3>
           <div id="dgNotificationsBox" style="margin-top:10px"><p class="small">Aucune notification de sélection envoyée.</p></div>
@@ -463,16 +466,28 @@ function renderPreuvesDepot() {
   }).join('');
 
   el.querySelectorAll('[data-val-preuve]').forEach((btn) => btn.addEventListener('click', async () => {
-    if (!supabase || typeof validerAchatInvitationDG !== 'function') return;
-    await validerAchatInvitationDG(supabase, btn.dataset.valPreuve, 'Vérifié et validé par le DG');
-    setBanner('status-ok', '✅ Preuve de dépôt validée et crédit attribué.');
-    chargerTout();
+    const id = btn.dataset.valPreuve;
+    try {
+      if (supabase && typeof validerAchatInvitationDG === 'function') {
+        await validerAchatInvitationDG(supabase, id, 'Vérifié et validé par le DG');
+      } else if (supabase) {
+        await supabase.from('achats_invitations_preuves').update({ statut: 'valide', dg_note: 'Vérifié et validé par le DG' }).eq('id', id);
+      }
+      setBanner('status-ok', '✅ Preuve de dépôt validée et crédit attribué.');
+      chargerTout();
+    } catch (e) { setBanner('status-err', `❌ ${e.message}`); }
   }));
   el.querySelectorAll('[data-rej-preuve]').forEach((btn) => btn.addEventListener('click', async () => {
-    if (!supabase || typeof rejeterAchatInvitationDG !== 'function') return;
-    await rejeterAchatInvitationDG(supabase, btn.dataset.rejPreuve, 'Capture illisible ou référence non trouvée');
-    setBanner('status-warn', '❌ Preuve de dépôt rejetée.');
-    chargerTout();
+    const id = btn.dataset.rejPreuve;
+    try {
+      if (supabase && typeof rejeterAchatInvitationDG === 'function') {
+        await rejeterAchatInvitationDG(supabase, id, 'Capture illisible ou référence non trouvée');
+      } else if (supabase) {
+        await supabase.from('achats_invitations_preuves').update({ statut: 'rejete', dg_note: 'Capture illisible ou référence non trouvée' }).eq('id', id);
+      }
+      setBanner('status-warn', '❌ Preuve de dépôt rejetée.');
+      chargerTout();
+    } catch (e) { setBanner('status-err', `❌ ${e.message}`); }
   }));
 }
 
@@ -520,6 +535,7 @@ async function dgVoirEvent(id) {
   document.getElementById('eventBillets').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Numéro</th><th>Nom</th><th>Secours</th><th>Scanné</th></tr></thead><tbody>${billets.slice(0, 200).map((b) => `<tr><td>${photoHTML(b)}</td><td>${escapeHTML(b.numero)}</td><td>${escapeHTML(b.nom_invite || '')}</td><td><b>${escapeHTML(codeSecours(b))}</b></td><td>${estScanne(b) ? '✅' : '—'}</td></tr>`).join('')}</tbody></table></div>`;
   document.getElementById('versementEventId').value = id;
   document.getElementById('dgSelectEventId').value = id;
+  document.getElementById('dgSelectEventNom').value = ev.nom || '';
 }
 
 async function dgLiveRefresh() {
@@ -557,12 +573,37 @@ function renderAgentsDGSection() {
   const sel = document.getElementById('dgSelectAgentId');
   if (sel) sel.innerHTML = agents.length ? agents.map((a) => `<option value="${escapeHTML(a.id)}">${escapeHTML(a.nom_complet)} — ${escapeHTML(a.numero_ordre || a.code_pin || '')}</option>`).join('') : '<option value="">-- Créez d\'abord un agent --</option>';
   document.getElementById('dgListeAgentsBox').innerHTML = agents.length ? agents.map((a) => `<div class="event-card"><h3>${escapeHTML(a.nom_complet)}</h3><p class="small">${escapeHTML(a.numero_ordre || a.code_pin || '')}</p></div>`).join('') : '<p class="small">Aucun agent créé.</p>';
+
+  const affs = listerAffectationsControleurs();
+  const affBox = document.getElementById('dgAffectationsBox');
+  if (affBox) {
+    affBox.innerHTML = affs.length
+      ? affs.map((a) => `<div class="event-card"><h3>${escapeHTML(a.evenement_nom || a.evenement_id)}</h3><p class="small">Contrôleur : <b>${escapeHTML(a.agent_nom || a.agent_id)}</b> • ${escapeHTML(a.evenement_date || '')}</p><button type="button" class="btn btn-red btn-inline" data-retirer-aff="${escapeHTML(a.id || a.evenement_id)}">Retirer</button></div>`).join('')
+      : '<p class="small">Aucune affectation enregistrée.</p>';
+    affBox.querySelectorAll('[data-retirer-aff]').forEach((btn) => btn.addEventListener('click', async () => {
+      if (typeof retirerControleurPourEvenement === 'function') await retirerControleurPourEvenement(supabase, btn.dataset.retirerAff);
+      renderAgentsDGSection();
+    }));
+  }
+
+  const notifs = lireNotificationsAgent();
+  const notifBox = document.getElementById('dgNotificationsBox');
+  if (notifBox) {
+    notifBox.innerHTML = notifs.length
+      ? notifs.slice(0, 10).map((n) => `<div class="event-card"><p class="small">${escapeHTML(n.message || JSON.stringify(n))}</p></div>`).join('')
+      : '<p class="small">Aucune notification de sélection envoyée.</p>';
+  }
 }
 
 const CHECKLIST = ['2h avant : Agent arrivé, téléphone chargé', '1h avant : Test scan effectué', 'Clôture : synchroniser les scans'];
 function renderChecklist() {
   const saved = JSON.parse(localStorage.getItem('kt_checklist') || '[]');
-  document.getElementById('checklistBox').innerHTML = CHECKLIST.map((t, i) => `<label class="check-item"><input type="checkbox" ${saved.includes(i) ? 'checked' : ''} data-idx="${i}"><span>${escapeHTML(t)}</span></label>`).join('');
+  const box = document.getElementById('checklistBox');
+  box.innerHTML = CHECKLIST.map((t, i) => `<label class="check-item"><input type="checkbox" ${saved.includes(i) ? 'checked' : ''} data-idx="${i}"><span>${escapeHTML(t)}</span></label>`).join('');
+  box.querySelectorAll('input[type="checkbox"]').forEach((cb) => cb.addEventListener('change', () => {
+    const checked = Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map((el) => Number(el.dataset.idx));
+    localStorage.setItem('kt_checklist', JSON.stringify(checked));
+  }));
 }
 
 function demanderConfirmation(msg, fn) {
@@ -622,9 +663,21 @@ document.getElementById('btnRembourser')?.addEventListener('click', () => demand
 document.getElementById('btnPrintChecklist')?.addEventListener('click', () => window.print());
 document.getElementById('btnResetChecklist')?.addEventListener('click', () => { localStorage.removeItem('kt_checklist'); renderChecklist(); });
 document.getElementById('btnCreerEvent')?.addEventListener('click', async () => {
-  if (!supabase) return;
-  const { data } = await supabase.from('evenements').insert([{ nom: document.getElementById('newNom').value.trim(), type: document.getElementById('newType').value, date: document.getElementById('newDate').value, lieu: document.getElementById('newLieu').value, statut: 'valide' }]).select().single();
-  document.getElementById('createMsg').innerHTML = `<div class="status status-ok">✅ Créé — ID : <b>${escapeHTML(data?.id || '')}</b></div>`;
+  const nom = document.getElementById('newNom').value.trim();
+  const msgEl = document.getElementById('createMsg');
+  if (!nom) { msgEl.innerHTML = '<div class="status status-err">❌ Indique le nom de l’événement.</div>'; return; }
+  if (!supabase) { msgEl.innerHTML = '<div class="status status-warn">⚠️ Supabase non connecté.</div>'; return; }
+  const { data, error } = await supabase.from('evenements').insert([{
+    nom,
+    type: document.getElementById('newType').value,
+    date: document.getElementById('newDate').value,
+    lieu: document.getElementById('newLieu').value,
+    organisateur_nom: document.getElementById('newOrgNom').value.trim() || null,
+    organisateur_tel: document.getElementById('newOrgTel').value.trim() || null,
+    statut: 'valide'
+  }]).select().single();
+  if (error) { msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(error.message)}</div>`; return; }
+  msgEl.innerHTML = `<div class="status status-ok">✅ Créé — ID : <b>${escapeHTML(data?.id || '')}</b></div>`;
   chargerTout();
 });
 
