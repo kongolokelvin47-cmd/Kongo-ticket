@@ -119,11 +119,6 @@ main { max-width: 1240px; margin: 0 auto; padding: clamp(14px, 2.5vw, 26px) clam
 .checkbox-inline { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 4px; font-weight: 700; font-size: 14px; cursor: pointer; }
 .checkbox-inline input[type="checkbox"] { width: auto; margin-top: 3px; flex-shrink: 0; }
 
-.stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-@media (max-width: 560px) { .stats-grid { grid-template-columns: 1fr; } }
-.stat-box { background: #F8FAFC; border: 1px solid var(--bordure); border-radius: 12px; padding: 12px; text-align: center; }
-.stat-box strong { display: block; font-size: 20px; color: var(--bleu-royal); margin-top: 4px; }
-
 label { font-weight: 700; font-size: 13px; display: block; margin: 12px 0 4px; color: var(--texte); }
 input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 15px; background: var(--blanc); color: var(--texte); }
 input[readonly] { background: #F8FAFC; font-weight: 800; color: var(--bleu-royal); }
@@ -187,8 +182,6 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
 
     <nav class="topnav" aria-label="Navigation principale">
       <button type="button" class="nav-btn active" data-tab="accueil">Accueil</button>
-      <button type="button" class="nav-btn" data-tab="prive">Invitation Privée</button>
-      <button type="button" class="nav-btn" data-tab="public">Événements Publics</button>
       <button type="button" class="nav-btn" data-tab="organisateur">Compte Organisateur</button>
       <button type="button" class="nav-btn" data-tab="scanner">Scanner Agent</button>
       <button type="button" class="nav-btn" data-tab="aide">Aide</button>
@@ -322,63 +315,17 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
     </div>
   </div>
 
-  <!-- COMPTE ORGANISATEUR -->
+  <!-- COMPTE ORGANISATEUR (2 boutons uniquement ; le reste est déporté vers organisateur.html) -->
   <div id="tab-organisateur" class="hidden">
-    <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="small"><b>Espace Organisateur :</b> Création de compte, récupération par Gmail et suivi.</span>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="btn btn-bleu btn-sm" style="text-decoration:none" href="organisateur.html">Ouvrir Espace Organisateur complet →</a>
-        <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="card">
-        <h2>👤 Créer un compte Organisateur</h2>
-        <form id="formCreateOrganizer">
-          <label>Nom complet</label><input id="orgFullName" required>
-          <div class="row">
-            <div><label>Téléphone</label><input id="orgPhone" required></div>
-            <div><label>Gmail</label><input type="email" id="orgGmail" required></div>
-          </div>
-          <div class="row">
-            <div><label>Mot de passe (4 à 8 car.)</label><input type="password" id="orgPassword" minlength="4" maxlength="8" pattern="[A-Za-z0-9]{4,8}" required></div>
-            <div><label>Type d'événement</label><select id="orgEventType"><option value="public">Événement Public</option><option value="prive">Événement Privé</option></select></div>
-          </div>
-          <button type="submit" class="btn btn-bleu">✅ Créer mon compte Organisateur</button>
-        </form>
-        <div id="orgAccountMsg"></div>
-        <hr>
-        <h3>🔑 Connexion / Gmail</h3>
-        <div class="row">
-          <div><label>Téléphone ou Gmail</label><input id="loginOrgIdentifier"></div>
-          <div><label>Mot de passe</label><input type="password" id="loginOrgPassword" maxlength="8"></div>
-        </div>
-        <div class="row">
-          <button type="button" class="btn btn-orange" id="btnLoginOrganizer">Se connecter</button>
-          <button type="button" class="btn btn-light" id="btnRecoverPasswordGmail">📧 Récupérer via Gmail</button>
-        </div>
-        <div id="orgLoginMsg"></div>
-      </div>
-      <div class="card">
-        <h2>📊 Suivi en temps réel</h2>
-        <p class="small" id="orgActiveBanner">Connectez-vous ou créez un compte.</p>
-        <div class="stats-grid">
-          <div class="stat-box"><span class="small">Billets vendus</span><strong id="orgStatVendus">0</strong></div>
-          <div class="stat-box"><span class="small">Billets restants</span><strong id="orgStatRestants">350</strong></div>
-          <div class="stat-box"><span class="small">Scans validés</span><strong id="orgStatScans">0</strong></div>
-        </div>
-        <label>État de l'événement</label>
-        <select id="orgEventLifecycle">
-          <option value="en_cours">En cours / Billetterie ouverte</option>
-          <option value="termine">Événement terminé</option>
-        </select>
-        <div id="orgEndNotificationBox" class="status status-ok hidden" style="margin-top:12px">🎉 Événement terminé : merci d'avoir fait confiance à Kongo-Ticket !</div>
-        <button type="button" class="btn btn-bleu" id="btnRefreshOrgStats">↻ Actualiser</button>
+    <div class="card" style="text-align:center;padding:28px 20px">
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+        <a class="btn btn-bleu btn-sm" style="text-decoration:none;padding:12px 20px;font-size:14px" href="organisateur.html">Ouvrir Espace Organisateur complet →</a>
+        <button type="button" class="btn btn-light btn-sm" style="padding:12px 20px;font-size:14px" data-back-home>← Retour à l'accueil</button>
       </div>
     </div>
   </div>
 
-  <!-- INVITATION PRIVÉE -->
+  <!-- INVITATION PRIVÉE (accessible depuis l'Accueil) -->
   <div id="tab-prive" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <span class="small"><b>Événement Privé :</b> 1) Dépôt manuel (M-Pesa / Main) + capture → 2) Validation DG → 3) Création.</span>
@@ -523,7 +470,7 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
     </div>
   </div>
 
-  <!-- PUBLIC -->
+  <!-- PUBLIC (accessible depuis l'Accueil) -->
   <div id="tab-public" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <span class="small">Achat de billet public.</span>
@@ -646,7 +593,6 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
 
 <script type="module">
 const STORAGE_ORG_KEY = 'kongoticket_organizer_account_v1';
-const STORAGE_ORG_ACCOUNTS_KEY = 'kongoticket_organizer_accounts_v1';
 const EVENEMENTS_DU_MOMENT_DEFAUT = [
   { id: 'demo-pub-1', nom: 'Concert Fally Ipupa — Kinshasa', organisateur: 'Fally Ipupa', artiste: 'Fally Ipupa', categorie: 'Concert', intitule: 'Divertissement', date: '2026-12-27', lieu: 'Stade des Martyrs', prixStandard: 20000, qteStandard: 300, prixVip: 50000, qteVip: 50, isDemo: true },
   { id: 'demo-pub-2', nom: 'Match Gala — AS Vita Club vs Sélection', organisateur: 'AS Vita Club', artiste: 'Vita', categorie: 'Match', intitule: 'Championnat', date: '2027-01-10', lieu: 'Stade Tata Raphaël, Kinshasa', prixStandard: 15000, qteStandard: 200, prixVip: 35000, qteVip: 40, isDemo: true }
@@ -677,42 +623,6 @@ const setChargementGlobal = (actif, texte = 'Chargement...') => {
 
 function lireCompteOrganisateur() {
   try { return JSON.parse(localStorage.getItem(STORAGE_ORG_KEY) || 'null'); } catch (_) { return null; }
-}
-function lireComptesOrganisateurs() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_ORG_ACCOUNTS_KEY) || '[]'); } catch (_) { return []; }
-}
-function sauvegarderComptesOrganisateurs(list) {
-  localStorage.setItem(STORAGE_ORG_ACCOUNTS_KEY, JSON.stringify(list));
-}
-
-function rafraichirBanniereOrganisateur() {
-  const acc = lireCompteOrganisateur();
-  const banner = document.getElementById('orgActiveBanner');
-  if (!banner) return;
-  if (!acc) {
-    banner.textContent = 'Connectez-vous ou créez un compte.';
-    return;
-  }
-  banner.innerHTML = `Compte actif : <b>${escapeHTML(acc.fullName)}</b> • ${escapeHTML(acc.phone)} • ${escapeHTML(acc.gmail)}`;
-  const lc = document.getElementById('orgEventLifecycle');
-  if (lc && acc.lifecycle) lc.value = acc.lifecycle;
-  document.getElementById('orgEndNotificationBox')?.classList.toggle('hidden', (lc?.value || acc.lifecycle) !== 'termine');
-}
-
-async function actualiserStatsOrganisateur() {
-  const acc = lireCompteOrganisateur();
-  rafraichirBanniereOrganisateur();
-  if (!supabase || !acc?.eventId) return;
-  try {
-    const { data, error } = await supabase.from('billets').select('statut,scanne_a').eq('evenement_id', acc.eventId);
-    if (error || !Array.isArray(data)) return;
-    const vendus = data.length;
-    const scans = data.filter((b) => b.statut === 'scanne' || b.scanne_a).length;
-    const total = Number(acc.capacite || 350);
-    document.getElementById('orgStatVendus').textContent = String(vendus);
-    document.getElementById('orgStatRestants').textContent = String(Math.max(0, total - vendus));
-    document.getElementById('orgStatScans').textContent = String(scans);
-  } catch (_) {}
 }
 
 async function compresserCapture(file) {
@@ -750,8 +660,7 @@ async function envoyerPreuveDepotDG() {
 
   if (montantDeclare <= 0) { msgEl.innerHTML = `<div class="status status-err">Indiquez le montant déposé.</div>`; return; }
   if (modeDepot === 'mpesa_manuel' && !depotCaptureDataUrl && !referenceDepot) {
-    msgEl.innerHTML = `<div class="status status-err">Ajoutez la capture M-Pesa ou la référence du dépôt.</div>`; return;
-  }
+    msgEl.innerHTML = `<div class="status status-err">Ajoutez la capture M-Pesa ou la référence du dépôt.</div>`; return; }
 
   msgEl.innerHTML = `<div class="status status-warn">⏳ Envoi de la preuve au DG...</div>`;
   try {
@@ -782,7 +691,7 @@ async function envoyerPreuveDepotDG() {
 
     let html = `<div class="status status-ok">✅ Preuve envoyée au DG (Réf: ${escapeHTML(saved.id)}). En attente de validation.</div>`;
     if (!acc) {
-      html += `<div class="small" style="margin-top:6px">Astuce : créez ou connectez votre <a href="organisateur.html">Compte Organisateur</a> pour suivre la validation de vos preuves.</div>`;
+      html += `<div class="small" style="margin-top:6px">Astuce : connectez votre <a href="organisateur.html">Compte Organisateur</a> pour suivre la validation de vos preuves.</div>`;
     }
     msgEl.innerHTML = html;
   } catch (err) {
@@ -827,13 +736,13 @@ function stopCamera() {
 }
 
 function showTab(id) {
-  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === id));
+  const navTarget = (id === 'prive' || id === 'public' || id === 'solliciter-public') ? 'accueil' : id;
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === navTarget));
   ['accueil', 'solliciter-public', 'organisateur', 'prive', 'public', 'scanner', 'aide'].forEach((t) => {
     document.getElementById('tab-' + t)?.classList.toggle('hidden', t !== id);
   });
   if (id !== 'scanner') stopCamera();
   if (id === 'accueil') renderUpcomingSingleColumn();
-  if (id === 'organisateur') actualiserStatsOrganisateur();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -956,55 +865,19 @@ function bindEvents() {
   document.getElementById('btnOpenSolliciterPublic')?.addEventListener('click', () => showTab('solliciter-public'));
   document.getElementById('btnOpenCreationPrivee')?.addEventListener('click', () => showTab('prive'));
   document.getElementById('agendaSearchInput')?.addEventListener('input', () => { clearTimeout(searchDebounceTimer); searchDebounceTimer = setTimeout(renderUpcomingSingleColumn, 200); });
-  document.getElementById('btnClearSearch')?.addEventListener('click', () => { document.getElementById('agendaSearchInput').value = ''; activeAgendaFilter = ''; renderUpcomingSingleColumn(); });
-  document.querySelectorAll('#agendaQuickFilters .chip').forEach((c) => c.addEventListener('click', () => { activeAgendaFilter = c.dataset.filter || ''; renderUpcomingSingleColumn(); }));
+  document.getElementById('btnClearSearch')?.addEventListener('click', () => {
+    document.getElementById('agendaSearchInput').value = '';
+    activeAgendaFilter = '';
+    document.querySelectorAll('#agendaQuickFilters .chip').forEach((c) => c.classList.toggle('active', !c.dataset.filter));
+    renderUpcomingSingleColumn();
+  });
+  document.querySelectorAll('#agendaQuickFilters .chip').forEach((c) => c.addEventListener('click', () => {
+    activeAgendaFilter = c.dataset.filter || '';
+    document.querySelectorAll('#agendaQuickFilters .chip').forEach((x) => x.classList.toggle('active', x === c));
+    renderUpcomingSingleColumn();
+  }));
   document.getElementById('btnRefreshUpcoming')?.addEventListener('click', chargerEvenementsPublicsSupabase);
   ['pubEventId', 'pubName', 'pubDate', 'pubPlace', 'stdPrice', 'vipPrice', 'payCategorie', 'payNomClient'].forEach((id) => document.getElementById(id)?.addEventListener('input', updatePublic));
-
-  // Compte Organisateur
-  document.getElementById('formCreateOrganizer')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const acc = {
-      fullName: document.getElementById('orgFullName').value.trim(),
-      phone: document.getElementById('orgPhone').value.trim(),
-      gmail: document.getElementById('orgGmail').value.trim().toLowerCase(),
-      password: document.getElementById('orgPassword').value.trim(),
-      eventType: document.getElementById('orgEventType').value,
-      lifecycle: 'en_cours'
-    };
-    const accounts = lireComptesOrganisateurs().filter((x) => x.gmail !== acc.gmail && x.phone !== acc.phone);
-    accounts.push(acc);
-    sauvegarderComptesOrganisateurs(accounts);
-    localStorage.setItem(STORAGE_ORG_KEY, JSON.stringify(acc));
-    document.getElementById('orgAccountMsg').innerHTML = `<div class="status status-ok">✅ Compte Organisateur créé et activé.</div>`;
-    actualiserStatsOrganisateur();
-  });
-
-  document.getElementById('btnLoginOrganizer')?.addEventListener('click', () => {
-    const id = document.getElementById('loginOrgIdentifier').value.trim().toLowerCase();
-    const pwd = document.getElementById('loginOrgPassword').value.trim();
-    const found = lireComptesOrganisateurs().find((x) => (x.gmail === id || x.phone.toLowerCase() === id) && x.password === pwd);
-    const msg = document.getElementById('orgLoginMsg');
-    if (!found) { msg.innerHTML = `<div class="status status-err">Identifiants invalides.</div>`; return; }
-    localStorage.setItem(STORAGE_ORG_KEY, JSON.stringify(found));
-    msg.innerHTML = `<div class="status status-ok">✅ Connecté : ${escapeHTML(found.fullName)}.</div>`;
-    actualiserStatsOrganisateur();
-  });
-
-  document.getElementById('btnRecoverPasswordGmail')?.addEventListener('click', () => {
-    const id = document.getElementById('loginOrgIdentifier').value.trim().toLowerCase();
-    const found = lireComptesOrganisateurs().find((x) => x.gmail === id || x.phone.toLowerCase() === id);
-    const msg = document.getElementById('orgLoginMsg');
-    if (!found) { msg.innerHTML = `<div class="status status-warn">Aucun compte trouvé pour cet identifiant.</div>`; return; }
-    msg.innerHTML = `<div class="status status-ok">📧 Lien/code de récupération préparé pour ${escapeHTML(found.gmail)} (contactez support DG si besoin).</div>`;
-  });
-
-  document.getElementById('orgEventLifecycle')?.addEventListener('change', (e) => {
-    const acc = lireCompteOrganisateur();
-    if (acc) { acc.lifecycle = e.target.value; localStorage.setItem(STORAGE_ORG_KEY, JSON.stringify(acc)); }
-    document.getElementById('orgEndNotificationBox')?.classList.toggle('hidden', e.target.value !== 'termine');
-  });
-  document.getElementById('btnRefreshOrgStats')?.addEventListener('click', actualiserStatsOrganisateur);
 
   // Dépôt manuel & capture
   document.getElementById('depotCaptureInput')?.addEventListener('change', async (e) => {
@@ -1048,7 +921,6 @@ bindEvents();
 publicEventsCache = EVENEMENTS_DU_MOMENT_DEFAUT.filter((ev) => estNonPasse(ev.date));
 updatePublic();
 renderUpcomingSingleColumn();
-rafraichirBanniereOrganisateur();
 
 const estContexteSecurise = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 if ('serviceWorker' in navigator && estContexteSecurise) {
@@ -1072,7 +944,6 @@ if ('serviceWorker' in navigator && estContexteSecurise) {
   if (agMod) { verifierControleurAutorise = agMod.verifierControleurAutorise ?? verifierControleurAutorise; verifierHabilitationControleur = agMod.verifierHabilitationControleur ?? verifierHabilitationControleur; }
 
   await chargerEvenementsPublicsSupabase();
-  await actualiserStatsOrganisateur();
   await rafraichirQrApercu('prive', document.getElementById('pCode')?.textContent);
   await rafraichirQrApercu('public', document.getElementById('pPubCode')?.textContent);
   if (typeof listerScansEnAttente === 'function') {
