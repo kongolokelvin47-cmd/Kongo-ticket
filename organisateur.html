@@ -70,8 +70,67 @@ main {
   padding: clamp(12px, 2.5vw, 24px) clamp(12px, 2.5vw, 24px) 36px;
 }
 
-.grid-auth { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-@media (max-width: 860px) { .grid-auth { grid-template-columns: 1fr; } }
+/* Auth Big Tech centrée */
+.auth-shell {
+  min-height: calc(100vh - 150px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 4px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  background: var(--blanc);
+  border: 1px solid var(--bordure);
+  border-radius: 24px;
+  padding: clamp(24px, 4vw, 36px);
+  box-shadow: 0 20px 50px rgba(5, 29, 88, 0.12);
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.auth-qr {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--orange), var(--orange-fonce));
+  color: var(--blanc); font-weight: 900; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-title { font-size: 22px; font-weight: 900; text-align: center; letter-spacing: -0.02em; }
+.auth-sub { font-size: 13.5px; color: var(--muted); text-align: center; margin: 5px 0 20px; }
+.field { margin-bottom: 14px; }
+.field label { margin: 0 0 6px; }
+.field input, .field select { height: 48px; border-radius: 12px; }
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--bleu-royal);
+  box-shadow: 0 0 0 4px rgba(8, 50, 142, 0.12);
+}
+.forgot-row { display: flex; justify-content: flex-end; margin: -4px 0 16px; }
+.link-btn {
+  background: none; border: 0; padding: 0;
+  color: var(--bleu-royal); font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.link-btn:hover { text-decoration: underline; }
+.btn-auth-primary {
+  width: 100%; height: 48px; border: 0; border-radius: 12px;
+  background: var(--bleu-royal); color: var(--blanc); font-size: 15px; font-weight: 800; cursor: pointer;
+}
+.btn-auth-primary:hover { background: var(--bleu-fonce); }
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase;
+}
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--bordure); }
+.btn-create-big {
+  width: 100%; height: 54px; border: 2px solid var(--bleu-royal); border-radius: 14px;
+  background: #EFF6FF; color: var(--bleu-royal); font-size: 16px; font-weight: 900; cursor: pointer;
+}
+.btn-create-big:hover { background: var(--bleu-royal); color: var(--blanc); }
 
 .card {
   background: var(--blanc);
@@ -114,7 +173,6 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
   gap: 6px;
   white-space: nowrap;
 }
-.btn-full { width: 100%; margin-top: 12px; }
 .btn-bleu { background: var(--bleu-royal); color: var(--blanc); }
 .btn-orange { background: linear-gradient(90deg, var(--orange), var(--orange-fonce)); color: var(--blanc); }
 .btn-green { background: var(--vert); color: var(--blanc); }
@@ -146,6 +204,13 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
 .profile-coords { color: #E2E8F0; font-size: 14px; margin-top: 4px; }
 .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
+.event-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ev-chip {
+  border: 1.5px solid #CBD5E1; background: #F8FAFC; color: var(--texte);
+  padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.ev-chip.active { background: var(--bleu-royal); color: var(--blanc); border-color: var(--bleu-royal); }
+
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } }
@@ -159,13 +224,8 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
 @media (max-width: 900px) { .two-cols { grid-template-columns: 1fr; align-items: start; } }
 
 .notif-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 12px;
-  max-height: clamp(320px, 55vh, 520px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; gap: 10px; margin-top: 12px;
+  max-height: clamp(320px, 55vh, 520px); overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
 .notif-item { border-left: 4px solid var(--bleu-royal); background: #F8FAFC; border-radius: 10px; padding: 10px 12px; }
 .notif-item.orange { border-left-color: var(--orange); }
@@ -186,7 +246,7 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
   <div class="header-inner">
     <div>
       <div class="header-title">📋 Espace Organisateur</div>
-      <div class="header-sub">Connexion, profil, négociation DG &amp; suivi — Kongo-Ticket</div>
+      <div class="header-sub">Connexion, profil, preuves DG &amp; suivi — Kongo-Ticket</div>
     </div>
     <div class="header-links">
       <a class="nav-link" href="index.html">← Billetterie / Scanner</a>
@@ -196,65 +256,81 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
 </header>
 
 <main>
-  <section id="authSection">
-    <div class="grid-auth">
-      <div class="card">
-        <h2>🔑 Se connecter</h2>
-        <p class="small">Entrez vos identifiants pour accéder directement à votre profil organisateur.</p>
-
-        <label for="loginIdentifier">Téléphone ou Gmail</label>
-        <input id="loginIdentifier" placeholder="+243 825 888 889 ou nom@gmail.com">
-
-        <label for="loginPassword">Mot de passe (4 à 8 caractères)</label>
-        <input type="password" id="loginPassword" maxlength="8" placeholder="Mot de passe">
-
-        <div class="row" style="margin-top:12px">
-          <button type="button" class="btn btn-orange" id="btnLogin">Se connecter</button>
-          <button type="button" class="btn btn-light" id="btnRecoverGmail">📧 Mot de passe oublié (Gmail)</button>
-        </div>
-        <div id="loginMsg"></div>
+  <!-- VUE AUTHENTIFICATION (Connexion seule au premier clic) -->
+  <section id="authSection" class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-qr">QR</div>
+        <span style="font-weight:900;font-size:18px;color:var(--bleu-royal)">Kongo-Ticket</span>
       </div>
 
-      <div class="card">
-        <h2>👤 Créer un compte Organisateur</h2>
-        <p class="small">Créez votre compte pour ouvrir votre profil et demander la publication d'un événement par le DG.</p>
+      <div id="loginPanel">
+        <h1 class="auth-title">Connectez-vous à votre organisation</h1>
+        <p class="auth-sub">Suivez vos événements, preuves de dépôt et scans en temps réel.</p>
+
+        <form id="formLogin">
+          <div class="field">
+            <label for="loginIdentifier">Numéro de téléphone ou Gmail</label>
+            <input id="loginIdentifier" type="text" autocomplete="username" placeholder="+243 825 888 889 ou nom@gmail.com" required>
+          </div>
+          <div class="field">
+            <label for="loginPassword">Mot de passe</label>
+            <input id="loginPassword" type="password" maxlength="8" autocomplete="current-password" placeholder="4 à 8 caractères" required>
+          </div>
+          <div class="forgot-row">
+            <button type="button" class="link-btn" id="btnRecoverGmail">Mot de passe oublié</button>
+          </div>
+          <button type="submit" class="btn-auth-primary" id="btnLogin">Connexion</button>
+        </form>
+        <div id="loginMsg"></div>
+
+        <div class="divider">ou</div>
+        <button type="button" class="btn-create-big" id="btnShowRegister">Créer un compte</button>
+      </div>
+
+      <div id="registerPanel" class="hidden">
+        <div style="margin-bottom:12px">
+          <button type="button" class="link-btn" id="btnBackToLogin">← Retour à la connexion</button>
+        </div>
+        <h2 class="auth-title">Créer un compte Organisateur</h2>
+        <p class="auth-sub">Ouvrez votre espace pour demander et suivre vos événements.</p>
 
         <form id="formRegister">
-          <label for="regName">Nom complet / Organisation</label>
-          <input id="regName" required placeholder="Ex: Kelvin Kongolo">
-
+          <div class="field">
+            <label for="regName">Nom complet / Organisation</label>
+            <input id="regName" required placeholder="Ex: Kelvin Kongolo">
+          </div>
           <div class="row">
-            <div>
+            <div class="field">
               <label for="regPhone">Téléphone / WhatsApp</label>
               <input id="regPhone" required placeholder="+243 825 888 889">
             </div>
-            <div>
-              <label for="regGmail">Gmail (récupération)</label>
+            <div class="field">
+              <label for="regGmail">Gmail</label>
               <input type="email" id="regGmail" required placeholder="exemple@gmail.com">
             </div>
           </div>
-
           <div class="row">
-            <div>
-              <label for="regPassword">Mot de passe (4 à 8 car.)</label>
-              <input type="password" id="regPassword" minlength="4" maxlength="8" pattern="[A-Za-z0-9]{4,8}" required placeholder="4 à 8 caractères">
+            <div class="field">
+              <label for="regPassword">Mot de passe (4–8 car.)</label>
+              <input type="password" id="regPassword" minlength="4" maxlength="8" pattern="[A-Za-z0-9]{4,8}" required>
             </div>
-            <div>
-              <label for="regEventType">Type d'événement envisagé</label>
+            <div class="field">
+              <label for="regEventType">Type d'événement</label>
               <select id="regEventType">
                 <option value="public">Événement Public</option>
                 <option value="prive">Événement Privé</option>
               </select>
             </div>
           </div>
-
-          <button type="submit" class="btn btn-bleu btn-full">✅ Créer mon compte &amp; ouvrir mon profil</button>
+          <button type="submit" class="btn-auth-primary">Créer mon compte</button>
         </form>
         <div id="registerMsg"></div>
       </div>
     </div>
   </section>
 
+  <!-- VUE PROFIL & SUIVI (visible uniquement après connexion) -->
   <section id="profileSection" class="hidden">
     <div class="card">
       <div class="profile-banner">
@@ -270,7 +346,7 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
       </div>
 
       <div class="note-box">
-        <b>ℹ️ Création &amp; publication par le DG :</b> C'est la Direction Générale qui crée et publie l'événement sur votre compte. Utilisez <b>« Créer un événement »</b> pour ouvrir WhatsApp avec vos coordonnées.
+        <b>ℹ️ Création &amp; publication par le DG :</b> La Direction Générale valide vos preuves de dépôt et publie vos événements.
       </div>
 
       <div class="search-bar">
@@ -279,7 +355,12 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
         <button type="button" class="btn btn-light" id="autoBtn">⏱️ Auto : OFF</button>
       </div>
 
-      <div id="loadMsg" class="status status-warn">Profil prêt. Demandez la création au DG ou collez l'ID de votre événement publié.</div>
+      <div class="event-chips" id="savedEventsChips"></div>
+      <div id="loadMsg" class="status status-warn">Profil prêt. Collez l'ID de votre événement ou sélectionnez-en un.</div>
+    </div>
+
+    <div id="endEventBanner" class="status status-ok hidden" style="margin-bottom:14px">
+      🎉 Événement terminé : merci d'avoir fait confiance à Kongo-Ticket !
     </div>
 
     <div id="dashboardContent" class="hidden">
@@ -319,6 +400,7 @@ input:focus, select:focus { outline: none; border-color: var(--bleu-royal); }
 <script type="module">
 const DG_WA = '243825888889';
 const STORAGE_ORG_ACCOUNT = 'kongoticket_organizer_account_v1';
+const STORAGE_ORG_ACCOUNTS = 'kongoticket_organizer_accounts_v1';
 const STORAGE_ORG_SESSION = 'kongoticket_organizer_session_v1';
 
 let supabase = null;
@@ -339,35 +421,58 @@ function escapeHTML(str) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-
 function formatDateFR(iso) {
   if (!iso) return 'Date non précisée';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
   return d.toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
-
 async function hashMotDePasse(pwd) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pwd)));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
-
 function setMsg(type, text) {
   const el = document.getElementById('loadMsg');
   if (!el) return;
   el.className = `status status-${type}`;
   el.textContent = text;
 }
-
-function lireCompte() {
+function lireCompteActif() {
   try { return JSON.parse(localStorage.getItem(STORAGE_ORG_ACCOUNT) || 'null'); } catch (_) { return null; }
 }
-
+function lireComptes() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_ORG_ACCOUNTS) || '[]');
+    if (Array.isArray(arr) && arr.length) return arr;
+    const single = lireCompteActif();
+    return single ? [single] : [];
+  } catch (_) { return []; }
+}
+function sauvegarderComptes(list) {
+  localStorage.setItem(STORAGE_ORG_ACCOUNTS, JSON.stringify(list));
+}
 function lireSession() {
   try { return JSON.parse(localStorage.getItem(STORAGE_ORG_SESSION) || 'null'); } catch (_) { return null; }
 }
 
+function renderSavedEventChips(account, activeId = '') {
+  const box = document.getElementById('savedEventsChips');
+  if (!box) return;
+  const ids = Array.isArray(account?.eventIds) ? account.eventIds : (account?.lastEventId ? [account.lastEventId] : []);
+  if (!ids.length) { box.innerHTML = ''; return; }
+  box.innerHTML = ids.map((id) => `
+    <button type="button" class="ev-chip ${id === activeId ? 'active' : ''}" data-ev-id="${escapeHTML(id)}">📌 ${escapeHTML(id)}</button>
+  `).join('');
+  box.querySelectorAll('[data-ev-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.getElementById('eventIdInput').value = btn.dataset.evId;
+      chargerSuivi();
+    });
+  });
+}
+
 function ouvrirProfil(account) {
+  localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(account));
   localStorage.setItem(STORAGE_ORG_SESSION, JSON.stringify({ gmail: account.gmail, connectedAt: new Date().toISOString() }));
   document.getElementById('authSection').classList.add('hidden');
   document.getElementById('profileSection').classList.remove('hidden');
@@ -375,9 +480,9 @@ function ouvrirProfil(account) {
     account.eventType === 'prive' ? 'ORGANISATEUR • ÉVÉNEMENT PRIVÉ' : 'ORGANISATEUR • ÉVÉNEMENT PUBLIC';
   document.getElementById('profileName').textContent = account.fullName;
   document.getElementById('profileCoords').textContent = `📞 ${account.phone} • ✉️ ${account.gmail}`;
-  if (account.lastEventId && !document.getElementById('eventIdInput').value.trim()) {
-    document.getElementById('eventIdInput').value = account.lastEventId;
-  }
+  const currentInput = document.getElementById('eventIdInput').value.trim();
+  if (!currentInput && account.lastEventId) document.getElementById('eventIdInput').value = account.lastEventId;
+  renderSavedEventChips(account, document.getElementById('eventIdInput').value.trim());
 }
 
 function deconnecter() {
@@ -385,11 +490,14 @@ function deconnecter() {
   localStorage.removeItem(STORAGE_ORG_SESSION);
   document.getElementById('profileSection').classList.add('hidden');
   document.getElementById('dashboardContent').classList.add('hidden');
+  document.getElementById('endEventBanner').classList.add('hidden');
+  document.getElementById('registerPanel').classList.add('hidden');
+  document.getElementById('loginPanel').classList.remove('hidden');
   document.getElementById('authSection').classList.remove('hidden');
 }
 
 function ouvrirWhatsAppDG() {
-  const acc = lireCompte();
+  const acc = lireCompteActif();
   if (!acc) return;
   const eventId = document.getElementById('eventIdInput').value.trim();
   const lines = [
@@ -419,58 +527,61 @@ async function inscrireOrganisateur(e) {
   }
 
   const passwordHash = await hashMotDePasse(password);
-  const account = { fullName, phone, gmail, passwordHash, eventType, createdAt: new Date().toISOString() };
-  localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(account));
+  const account = { fullName, phone, gmail, passwordHash, eventType, eventIds: [], createdAt: new Date().toISOString() };
+  const accounts = lireComptes().filter((x) => x.gmail.toLowerCase() !== gmail && x.phone !== phone);
+  accounts.push(account);
+  sauvegarderComptes(accounts);
 
   if (supabase) {
-    try {
-      await supabase.from('organisateurs').insert([{ nom_complet: fullName, telephone: phone, gmail, type_evenement: eventType }]);
-    } catch (_) {}
+    try { await supabase.from('organisateurs').insert([{ nom_complet: fullName, telephone: phone, gmail, type_evenement: eventType }]); } catch (_) {}
   }
 
-  msgEl.innerHTML = `<div class="status status-ok">Compte créé. Ouverture de votre profil...</div>`;
+  msgEl.innerHTML = `<div class="status status-ok">Compte créé. Ouverture de votre espace...</div>`;
   ouvrirProfil(account);
 }
 
-async function connecterOrganisateur() {
+async function connecterOrganisateur(e) {
+  e?.preventDefault();
   const idInput = document.getElementById('loginIdentifier').value.trim().toLowerCase();
   const pwdInput = document.getElementById('loginPassword').value.trim();
   const msgEl = document.getElementById('loginMsg');
-  const acc = lireCompte();
+  const accounts = lireComptes();
 
-  if (!acc) {
-    msgEl.innerHTML = `<div class="status status-warn">Aucun compte trouvé sur cet appareil.</div>`;
+  if (!accounts.length) {
+    msgEl.innerHTML = `<div class="status status-warn">Aucun compte trouvé. Cliquez sur « Créer un compte ».</div>`;
     return;
   }
 
-  const matchId = idInput === acc.gmail.toLowerCase() || idInput === acc.phone.toLowerCase();
   const pwdHash = await hashMotDePasse(pwdInput);
-  const matchPwd = acc.passwordHash ? pwdHash === acc.passwordHash : pwdInput === acc.password;
+  const found = accounts.find((acc) => {
+    const matchId = idInput === String(acc.gmail || '').toLowerCase() || idInput === String(acc.phone || '').toLowerCase();
+    const matchPwd = acc.passwordHash ? pwdHash === acc.passwordHash : pwdInput === acc.password;
+    return matchId && matchPwd;
+  });
 
-  if (!matchId || !matchPwd) {
+  if (!found) {
     msgEl.innerHTML = `<div class="status status-err">Identifiants ou mot de passe incorrects.</div>`;
     return;
   }
 
-  if (!acc.passwordHash) {
-    acc.passwordHash = pwdHash;
-    delete acc.password;
-    localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(acc));
+  if (!found.passwordHash) {
+    found.passwordHash = pwdHash;
+    delete found.password;
+    sauvegarderComptes(accounts.map((x) => (x.gmail === found.gmail ? found : x)));
   }
 
-  msgEl.innerHTML = `<div class="status status-ok">Connexion réussie.</div>`;
-  ouvrirProfil(acc);
+  msgEl.innerHTML = '';
+  ouvrirProfil(found);
   if (document.getElementById('eventIdInput').value.trim()) chargerSuivi();
 }
 
 function recupererGmail() {
-  const acc = lireCompte();
   const idInput = document.getElementById('loginIdentifier').value.trim().toLowerCase();
-  const cible = idInput || acc?.gmail || '';
+  const found = lireComptes().find((x) => x.gmail.toLowerCase() === idInput || x.phone.toLowerCase() === idInput);
   const msgEl = document.getElementById('loginMsg');
-  msgEl.innerHTML = cible
-    ? `<div class="status status-ok">Demande de récupération enregistrée pour ${escapeHTML(cible)}.</div>`
-    : `<div class="status status-warn">Saisissez votre adresse Gmail.</div>`;
+  msgEl.innerHTML = found
+    ? `<div class="status status-ok">Demande de récupération préparée pour ${escapeHTML(found.gmail)}.</div>`
+    : `<div class="status status-warn">Saisissez votre Gmail ou téléphone enregistré.</div>`;
 }
 
 async function safeSelect(table, eventId) {
@@ -505,10 +616,17 @@ async function chargerSuivi() {
     return;
   }
 
-  const acc = lireCompte();
-  if (acc) { acc.lastEventId = eventId; localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(acc)); }
+  const acc = lireCompteActif();
+  if (acc) {
+    const setIds = new Set([...(acc.eventIds || []), eventId]);
+    acc.lastEventId = eventId;
+    acc.eventIds = Array.from(setIds).slice(-8);
+    localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(acc));
+    sauvegarderComptes(lireComptes().map((x) => (x.gmail === acc.gmail ? acc : x)));
+    renderSavedEventChips(acc, eventId);
+  }
 
-  const [billets, paiements, versements, scans, demandesA, demandesB, envois, pendingLocal] = await Promise.all([
+  const [billets, paiements, versements, scans, demandesA, demandesB, envois, preuves, pendingLocal] = await Promise.all([
     safeSelect('billets', eventId),
     safeSelect('paiements', eventId),
     safeSelect('versements', eventId),
@@ -516,11 +634,14 @@ async function chargerSuivi() {
     safeSelect('demandes_concierge', eventId),
     safeSelect('demandes_concierge_dg', eventId),
     safeSelect('envois_whatsapp', eventId),
+    safeSelect('achats_invitations_preuves', eventId),
     typeof listerScansEnAttente === 'function' ? listerScansEnAttente().catch(() => []) : Promise.resolve([])
   ]);
 
   const demandes = [...demandesA, ...demandesB];
   const estPublic = String(ev.type || ev.mode || ev.categorie || '').toLowerCase().includes('public');
+  const estTermine = ['termine', 'terminé', 'cloture', 'clôturé'].includes(String(ev.statut || '').toLowerCase());
+  document.getElementById('endEventBanner').classList.toggle('hidden', !estTermine);
 
   document.getElementById('dashboardContent').classList.remove('hidden');
   document.getElementById('evTitle').textContent = ev.nom || ev.titre || 'Événement sans nom';
@@ -559,23 +680,24 @@ async function chargerSuivi() {
     `;
   } else {
     const envoisReussis = envois.filter((e) => e.statut !== 'erreur').length;
-    const conciergeEnCours = demandes.filter((d) => d.statut !== 'termine').length;
+    const preuvesValidees = preuves.filter((p) => String(p.statut || '').toLowerCase().includes('valid')).length;
     kpiGrid.innerHTML = `
       <div class="kpi"><div class="label">Invitations créées</div><div class="val">${totalBillets}</div><div class="sub">QR signés actifs</div></div>
+      <div class="kpi"><div class="label">Preuves DG</div><div class="val">${preuves.length}</div><div class="sub">${preuvesValidees} validée(s)</div></div>
       <div class="kpi"><div class="label">Envois WhatsApp</div><div class="val">${envoisReussis}</div><div class="sub">${envois.length} trace(s)</div></div>
       <div class="kpi"><div class="label">Entrées validées</div><div class="val">${billetsScannes}</div><div class="sub">Restants : ${restants}</div></div>
-      <div class="kpi"><div class="label">Demandes Concierge</div><div class="val">${demandes.length}</div><div class="sub">${conciergeEnCours} en cours</div></div>
     `;
     summaryEl.innerHTML = `
       • <b>Invitations générées :</b> ${totalBillets}<br>
       • <b>Invités entrés :</b> ${billetsScannes} / ${totalBillets}<br>
-      • <b>File hors-ligne locale :</b> ${pendingLocal.length} scan(s) en attente<br>
-      • <b>Concierge :</b> ${demandes.length} demande(s)
+      • <b>Preuves dépôt :</b> ${preuves.length} (${preuvesValidees} validée(s))<br>
+      • <b>File hors-ligne locale :</b> ${pendingLocal.length} scan(s) en attente
     `;
   }
 
   const notifs = [
     { date: ev.created_at || new Date().toISOString(), titre: 'Événement publié par le DG', texte: `« ${ev.nom || ev.titre || 'Événement'} » est actif.`, tone: '' },
+    ...preuves.map((p) => ({ date: p.created_at || new Date().toISOString(), titre: 'Preuve de dépôt DG', texte: `${Number(p.montant_declare || 0)} ${p.devise || 'USD'} (${p.mode_depot || 'manuel'}) — ${p.statut || 'en_attente'}.`, tone: 'orange' })),
     ...billets.map((b) => ({ date: b.created_at || new Date().toISOString(), titre: 'Billet / Invitation créé', texte: `${b.nom_invite || 'Invité'} — ${b.numero || ''}.`, tone: '' })),
     ...envois.map((e) => ({ date: e.created_at || new Date().toISOString(), titre: 'Envoi WhatsApp', texte: `${e.telephone || e.numero_wa || ''} — ${e.statut || 'ouvert'}.`, tone: 'green' })),
     ...demandes.map((d) => ({ date: d.created_at || new Date().toISOString(), titre: 'Suivi Concierge', texte: `${d.nb_invites ?? '?'} invité(s) — ${d.statut || 'en_attente'}.`, tone: 'orange' })),
@@ -618,8 +740,18 @@ function toggleAutoRefresh() {
   }
 }
 
+document.getElementById('btnShowRegister')?.addEventListener('click', () => {
+  document.getElementById('loginPanel').classList.add('hidden');
+  document.getElementById('registerPanel').classList.remove('hidden');
+  document.getElementById('loginMsg').innerHTML = '';
+});
+document.getElementById('btnBackToLogin')?.addEventListener('click', () => {
+  document.getElementById('registerPanel').classList.add('hidden');
+  document.getElementById('loginPanel').classList.remove('hidden');
+  document.getElementById('registerMsg').innerHTML = '';
+});
 document.getElementById('formRegister')?.addEventListener('submit', inscrireOrganisateur);
-document.getElementById('btnLogin')?.addEventListener('click', connecterOrganisateur);
+document.getElementById('formLogin')?.addEventListener('submit', connecterOrganisateur);
 document.getElementById('btnRecoverGmail')?.addEventListener('click', recupererGmail);
 document.getElementById('btnCreateEventWA')?.addEventListener('click', ouvrirWhatsAppDG);
 document.getElementById('btnLogout')?.addEventListener('click', deconnecter);
@@ -642,7 +774,7 @@ if ('serviceWorker' in navigator && estContexteSecurise) {
   const initialEvent = params.get('event');
   if (initialEvent) document.getElementById('eventIdInput').value = initialEvent;
 
-  const acc = lireCompte();
+  const acc = lireCompteActif();
   const sess = lireSession();
   if (acc && sess && sess.gmail === acc.gmail) {
     ouvrirProfil(acc);
