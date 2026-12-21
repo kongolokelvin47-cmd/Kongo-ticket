@@ -74,6 +74,7 @@ textarea { min-height: 84px; resize: vertical; }
 .badge-ok { background: #DCFCE7; color: #166534; }
 .badge-warn { background: #FEF3C7; color: #92400E; }
 .badge-err { background: #FEE2E2; color: #991B1B; }
+.badge-org { background: #DBEAFE; color: #1E40AF; }
 
 .status { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; text-align: center; word-break: break-word; }
 .status-ok { background: #DCFCE7; color: #166534; }
@@ -198,7 +199,13 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
 
     <div id="dg-events" class="hidden">
       <div class="card">
-        <h2>📅 Tous les événements</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2>📅 Tous les événements</h2>
+          <div id="orgFilterBar" class="hidden" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="badge badge-org" id="orgFilterLabel"></span>
+            <button type="button" class="btn btn-grey btn-inline" id="btnClearOrgFilter">✕ Réinitialiser</button>
+          </div>
+        </div>
         <div id="eventsList" style="margin-top:12px"><p class="small">Chargement...</p></div>
       </div>
       <div class="card hidden" id="eventDetailCard">
@@ -329,12 +336,30 @@ let basculerActifAgentEffectif = null, genererNumeroOrdreAgent = null;
 let listerAgentsDG = () => [], listerAffectationsControleurs = () => [], lireNotificationsAgent = () => [], cloreEvenementsPasses = () => {};
 
 let ALL_EVENTS = [], ALL_PAIEMENTS = [], ALL_BILLETS = [], ALL_PREUVES = [];
-let LIVE_TIMER = null, pendingConfirmAction = null;
+let LIVE_TIMER = null, pendingConfirmAction = null, activeOrgFilter = null;
 
 const escapeHTML = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const setBanner = (type, text) => { const el = document.getElementById('dgActionBanner'); if (el) { el.className = `status ${type}`; el.textContent = text; } };
 const estScanne = (b) => Boolean(b.statut === 'scanne' || b.scanne_a);
 const csvEscape = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+
+function getOrgKey(row) {
+  return String(row?.organisateur_id || row?.organisateur_gmail || row?.organisateur_tel || row?.organisateur_nom || '').trim();
+}
+
+function orgBadgeHTML(row) {
+  const nom = row?.organisateur_nom || 'Non lié';
+  const tel = row?.organisateur_tel ? ` • ${row.organisateur_tel}` : '';
+  const idPart = row?.organisateur_id ? ` • ID: ${row.organisateur_id}` : (row?.organisateur_gmail ? ` • ${row.organisateur_gmail}` : '');
+  return `<span class="badge badge-org">Org: ${escapeHTML(nom)}${escapeHTML(tel)}${escapeHTML(idPart)}</span>`;
+}
+
+function filtrerParOrganisateur(orgKey, label) {
+  if (!orgKey) return;
+  activeOrgFilter = { key: orgKey, label: label || orgKey };
+  showDGTab('events');
+  renderEvents();
+}
 
 function waLink(raw) {
   if (!raw) return null;
@@ -392,6 +417,7 @@ function showDGTab(id) {
   if (id === 'live') dgLiveRefresh();
   if (id === 'concierge') renderAgentsDGSection();
   if (id === 'preuves') renderPreuvesDepot();
+  if (id === 'events') renderEvents();
 }
 
 async function chargerTout() {
@@ -450,9 +476,10 @@ function renderPreuvesDepot() {
       ? '<span class="badge badge-err">❌ REJETÉ</span>'
       : '<span class="badge badge-warn">⏳ EN ATTENTE DG</span>';
     const imgSrc = p.capture_data_url || p.capture_url || '';
+    const orgKey = getOrgKey(p);
     return `
       <div class="event-card">
-        <h3>${escapeHTML(p.organisateur_nom || 'Organisateur')} ${badge}</h3>
+        <h3>${escapeHTML(p.organisateur_nom || 'Organisateur')} ${badge} ${orgBadgeHTML(p)}</h3>
         <p class="small">Mode : <b>${escapeHTML(p.mode_depot === 'main_propre' ? 'Main propre' : 'M-Pesa manuel')}</b> • Montant : <b>${escapeHTML(p.montant_declare)} ${escapeHTML(p.devise || 'USD')}</b> • Réf : <b>${escapeHTML(p.reference_depot || '—')}</b></p>
         <p class="small">Pack : ${escapeHTML(p.pack_nom || '')} (${escapeHTML(p.nb_invitations)} inv.) • Événement : ${escapeHTML(p.evenement_id || 'Non lié')}</p>
         ${imgSrc ? `<img class="proof-img" src="${escapeHTML(imgSrc)}" alt="Capture dépôt">` : '<p class="small">Aucune capture jointe.</p>'}
@@ -461,6 +488,7 @@ function renderPreuvesDepot() {
           <button type="button" class="btn btn-green" data-val-preuve="${escapeHTML(p.id)}">✅ Valider &amp; créditer</button>
           <button type="button" class="btn btn-red" data-rej-preuve="${escapeHTML(p.id)}">❌ Rejeter</button>
         </div>
+        ${orgKey ? `<button type="button" class="btn btn-grey" data-filter-org="${escapeHTML(orgKey)}" data-filter-label="${escapeHTML(p.organisateur_nom || orgKey)}">🔎 Filtrer par cet organisateur</button>` : ''}
       </div>
     `;
   }).join('');
@@ -489,48 +517,74 @@ function renderPreuvesDepot() {
       chargerTout();
     } catch (e) { setBanner('status-err', `❌ ${e.message}`); }
   }));
+  el.querySelectorAll('[data-filter-org]').forEach((btn) => btn.addEventListener('click', () => {
+    filtrerParOrganisateur(btn.dataset.filterOrg, btn.dataset.filterLabel);
+  }));
 }
 
 function renderValidation() {
   const el = document.getElementById('validationList');
   const enAttente = ALL_EVENTS.filter((e) => ['en_attente', 'demande', 'nouvelle'].includes(e.statut) || !e.statut);
   if (!enAttente.length) { el.innerHTML = '<p class="small">✅ Aucune demande en attente.</p>'; return; }
-  el.innerHTML = enAttente.map((ev) => `
-    <div class="event-card">
-      <h3>${escapeHTML(ev.nom || 'Sans nom')} <span class="badge badge-warn">EN ATTENTE</span></h3>
-      <p class="small">${escapeHTML(ev.date || ev.date_evenement || '')} • ${escapeHTML(ev.lieu || '')} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
-      <div class="row">
-        <button type="button" class="btn btn-green" data-valider-id="${escapeHTML(ev.id)}">✅ Valider</button>
-        <button type="button" class="btn btn-red" data-refuser-id="${escapeHTML(ev.id)}">❌ Refuser / Supprimer</button>
+  el.innerHTML = enAttente.map((ev) => {
+    const orgKey = getOrgKey(ev);
+    return `
+      <div class="event-card">
+        <h3>${escapeHTML(ev.nom || 'Sans nom')} <span class="badge badge-warn">EN ATTENTE</span> ${orgBadgeHTML(ev)}</h3>
+        <p class="small">${escapeHTML(ev.date || ev.date_evenement || '')} • ${escapeHTML(ev.lieu || '')} • ${telLinkHTML(ev.organisateur_tel, ev.organisateur_tel)}</p>
+        <div class="row">
+          <button type="button" class="btn btn-green" data-valider-id="${escapeHTML(ev.id)}">✅ Valider</button>
+          <button type="button" class="btn btn-red" data-refuser-id="${escapeHTML(ev.id)}">❌ Refuser / Supprimer</button>
+        </div>
+        ${orgKey ? `<button type="button" class="btn btn-grey" data-filter-org="${escapeHTML(orgKey)}" data-filter-label="${escapeHTML(ev.organisateur_nom || orgKey)}">🔎 Filtrer par cet organisateur</button>` : ''}
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
   el.querySelectorAll('[data-valider-id]').forEach((btn) => btn.addEventListener('click', async () => { await supabase?.from('evenements').update({ statut: 'valide' }).eq('id', btn.dataset.validerId); chargerTout(); }));
   el.querySelectorAll('[data-refuser-id]').forEach((btn) => btn.addEventListener('click', () => demanderConfirmation(`Supprimer ${btn.dataset.refuserId} ?`, async () => { await supabase?.from('evenements').delete().eq('id', btn.dataset.refuserId); chargerTout(); })));
+  el.querySelectorAll('[data-filter-org]').forEach((btn) => btn.addEventListener('click', () => {
+    filtrerParOrganisateur(btn.dataset.filterOrg, btn.dataset.filterLabel);
+  }));
 }
 
 function renderEvents() {
   const el = document.getElementById('eventsList');
-  if (!ALL_EVENTS.length) { el.innerHTML = '<p class="small">Aucun événement.</p>'; return; }
-  el.innerHTML = ALL_EVENTS.map((ev) => `
-    <div class="event-card">
-      <h3>${escapeHTML(ev.nom || 'Sans nom')} <span class="badge ${ev.statut === 'valide' ? 'badge-ok' : 'badge-warn'}">${escapeHTML(ev.statut || 'actif')}</span></h3>
-      <p class="small">${escapeHTML(ev.date || ev.date_evenement || '')} • ${escapeHTML(ev.lieu || '')} • ID : ${escapeHTML(ev.id)}</p>
-      <div class="row">
-        <button type="button" class="btn btn-bleu" data-voir-id="${escapeHTML(ev.id)}">👁️ Voir billets</button>
-        <button type="button" class="btn btn-grey" data-copier-id="${escapeHTML(ev.id)}">📋 Copier ID</button>
+  const filterBar = document.getElementById('orgFilterBar');
+  const filterLabel = document.getElementById('orgFilterLabel');
+  if (filterBar && filterLabel) {
+    filterBar.classList.toggle('hidden', !activeOrgFilter);
+    if (activeOrgFilter) filterLabel.textContent = `Filtre Org : ${activeOrgFilter.label}`;
+  }
+  const rows = activeOrgFilter
+    ? ALL_EVENTS.filter((ev) => getOrgKey(ev) === activeOrgFilter.key)
+    : ALL_EVENTS;
+  if (!rows.length) { el.innerHTML = '<p class="small">Aucun événement.</p>'; return; }
+  el.innerHTML = rows.map((ev) => {
+    const orgKey = getOrgKey(ev);
+    return `
+      <div class="event-card">
+        <h3>${escapeHTML(ev.nom || 'Sans nom')} <span class="badge ${ev.statut === 'valide' ? 'badge-ok' : 'badge-warn'}">${escapeHTML(ev.statut || 'actif')}</span> ${orgBadgeHTML(ev)}</h3>
+        <p class="small">${escapeHTML(ev.date || ev.date_evenement || '')} • ${escapeHTML(ev.lieu || '')} • ID : ${escapeHTML(ev.id)}</p>
+        <div class="row">
+          <button type="button" class="btn btn-bleu" data-voir-id="${escapeHTML(ev.id)}">👁️ Voir billets</button>
+          <button type="button" class="btn btn-grey" data-copier-id="${escapeHTML(ev.id)}">📋 Copier ID</button>
+        </div>
+        ${orgKey ? `<button type="button" class="btn btn-grey" data-filter-org="${escapeHTML(orgKey)}" data-filter-label="${escapeHTML(ev.organisateur_nom || orgKey)}">🔎 Filtrer par cet organisateur</button>` : ''}
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
   el.querySelectorAll('[data-voir-id]').forEach((btn) => btn.addEventListener('click', () => dgVoirEvent(btn.dataset.voirId)));
   el.querySelectorAll('[data-copier-id]').forEach((btn) => btn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(btn.dataset.copierId); setBanner('status-ok', '📋 ID copié'); } catch (_) {} }));
+  el.querySelectorAll('[data-filter-org]').forEach((btn) => btn.addEventListener('click', () => {
+    filtrerParOrganisateur(btn.dataset.filterOrg, btn.dataset.filterLabel);
+  }));
 }
 
 async function dgVoirEvent(id) {
   const ev = ALL_EVENTS.find((e) => e.id === id) || {};
   const detailCard = document.getElementById('eventDetailCard');
   detailCard.classList.remove('hidden');
-  document.getElementById('eventDetail').innerHTML = `<p><b>${escapeHTML(ev.nom || 'Événement')}</b> • ID : ${escapeHTML(id)}</p>`;
+  document.getElementById('eventDetail').innerHTML = `<p><b>${escapeHTML(ev.nom || 'Événement')}</b> ${orgBadgeHTML(ev)} • ID : ${escapeHTML(id)}</p>`;
   const billets = supabase ? await safeSelect('billets', (q) => q.eq('evenement_id', id).limit(500)) : ALL_BILLETS.filter((b) => b.evenement_id === id);
   document.getElementById('eventBillets').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Numéro</th><th>Nom</th><th>Secours</th><th>Scanné</th></tr></thead><tbody>${billets.slice(0, 200).map((b) => `<tr><td>${photoHTML(b)}</td><td>${escapeHTML(b.numero)}</td><td>${escapeHTML(b.nom_invite || '')}</td><td><b>${escapeHTML(codeSecours(b))}</b></td><td>${estScanne(b) ? '✅' : '—'}</td></tr>`).join('')}</tbody></table></div>`;
   document.getElementById('versementEventId').value = id;
@@ -555,7 +609,7 @@ function renderPaiements() {
 
 function renderConcierge(list, agentProposals = []) {
   const el = document.getElementById('conciergeList');
-  el.innerHTML = list.length ? list.map((d) => `<div class="event-card"><h3>Concierge — ${escapeHTML(d.organisateur_nom || '—')}</h3><p class="small">${escapeHTML(d.statut || 'en_attente')}</p></div>`).join('') : '<p class="small">Aucune demande Concierge.</p>';
+  el.innerHTML = list.length ? list.map((d) => `<div class="event-card"><h3>Concierge — ${escapeHTML(d.organisateur_nom || '—')} ${orgBadgeHTML(d)}</h3><p class="small">${escapeHTML(d.statut || 'en_attente')}</p></div>`).join('') : '<p class="small">Aucune demande Concierge.</p>';
   document.getElementById('agentProposalsList').innerHTML = agentProposals.length ? agentProposals.map((p) => `<div class="event-card"><h3>${escapeHTML(p.nom_personne || '—')}</h3></div>`).join('') : '<p class="small">Aucune proposition.</p>';
 }
 
@@ -619,6 +673,7 @@ document.getElementById('btnUnlockDG')?.addEventListener('click', unlockDG);
 document.getElementById('dgPin')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlockDG(); });
 document.getElementById('btnRefreshAll')?.addEventListener('click', chargerTout);
 document.getElementById('btnLockDG')?.addEventListener('click', lockDG);
+document.getElementById('btnClearOrgFilter')?.addEventListener('click', () => { activeOrgFilter = null; renderEvents(); });
 document.getElementById('btnExportCsv')?.addEventListener('click', () => {
   if (!ALL_BILLETS.length) return;
   const rows = [['evenement_id', 'numero', 'nom', 'statut', 'scanne']].concat(ALL_BILLETS.map((b) => [b.evenement_id || '', b.numero || '', b.nom_invite || '', b.statut || '', estScanne(b) ? 'OUI' : 'NON']));
