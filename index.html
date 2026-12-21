@@ -87,7 +87,9 @@ main { max-width: 1240px; margin: 0 auto; padding: clamp(14px, 2.5vw, 26px) clam
 .dual-prive { background: linear-gradient(135deg, #FF9800, #EA580C); }
 .dual-card h2 { font-size: clamp(20px, 2.4vw, 25px); font-weight: 900; }
 .dual-card p { font-size: 14px; color: #F8FAFC; }
-.dual-btn { align-self: flex-start; background: var(--jaune); color: #0F172A; border: 0; padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 14px; cursor: pointer; }
+.dual-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dual-btn { background: var(--jaune); color: #0F172A; border: 0; padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.dual-link { background: rgba(255, 255, 255, 0.18); color: var(--blanc); border: 1px solid rgba(255, 255, 255, 0.35); padding: 9px 14px; border-radius: 999px; font-weight: 800; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; }
 
 .search-agenda-card { background: var(--blanc); border: 1.5px solid #BFDBFE; border-radius: 16px; padding: clamp(14px, 2vw, 20px); box-shadow: 0 6px 18px rgba(8, 50, 142, 0.06); }
 .search-input-wrap { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
@@ -226,14 +228,19 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
           <h2>Événement Public</h2>
           <p>Tout le monde peut créer un compte organisateur et solliciter l'organisation d'un événement public en remplissant les formalités.</p>
         </div>
-        <button type="button" class="dual-btn" id="btnOpenSolliciterPublic">Solliciter un événement public →</button>
+        <div class="dual-actions">
+          <button type="button" class="dual-btn" id="btnOpenSolliciterPublic">Solliciter un événement public →</button>
+        </div>
       </div>
       <div class="dual-card dual-prive">
         <div>
           <h2>Événement Privé</h2>
-          <p>Créez votre événement privé en commençant par le dépôt manuel (M-Pesa ou main propre) + capture pour validation DG.</p>
+          <p>Achetez votre pack d'invitations (paiement main en main + preuve DG), puis créez vos cartes nominatives avec QR code.</p>
         </div>
-        <button type="button" class="dual-btn" id="btnOpenCreationPrivee">Acheter invitations &amp; créer →</button>
+        <div class="dual-actions">
+          <button type="button" class="dual-btn" id="btnOpenAchatInvitations">🧾 Acheter des invitations →</button>
+          <a class="dual-link" href="creer-invitation.html">🎟️ Créer une invitation</a>
+        </div>
       </div>
     </div>
 
@@ -315,41 +322,42 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
     </div>
   </div>
 
-  <!-- COMPTE ORGANISATEUR (2 boutons uniquement ; le reste est déporté vers organisateur.html) -->
+  <!-- COMPTE ORGANISATEUR -->
   <div id="tab-organisateur" class="hidden">
     <div class="card" style="text-align:center;padding:28px 20px">
       <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
         <a class="btn btn-bleu btn-sm" style="text-decoration:none;padding:12px 20px;font-size:14px" href="organisateur.html">Ouvrir Espace Organisateur complet →</a>
+        <a class="btn btn-orange btn-sm" style="text-decoration:none;padding:12px 20px;font-size:14px" href="achat-invitations.html">🧾 Acheter invitations</a>
         <button type="button" class="btn btn-light btn-sm" style="padding:12px 20px;font-size:14px" data-back-home>← Retour à l'accueil</button>
       </div>
     </div>
   </div>
 
-  <!-- INVITATION PRIVÉE (accessible depuis l'Accueil) -->
+  <!-- INVITATION PRIVÉE (secours embarqué) -->
   <div id="tab-prive" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <span class="small"><b>Événement Privé :</b> 1) Dépôt manuel (M-Pesa / Main) + capture → 2) Validation DG → 3) Création.</span>
+      <span class="small"><b>Événement Privé :</b> utilisez <a href="achat-invitations.html">achat-invitations.html</a> pour les packs et <a href="creer-invitation.html">creer-invitation.html</a> pour les cartes.</span>
       <button type="button" class="btn btn-light btn-sm" data-back-home>← Retour à l'accueil</button>
     </div>
     <div class="grid">
       <div class="card">
-        <h2>🎉 Événement Privé — Achat &amp; Création</h2>
+        <h2>🎉 Événement Privé — Dépôt &amp; Aperçu</h2>
         <div class="step-box" id="priveAchatBox">
           <span class="step-pill">1. DÉPÔT MANUEL &amp; CAPTURE POUR VALIDATION DG</span>
           <label>Référence de l'événement</label><input id="eventIdPrive">
           <div class="row">
             <div><label>Nb invitations</label><input type="number" id="nbInv" value="200" min="1"></div>
-            <div><label>Date</label><input id="evDate" value="2026-12-20"></div>
+            <div><label>Date</label><input id="evDate" value="2026-12-26"></div>
           </div>
 
           <div class="sub-panel">
-            <b>Mode de dépôt (sans agrégateur)</b>
+            <b>Mode de dépôt (paiement main en main / manuel)</b>
             <div class="row">
               <div>
                 <label for="depotMode">Canal</label>
                 <select id="depotMode">
+                  <option value="main_propre">Main en main (reçu / capture)</option>
                   <option value="mpesa_manuel">M-Pesa manuel (capture + réf.)</option>
-                  <option value="main_propre">Main propre (reçu / capture)</option>
                 </select>
               </div>
               <div>
@@ -362,9 +370,9 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
             </div>
             <div class="row">
               <div><label for="depotMontant">Montant déposé</label><input type="number" id="depotMontant" value="50" min="1"></div>
-              <div><label for="depotReference">Référence / N° reçu</label><input id="depotReference" placeholder="Ex: MPESA-984321 ou RECU-012"></div>
+              <div><label for="depotReference">Référence / N° reçu</label><input id="depotReference" placeholder="Ex: MAIN-012 ou MPESA-984321"></div>
             </div>
-            <label for="depotCaptureInput">Capture du dépôt (M-Pesa ou reçu)</label>
+            <label for="depotCaptureInput">Capture du dépôt (reçu ou capture)</label>
             <input type="file" accept="image/*" id="depotCaptureInput">
             <img id="depotCapturePreview" class="proof-preview" alt="Aperçu capture dépôt">
             <button type="button" class="btn btn-bleu" id="btnEnvoyerPreuveDG">📤 Envoyer la capture au DG pour validation</button>
@@ -401,38 +409,7 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
 
         <hr>
         <span class="step-pill" style="background:var(--bleu-royal)">2. CRÉER &amp; PARTAGER L'INVITATION</span>
-        <label>Destinataire</label>
-        <div id="recipientScopeChips">
-          <button type="button" class="chip active" data-scope="personne">Une personne</button>
-          <button type="button" class="chip" data-scope="famille">Une famille</button>
-        </div>
-        <label>Type d'événement</label>
-        <div id="priveTypeChips">
-          <button type="button" class="chip active" data-type="Mariage">Mariage</button>
-          <button type="button" class="chip" data-type="Anniversaire">Anniversaire</button>
-          <button type="button" class="chip" data-type="Conférence privée">Conférence</button>
-        </div>
-        <label>Nom événement</label><input id="evName" value="Mariage de Sarah &amp; Kevin">
-        <div class="row">
-          <div><label id="labelGuestName">Invité (1 personne)</label><input id="guestName" value="Chère Aline"></div>
-          <div><label>Téléphone WhatsApp</label><input id="guestPhone"></div>
-        </div>
-        <label>📸 Photo invité (facultatif)</label><input type="file" accept="image/*" id="inputGuestPhoto">
-        <div class="row">
-          <div><label>Heure</label><input id="evTime" value="17h00"></div>
-          <div><label>Lieu</label><input id="evPlace" value="Salle Le Prestige, Gombe, Kinshasa"></div>
-        </div>
-        <label>Photo de fond</label>
-        <div id="priveBgChips">
-          <button type="button" class="chip active" data-bg="mariage">Ambiance Privée</button>
-          <button type="button" class="chip" data-bg="concert">Ambiance Scène</button>
-        </div>
-        <label>Uploader photo de fond</label><input type="file" accept="image/*" id="inputBgPhoto">
-        <label>Texte généré</label><textarea id="invText"></textarea>
-        <button type="button" class="btn btn-light" id="btnRegenText">↻ Régénérer le texte</button>
-        <button type="button" class="btn btn-bleu" id="btnCreerBillet">💾 Créer le billet</button>
-        <button type="button" class="btn btn-green" id="btnSendWa">📤 Partager sur WhatsApp</button>
-        <div id="billetMsg"></div>
+        <a class="btn btn-orange" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center" href="creer-invitation.html">🎟️ Ouvrir le studio complet de création d'invitation</a>
       </div>
 
       <div class="card">
@@ -470,7 +447,7 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
     </div>
   </div>
 
-  <!-- PUBLIC (accessible depuis l'Accueil) -->
+  <!-- PUBLIC -->
   <div id="tab-public" class="hidden">
     <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <span class="small">Achat de billet public.</span>
@@ -594,6 +571,7 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
 <script type="module">
 const STORAGE_ORG_KEY = 'kongoticket_organizer_account_v1';
 const STORAGE_NEXT_ACTION_KEY = 'kongoticket_after_org_auth_v1';
+const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
 const EVENEMENTS_DU_MOMENT_DEFAUT = [
   { id: 'demo-pub-1', nom: 'Concert Fally Ipupa — Kinshasa', organisateur: 'Fally Ipupa', artiste: 'Fally Ipupa', categorie: 'Concert', intitule: 'Divertissement', date: '2026-12-27', lieu: 'Stade des Martyrs', prixStandard: 20000, qteStandard: 300, prixVip: 50000, qteVip: 50, isDemo: true },
   { id: 'demo-pub-2', nom: 'Match Gala — AS Vita Club vs Sélection', organisateur: 'AS Vita Club', artiste: 'Vita', categorie: 'Match', intitule: 'Championnat', date: '2027-01-10', lieu: 'Stade Tata Raphaël, Kinshasa', prixStandard: 15000, qteStandard: 200, prixVip: 35000, qteVip: 40, isDemo: true }
@@ -642,13 +620,17 @@ function aCompteOrganisateurValide() {
   return Boolean(acc && (acc.id || acc.orgId || acc.gmail || acc.phone) && acc.fullName);
 }
 
-function exigerCompteOrganisateur(cibleTab) {
+function exigerCompteOrganisateur(cible) {
   if (aCompteOrganisateurValide()) {
-    showTab(cibleTab);
+    if (cible === 'achat-invitations') {
+      window.location.href = 'achat-invitations.html';
+      return true;
+    }
+    showTab(cible);
     return true;
   }
   try {
-    localStorage.setItem(STORAGE_NEXT_ACTION_KEY, JSON.stringify({ tab: cibleTab, savedAt: Date.now() }));
+    localStorage.setItem(STORAGE_NEXT_ACTION_KEY, JSON.stringify({ tab: cible, savedAt: Date.now() }));
   } catch (_) {}
   const notice = document.getElementById('installNotice');
   if (notice) {
@@ -657,9 +639,17 @@ function exigerCompteOrganisateur(cibleTab) {
     notice.textContent = '🔒 Créez d’abord votre compte organisateur pour relier vos événements. Redirection...';
   }
   setTimeout(() => {
-    window.location.href = `organisateur.html?next=${encodeURIComponent(cibleTab)}`;
+    window.location.href = `organisateur.html?next=${encodeURIComponent(cible)}`;
   }, 450);
   return false;
+}
+
+function sauvegarderPreuveLocale(row) {
+  try {
+    const list = JSON.parse(localStorage.getItem(STORAGE_PREUVES_LOCAL) || '[]');
+    list.unshift(row);
+    localStorage.setItem(STORAGE_PREUVES_LOCAL, JSON.stringify(list.slice(0, 50)));
+  } catch (_) {}
 }
 
 async function compresserCapture(file) {
@@ -722,6 +712,7 @@ async function envoyerPreuveDepotDG() {
         evenement_id: evenementId,
         organisateur_id: identite.organisateur_id,
         organisateur_nom: payload.organisateurNom,
+        organisateur_tel: identite.organisateur_tel,
         organisateur_gmail: identite.organisateur_gmail,
         mode_depot: modeDepot,
         devise, montant_declare: montantDeclare, reference_depot: referenceDepot || null,
@@ -730,12 +721,36 @@ async function envoyerPreuveDepotDG() {
       if (error) throw error;
       saved = data;
     } else {
-      saved = { id: 'LOCAL-' + Date.now() };
+      saved = {
+        id: 'LOCAL-' + Date.now(),
+        evenement_id: evenementId,
+        organisateur_id: identite.organisateur_id,
+        organisateur_nom: payload.organisateurNom,
+        organisateur_tel: identite.organisateur_tel,
+        organisateur_gmail: identite.organisateur_gmail,
+        mode_depot: modeDepot,
+        devise, montant_declare: montantDeclare, reference_depot: referenceDepot || null,
+        nb_invitations: nbInvitations, capture_data_url: depotCaptureDataUrl || null,
+        statut: 'en_attente_validation_dg', soumis_a: new Date().toISOString()
+      };
+      sauvegarderPreuveLocale(saved);
     }
 
     msgEl.innerHTML = `<div class="status status-ok">✅ Preuve envoyée au DG (Réf: ${escapeHTML(saved.id)}). Liée au compte ${escapeHTML(identite.organisateur_nom || '')}.</div>`;
   } catch (err) {
-    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err?.message || 'Erreur lors de l’envoi.')}</div>`;
+    const fallbackRow = {
+      id: 'LOCAL-' + Date.now(),
+      evenement_id: evenementId,
+      organisateur_id: identite.organisateur_id,
+      organisateur_nom: identite.organisateur_nom || 'Organisateur Privé',
+      organisateur_tel: identite.organisateur_tel,
+      organisateur_gmail: identite.organisateur_gmail,
+      mode_depot: modeDepot, devise, montant_declare: montantDeclare, reference_depot: referenceDepot || null,
+      nb_invitations: nbInvitations, capture_data_url: depotCaptureDataUrl || null,
+      statut: 'en_attente_validation_dg', soumis_a: new Date().toISOString()
+    };
+    sauvegarderPreuveLocale(fallbackRow);
+    msgEl.innerHTML = `<div class="status status-warn">⚠️ Enregistré en secours local (Réf: ${escapeHTML(fallbackRow.id)}). ${escapeHTML(err?.message || '')}</div>`;
   }
 }
 
@@ -946,7 +961,7 @@ function bindEvents() {
   document.querySelectorAll('[data-back-home]').forEach((b) => b.addEventListener('click', () => showTab('accueil')));
   document.getElementById('btnHeroExplore')?.addEventListener('click', () => showTab('accueil'));
   document.getElementById('btnOpenSolliciterPublic')?.addEventListener('click', () => exigerCompteOrganisateur('solliciter-public'));
-  document.getElementById('btnOpenCreationPrivee')?.addEventListener('click', () => exigerCompteOrganisateur('prive'));
+  document.getElementById('btnOpenAchatInvitations')?.addEventListener('click', () => exigerCompteOrganisateur('achat-invitations'));
   document.getElementById('formSolliciterPublic')?.addEventListener('submit', soumettreSollicitationPublic);
   document.getElementById('agendaSearchInput')?.addEventListener('input', () => { clearTimeout(searchDebounceTimer); searchDebounceTimer = setTimeout(renderUpcomingSingleColumn, 200); });
   document.getElementById('btnClearSearch')?.addEventListener('click', () => {
@@ -963,7 +978,6 @@ function bindEvents() {
   document.getElementById('btnRefreshUpcoming')?.addEventListener('click', chargerEvenementsPublicsSupabase);
   ['pubEventId', 'pubName', 'pubDate', 'pubPlace', 'stdPrice', 'vipPrice', 'payCategorie', 'payNomClient'].forEach((id) => document.getElementById(id)?.addEventListener('input', updatePublic));
 
-  // Dépôt manuel & capture
   document.getElementById('depotCaptureInput')?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     const img = document.getElementById('depotCapturePreview');
@@ -977,12 +991,11 @@ function bindEvents() {
   document.getElementById('agents')?.addEventListener('change', (e) => document.getElementById('agentsPayePanel')?.classList.toggle('hidden', !e.target.checked));
   document.getElementById('nbAgents')?.addEventListener('input', (e) => { document.getElementById('agentsCostLabel').textContent = `${Math.max(1, Number(e.target.value || 1)) * 30}$`; });
 
-  document.getElementById('btnExportInvPNG')?.addEventListener('click', async () => { if (typeof telechargerBilletPNG === 'function') await telechargerBilletPNG({ numero: document.getElementById('pCode').textContent, signature: dernierBillet?.signature || '', nomInvite: document.getElementById('guestName').value, evenementNom: document.getElementById('evName').value, dateEvenement: document.getElementById('evDate').value, lieuEvenement: document.getElementById('evPlace').value, mode: 'prive' }); });
-  document.getElementById('btnExportInvPDF')?.addEventListener('click', async () => { if (typeof telechargerBilletPDF === 'function') await telechargerBilletPDF({ numero: document.getElementById('pCode').textContent, signature: dernierBillet?.signature || '', nomInvite: document.getElementById('guestName').value, evenementNom: document.getElementById('evName').value, dateEvenement: document.getElementById('evDate').value, lieuEvenement: document.getElementById('evPlace').value, mode: 'prive' }); });
+  document.getElementById('btnExportInvPNG')?.addEventListener('click', async () => { if (typeof telechargerBilletPNG === 'function') await telechargerBilletPNG({ numero: document.getElementById('pCode').textContent, signature: dernierBillet?.signature || '', nomInvite: document.getElementById('guestName')?.value || '', evenementNom: document.getElementById('evName')?.textContent || '', dateEvenement: document.getElementById('evDate').value, lieuEvenement: document.getElementById('evPlace')?.textContent || '', mode: 'prive' }); });
+  document.getElementById('btnExportInvPDF')?.addEventListener('click', async () => { if (typeof telechargerBilletPDF === 'function') await telechargerBilletPDF({ numero: document.getElementById('pCode').textContent, signature: dernierBillet?.signature || '', nomInvite: document.getElementById('guestName')?.value || '', evenementNom: document.getElementById('evName')?.textContent || '', dateEvenement: document.getElementById('evDate').value, lieuEvenement: document.getElementById('evPlace')?.textContent || '', mode: 'prive' }); });
   document.getElementById('btnSaveFullTicket')?.addEventListener('click', async () => { if (typeof telechargerBilletPNG === 'function') await telechargerBilletPNG({ numero: document.getElementById('pPubCode').textContent, signature: document.getElementById('pPubSign').textContent.replace(/^Signature\s+/i, ''), nomInvite: document.getElementById('payNomClient').value, evenementNom: document.getElementById('pubName').value, dateEvenement: document.getElementById('pubDate').value, lieuEvenement: document.getElementById('pubPlace').value, typeBillet: document.getElementById('payCategorie').value.toUpperCase(), mode: 'public' }); });
   document.getElementById('btnSaveFullTicketPDF')?.addEventListener('click', async () => { if (typeof telechargerBilletPDF === 'function') await telechargerBilletPDF({ numero: document.getElementById('pPubCode').textContent, signature: document.getElementById('pPubSign').textContent.replace(/^Signature\s+/i, ''), nomInvite: document.getElementById('payNomClient').value, evenementNom: document.getElementById('pubName').value, dateEvenement: document.getElementById('pubDate').value, lieuEvenement: document.getElementById('pubPlace').value, typeBillet: document.getElementById('payCategorie').value.toUpperCase(), mode: 'public' }); });
 
-  // Scanner Agent + Caméra
   document.getElementById('btnLoginAgent')?.addEventListener('click', loginAgent);
   document.getElementById('btnDownloadList')?.addEventListener('click', downloadList);
   document.getElementById('btnStartCamera')?.addEventListener('click', async () => {
@@ -1006,10 +1019,9 @@ publicEventsCache = EVENEMENTS_DU_MOMENT_DEFAUT.filter((ev) => estNonPasse(ev.da
 updatePublic();
 renderUpcomingSingleColumn();
 
-// Retour automatique depuis organisateur.html (#tab=solliciter-public ou #tab=prive)
-const hashMatch = location.hash.match(/^#tab=(solliciter-public|prive)$/);
-if (hashMatch && aCompteOrganisateurValide()) {
-  showTab(hashMatch[1]);
+const hashMatch = location.hash.match(/^#tab=(solliciter-public|prive|public)$/);
+if (hashMatch) {
+  if (hashMatch[1] === 'public' || aCompteOrganisateurValide()) showTab(hashMatch[1]);
 }
 
 const estContexteSecurise = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
