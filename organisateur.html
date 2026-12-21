@@ -37,7 +37,7 @@ body {
 }
 body.is-logged-in { background: var(--fond-app); }
 
-/* ÉCRAN AUTH — FIDÈLE À LA CAPTURE */
+/* ÉCRAN AUTH */
 .auth-screen {
   min-height: 100dvh;
   max-width: 480px;
@@ -196,7 +196,6 @@ body.is-logged-in { background: var(--fond-app); }
   gap: 6px;
 }
 
-/* Modal / panneau création de compte (uniquement au clic sur "Créer un nouveau compte") */
 .register-sheet {
   background: var(--blanc);
   border: 1px solid var(--bordure-claire);
@@ -315,7 +314,7 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
 </head>
 <body>
 
-<!-- ÉCRAN DE CONNEXION (REPÈRES VISUELS IDENTIQUES À LA CAPTURE) -->
+<!-- ÉCRAN DE CONNEXION -->
 <section id="authSection" class="auth-screen">
   <div class="auth-top">
     <a href="index.html" class="back-arrow" id="authBackLink" aria-label="Retour">←</a>
@@ -332,6 +331,8 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
           <div class="auth-logo-badge">KT</div>
         </div>
       </div>
+
+      <div id="nextActionNotice" class="auth-feedback fb-warn hidden" style="margin-bottom:14px"></div>
 
       <form id="formLogin">
         <input id="loginIdentifier" class="auth-input" type="text" autocomplete="username" placeholder="Numéro mobile ou e-mail" required>
@@ -374,7 +375,7 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
   </div>
 </section>
 
-<!-- PROFIL COMPLET (TOUTES LES INFOS RATTACHÉES AU COMPTE APRÈS CONNEXION) -->
+<!-- PROFIL COMPLET -->
 <div id="profileShell" class="hidden">
   <header class="app-header">
     <div class="header-inner">
@@ -383,7 +384,9 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
         <div style="font-size:13px;color:#E2E8F0">Suivi, preuves DG &amp; notifications — Kongo-Ticket</div>
       </div>
       <div class="header-links">
-        <a class="nav-link" href="index.html">← Billetterie / Scanner</a>
+        <a class="nav-link" href="index.html#tab=solliciter-public">📢 Solliciter Public</a>
+        <a class="nav-link" href="index.html#tab=prive">🎉 Créer Privé</a>
+        <a class="nav-link" href="index.html">← Billetterie</a>
         <a class="nav-link orange" href="dg.html">Espace DG</a>
       </div>
     </div>
@@ -451,6 +454,8 @@ const DG_WA = '243825888889';
 const STORAGE_ORG_ACCOUNT = 'kongoticket_organizer_account_v1';
 const STORAGE_ORG_ACCOUNTS = 'kongoticket_organizer_accounts_v1';
 const STORAGE_ORG_SESSION = 'kongoticket_organizer_session_v1';
+const STORAGE_NEXT_ACTION_KEY = 'kongoticket_after_org_auth_v1';
+const ALLOWED_NEXT_TABS = new Set(['solliciter-public', 'prive']);
 
 let supabase = null;
 let listerScansEnAttente = null;
@@ -467,6 +472,24 @@ const formatDateFR = (iso) => { const d = new Date(iso); return Number.isNaN(d.g
 async function hashMotDePasse(pwd) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pwd)));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function getNextTab() {
+  const fromUrl = new URLSearchParams(location.search).get('next');
+  if (fromUrl && ALLOWED_NEXT_TABS.has(fromUrl)) return fromUrl;
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_NEXT_ACTION_KEY) || 'null');
+    if (saved && ALLOWED_NEXT_TABS.has(saved.tab)) return saved.tab;
+  } catch (_) {}
+  return '';
+}
+
+function redirectIfNeeded() {
+  const nextTab = getNextTab();
+  if (!nextTab) return false;
+  try { localStorage.removeItem(STORAGE_NEXT_ACTION_KEY); } catch (_) {}
+  window.location.href = `index.html#tab=${encodeURIComponent(nextTab)}`;
+  return true;
 }
 
 function setFeedback(id, type, text) {
@@ -506,6 +529,8 @@ function renderSavedEventChips(account, activeId = '') {
 function ouvrirProfil(account) {
   localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(account));
   localStorage.setItem(STORAGE_ORG_SESSION, JSON.stringify({ gmail: account.gmail, connectedAt: new Date().toISOString() }));
+  if (redirectIfNeeded()) return;
+
   document.body.classList.add('is-logged-in');
   document.getElementById('authSection').classList.add('hidden');
   document.getElementById('profileShell').classList.remove('hidden');
@@ -553,11 +578,21 @@ async function inscrireOrganisateur(e) {
   const eventType = document.getElementById('regEventType').value;
   if (!/^[A-Za-z0-9]{4,8}$/.test(password)) { setFeedback('registerMsg', 'err', '4 à 8 lettres ou chiffres requis.'); return; }
   const passwordHash = await hashMotDePasse(password);
-  const account = { fullName, phone, gmail, passwordHash, eventType, eventIds: [], createdAt: new Date().toISOString() };
+  const orgId = `ORG-${Date.now()}`;
+  const account = { id: orgId, orgId, fullName, phone, gmail, passwordHash, eventType, eventIds: [], createdAt: new Date().toISOString() };
   const accounts = lireComptes().filter((x) => x.gmail.toLowerCase() !== gmail && x.phone !== phone);
   accounts.push(account);
   sauvegarderComptes(accounts);
-  if (supabase) { try { await supabase.from('organisateurs').insert([{ nom_complet: fullName, telephone: phone, gmail, type_evenement: eventType }]); } catch (_) {} }
+  if (supabase) {
+    try {
+      const { data } = await supabase.from('organisateurs').insert([{ nom_complet: fullName, telephone: phone, gmail, type_evenement: eventType }]).select().maybeSingle();
+      if (data?.id) {
+        account.id = data.id;
+        account.orgId = data.id;
+        sauvegarderComptes(accounts.map((x) => (x.gmail === gmail ? account : x)));
+      }
+    } catch (_) {}
+  }
   ouvrirProfil(account);
 }
 
@@ -574,7 +609,9 @@ async function connecterOrganisateur(e) {
     return matchId && matchPwd;
   });
   if (!found) { setFeedback('loginMsg', 'err', 'Identifiants ou mot de passe incorrects.'); return; }
-  if (!found.passwordHash) { found.passwordHash = pwdHash; delete found.password; sauvegarderComptes(accounts.map((x) => (x.gmail === found.gmail ? found : x))); }
+  if (!found.id) found.id = found.orgId || found.gmail || found.phone;
+  if (!found.passwordHash) { found.passwordHash = pwdHash; delete found.password; }
+  sauvegarderComptes(accounts.map((x) => (x.gmail === found.gmail ? found : x)));
   document.getElementById('loginMsg').classList.add('hidden');
   ouvrirProfil(found);
   if (document.getElementById('eventIdInput').value.trim()) chargerSuivi();
@@ -687,10 +724,25 @@ document.getElementById('authLangSelect')?.addEventListener('change', (e) => {
   try { const sbMod = await import('./supabase.js'); supabase = sbMod.supabase ?? supabase; } catch (_) {}
   try { const payMod = await import('./paiements.js'); if (typeof payMod.calculerSequestre === 'function') calculerSequestre = payMod.calculerSequestre; } catch (_) {}
   try { const dbMod = await import('./offline-db.js'); listerScansEnAttente = dbMod.listerScansEnAttente ?? null; } catch (_) {}
+
+  const nextTab = getNextTab();
+  if (nextTab) {
+    const notice = document.getElementById('nextActionNotice');
+    if (notice) {
+      notice.classList.remove('hidden');
+      notice.textContent = nextTab === 'prive'
+        ? 'Connectez-vous ou créez votre compte pour créer un événement privé.'
+        : 'Connectez-vous ou créez votre compte pour solliciter un événement public.';
+    }
+  }
+
   const initialEvent = new URLSearchParams(location.search).get('event');
   if (initialEvent) document.getElementById('eventIdInput').value = initialEvent;
   const acc = lireCompteActif(), sess = lireSession();
-  if (acc && sess && sess.gmail === acc.gmail) { ouvrirProfil(acc); if (initialEvent || acc.lastEventId) await chargerSuivi(); }
+  if (acc && sess && sess.gmail === acc.gmail) {
+    ouvrirProfil(acc);
+    if (!nextTab && (initialEvent || acc.lastEventId)) await chargerSuivi();
+  }
 })();
 </script>
 </body>
