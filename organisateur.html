@@ -290,10 +290,10 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
         <div style="font-size:13px;color:#E2E8F0">Centralisation de vos événements, preuves DG, ventes &amp; scans</div>
       </div>
       <div class="header-links">
+        <a class="nav-link" href="achat-invitations.html">🧾 Acheter invitations</a>
+        <a class="nav-link orange" href="creer-invitation.html">🎟️ Créer invitation</a>
         <a class="nav-link" href="index.html#tab=solliciter-public">📢 Solliciter Public</a>
-        <a class="nav-link orange" href="index.html#tab=prive">🎉 Créer Privé</a>
         <a class="nav-link" href="index.html">← Billetterie</a>
-        <a class="nav-link" href="dg.html">Espace DG</a>
       </div>
     </div>
   </header>
@@ -390,8 +390,16 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
     <!-- ONGLET 3 : MES PREUVES DG -->
     <div id="pro-proofs" class="hidden">
       <div class="card">
-        <h2>🧾 Mes preuves de dépôt (M-Pesa manuel / Main propre)</h2>
-        <p class="small">Suivez l'état de validation de vos dépôts par la Direction Générale.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <h2>🧾 Mes preuves de dépôt (Main en main / M-Pesa manuel)</h2>
+            <p class="small">Suivez l'état de validation de vos dépôts par la Direction Générale.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-orange btn-sm" href="achat-invitations.html">+ Acheter un pack</a>
+            <a class="btn btn-bleu btn-sm" href="creer-invitation.html">🎟️ Créer une invitation</a>
+          </div>
+        </div>
         <div class="activity-list" id="myProofsList"><p class="small">Chargement...</p></div>
       </div>
     </div>
@@ -404,6 +412,7 @@ const STORAGE_ORG_ACCOUNT = 'kongoticket_organizer_account_v1';
 const STORAGE_ORG_ACCOUNTS = 'kongoticket_organizer_accounts_v1';
 const STORAGE_ORG_SESSION = 'kongoticket_organizer_session_v1';
 const STORAGE_NEXT_ACTION_KEY = 'kongoticket_after_org_auth_v1';
+const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
 const ALLOWED_NEXT_TABS = new Set(['solliciter-public', 'prive']);
 
 let supabase = null;
@@ -420,6 +429,13 @@ let MY_EVENTS = [], MY_PROOFS = [], MY_TICKETS = [], MY_PAYMENTS = [];
 const escapeHTML = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const formatDateFR = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? String(iso || '') : d.toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 const normalizePhone = (raw) => String(raw || '').replace(/\D/g, '').replace(/^0/, '243');
+
+function lirePreuvesLocales() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_PREUVES_LOCAL) || '[]');
+    return Array.isArray(raw) ? raw.map((x) => ({ ...x, _local: true })) : [];
+  } catch (_) { return []; }
+}
 
 async function hashMotDePasse(pwd) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pwd)));
@@ -657,7 +673,19 @@ async function rattacherAnciensDossiers() {
 async function chargerPortefeuilleOrganisateur() {
   const acc = lireCompteActif();
   if (!acc) return;
-  if (!supabase) { setMsg('warn', '⚠️ Mode local : aucune base Supabase connectée.'); return; }
+
+  const localProofs = lirePreuvesLocales().filter((r) => matchesAccount(r, acc));
+
+  if (!supabase) {
+    MY_PROOFS = localProofs;
+    const proofsVal = MY_PROOFS.filter((p) => String(p.statut || '').toLowerCase().includes('valid')).length;
+    document.getElementById('kpiProofsCount').textContent = String(MY_PROOFS.length);
+    document.getElementById('kpiProofsSub').textContent = `${proofsVal} validée(s)`;
+    renderMyProofs();
+    renderPortfolioTimeline();
+    setMsg('warn', '⚠️ Mode local : aucune base Supabase connectée.');
+    return;
+  }
 
   try {
     const [eventsRes, proofsRes] = await Promise.all([
@@ -666,7 +694,7 @@ async function chargerPortefeuilleOrganisateur() {
     ]);
 
     MY_EVENTS = (eventsRes.data || []).filter((r) => matchesAccount(r, acc));
-    MY_PROOFS = (proofsRes.data || []).filter((r) => matchesAccount(r, acc));
+    MY_PROOFS = [...(proofsRes.data || []).filter((r) => matchesAccount(r, acc)), ...localProofs];
 
     const eventIds = MY_EVENTS.map((e) => e.id).filter(Boolean);
     if (eventIds.length) {
@@ -765,11 +793,12 @@ function renderMyProofs() {
   el.innerHTML = MY_PROOFS.map((p) => {
     const st = String(p.statut || 'en_attente_validation_dg').toLowerCase();
     const badge = st.includes('valid') ? 'badge-ok' : st.includes('rejet') ? 'badge-err' : 'badge-warn';
+    const localBadge = p._local ? ' <span class="badge badge-info">LOCAL</span>' : '';
     const tone = st.includes('valid') ? 'green' : st.includes('rejet') ? 'red' : 'orange';
     return `
       <div class="activity-item ${tone}">
         <div>
-          <div class="activity-title">${escapeHTML(p.mode_depot === 'main_propre' ? 'Dépôt Main propre' : 'Dépôt M-Pesa manuel')} — ${escapeHTML(p.montant_declare)} ${escapeHTML(p.devise || 'USD')} <span class="badge ${badge}">${escapeHTML(p.statut || 'en_attente')}</span></div>
+          <div class="activity-title">${escapeHTML(p.mode_depot === 'main_propre' ? 'Dépôt Main en main' : 'Dépôt M-Pesa manuel')} — ${escapeHTML(p.montant_declare)} ${escapeHTML(p.devise || 'USD')} <span class="badge ${badge}">${escapeHTML(p.statut || 'en_attente')}</span>${localBadge}</div>
           <div class="activity-meta">Réf : ${escapeHTML(p.reference_depot || '—')} • ${escapeHTML(p.nb_invitations || 0)} invitations • ${escapeHTML(formatDateFR(p.soumis_a || p.created_at || ''))}</div>
           ${p.dg_note ? `<div class="activity-meta">Note DG : ${escapeHTML(p.dg_note)}</div>` : ''}
         </div>
