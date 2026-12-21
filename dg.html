@@ -58,6 +58,7 @@ textarea { min-height: 84px; resize: vertical; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
 
 .btn { width: 100%; border: 0; padding: 12px 14px; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 10px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
 .btn-inline { width: auto; margin-top: 0; padding: 9px 14px; font-size: 13px; }
 @media (max-width: 480px) { .toolbar .btn-inline { flex: 1 1 calc(50% - 8px); } }
 
@@ -136,6 +137,9 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
         <button type="button" class="btn btn-grey btn-inline" id="btnRefreshAll">↻ Actualiser tout</button>
         <button type="button" class="btn btn-grey btn-inline" id="btnLockDG">🔒 Verrouiller</button>
         <button type="button" class="btn btn-grey btn-inline" id="btnExportCsv">⬇️ Export CSV</button>
+        <a href="achat-invitations.html" class="btn btn-grey btn-inline">🧾 Achat invitations</a>
+        <a href="creer-invitation.html" class="btn btn-grey btn-inline">🎟️ Créer invitation</a>
+        <a href="organisateur.html" class="btn btn-grey btn-inline">👤 Profil org</a>
         <a href="index.html" class="btn btn-grey btn-inline">← Retour accueil</a>
       </div>
     </div>
@@ -153,7 +157,7 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
       <div class="card" style="margin:0"><div class="small">Événements</div><div class="big" id="statEvents">—</div><div class="small" id="statEventsDetail">—</div></div>
       <div class="card" style="margin:0"><div class="small">Billets / Invitations</div><div class="big" id="statBillets">—</div><div class="small" id="statBilletsDetail">—</div></div>
       <div class="card" style="margin:0"><div class="small">En séquestre</div><div class="big" id="statSequestre">—</div><div class="small">30% avant / 70% après</div></div>
-      <div class="card" style="margin:0"><div class="small">Preuves dépôt en attente</div><div class="big" id="statPreuves">0</div><div class="small">M-Pesa manuel / Main propre</div></div>
+      <div class="card" style="margin:0"><div class="small">Preuves dépôt en attente</div><div class="big" id="statPreuves">0</div><div class="small">Main propre / M-Pesa manuel</div></div>
     </div>
 
     <div class="tabs" id="dgTabs" style="margin-top:16px">
@@ -178,7 +182,7 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
     <div id="dg-preuves" class="hidden">
       <div class="card">
         <h2>🧾 Preuves de dépôt — Achats d'invitations privées</h2>
-        <p class="small" style="margin-top:4px">Vérifiez la capture M-Pesa ou le reçu main propre avant de valider et créditer l'événement.</p>
+        <p class="small" style="margin-top:4px">Vérifiez le reçu main en main ou la capture avant de valider et créditer l'événement.</p>
         <div id="preuvesDepotList" style="margin-top:12px"><p class="small">Chargement...</p></div>
       </div>
     </div>
@@ -304,7 +308,7 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
         <label for="newNom">Nom événement</label>
         <input id="newNom" placeholder="Ex : Mariage de Sarah & Kevin / Concert Live">
         <div class="row">
-          <div><label for="newDate">Date</label><input id="newDate" value="2026-12-20"></div>
+          <div><label for="newDate">Date</label><input id="newDate" value="2026-12-26"></div>
           <div><label for="newLieu">Lieu</label><input id="newLieu" value="Gombe, Kinshasa"></div>
         </div>
         <label for="newOrgNom">Organisateur — Nom</label><input id="newOrgNom">
@@ -323,6 +327,7 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
 <script type="module">
 const DG_PIN_DEMO = '7890';
 const DG_TEL_1 = '0825888889';
+const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
 
 let supabase = null;
 let verser30Avant = async () => ({ avant30: 0, apres70: 0 });
@@ -342,6 +347,18 @@ const escapeHTML = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</
 const setBanner = (type, text) => { const el = document.getElementById('dgActionBanner'); if (el) { el.className = `status ${type}`; el.textContent = text; } };
 const estScanne = (b) => Boolean(b.statut === 'scanne' || b.scanne_a);
 const csvEscape = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+
+function lirePreuvesLocales() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_PREUVES_LOCAL) || '[]');
+    return Array.isArray(raw) ? raw.map((x) => ({ ...x, _local: true })) : [];
+  } catch (_) { return []; }
+}
+
+function majPreuveLocale(id, patch) {
+  const list = lirePreuvesLocales().map((p) => (p.id === id ? { ...p, ...patch } : p));
+  localStorage.setItem(STORAGE_PREUVES_LOCAL, JSON.stringify(list));
+}
 
 function getOrgKey(row) {
   return String(row?.organisateur_id || row?.organisateur_gmail || row?.organisateur_tel || row?.organisateur_nom || '').trim();
@@ -422,8 +439,13 @@ function showDGTab(id) {
 
 async function chargerTout() {
   const st = document.getElementById('supabaseStatus');
+  const preuvesLocales = lirePreuvesLocales();
+
   if (!supabase) {
-    st.textContent = '⚠️ Mode local / démo actif';
+    ALL_PREUVES = preuvesLocales;
+    const enAttenteLoc = ALL_PREUVES.filter((p) => p.statut === 'en_attente_validation_dg').length;
+    document.getElementById('statPreuves').textContent = String(enAttenteLoc);
+    st.textContent = `⚠️ Mode local / démo actif • ${enAttenteLoc} preuve(s) locale(s) en attente`;
     renderValidation(); renderPreuvesDepot(); renderEvents(); renderPaiements(); renderConcierge([], []); renderAgentsDGSection();
     return;
   }
@@ -431,7 +453,9 @@ async function chargerTout() {
     ALL_EVENTS = await safeSelect('evenements', (q) => q.order('created_at', { ascending: false }).limit(100));
     ALL_BILLETS = await safeSelect('billets', (q) => q.limit(1000));
     ALL_PAIEMENTS = await safeSelect('paiements', (q) => q.order('paye_a', { ascending: false }).limit(50));
-    ALL_PREUVES = await safeSelect('achats_invitations_preuves', (q) => q.order('soumis_a', { ascending: false }).limit(50));
+    const preuvesRemote = await safeSelect('achats_invitations_preuves', (q) => q.order('soumis_a', { ascending: false }).limit(50));
+    ALL_PREUVES = [...preuvesRemote, ...preuvesLocales];
+
     const conciergeA = await safeSelect('demandes_concierge', (q) => q.limit(50));
     const conciergeB = await safeSelect('demandes_concierge_dg', (q) => q.limit(50));
     const agentProposals = await safeSelect('propositions_agents_dg', (q) => q.limit(50));
@@ -475,18 +499,33 @@ function renderPreuvesDepot() {
       : p.statut === 'rejete'
       ? '<span class="badge badge-err">❌ REJETÉ</span>'
       : '<span class="badge badge-warn">⏳ EN ATTENTE DG</span>';
+    const localBadge = p._local ? '<span class="badge badge-org">LOCAL</span>' : '';
     const imgSrc = p.capture_data_url || p.capture_url || '';
     const orgKey = getOrgKey(p);
+    const estDejaTraite = p.statut === 'valide' || p.statut === 'rejete';
+
     return `
       <div class="event-card">
-        <h3>${escapeHTML(p.organisateur_nom || 'Organisateur')} ${badge} ${orgBadgeHTML(p)}</h3>
-        <p class="small">Mode : <b>${escapeHTML(p.mode_depot === 'main_propre' ? 'Main propre' : 'M-Pesa manuel')}</b> • Montant : <b>${escapeHTML(p.montant_declare)} ${escapeHTML(p.devise || 'USD')}</b> • Réf : <b>${escapeHTML(p.reference_depot || '—')}</b></p>
-        <p class="small">Pack : ${escapeHTML(p.pack_nom || '')} (${escapeHTML(p.nb_invitations)} inv.) • Événement : ${escapeHTML(p.evenement_id || 'Non lié')}</p>
+        <h3>${escapeHTML(p.organisateur_nom || 'Organisateur')} ${badge} ${localBadge} ${orgBadgeHTML(p)}</h3>
+        <p class="small">
+          Mode : <b>${escapeHTML(p.mode_depot === 'main_propre' ? 'Main en main' : 'M-Pesa manuel')}</b>
+          • Montant : <b>${escapeHTML(p.montant_declare)} ${escapeHTML(p.devise || 'USD')}</b>
+          • Réf : <b>${escapeHTML(p.reference_depot || '—')}</b>
+        </p>
+        <p class="small">
+          Pack : <b>${escapeHTML(p.pack_nom || '')}</b> (${escapeHTML(p.nb_invitations)} inv.)
+          • Événement : <b>${escapeHTML(p.evenement_id || 'Non lié')}</b>
+        </p>
+        <p class="small">
+          Contact : ${telLinkHTML(p.organisateur_tel, p.organisateur_tel)}
+          ${p.organisateur_gmail ? ` • ${escapeHTML(p.organisateur_gmail)}` : ''}
+        </p>
+        ${p.note_organisateur ? `<p class="small" style="margin-top:4px">Note org : ${escapeHTML(p.note_organisateur)}</p>` : ''}
         ${imgSrc ? `<img class="proof-img" src="${escapeHTML(imgSrc)}" alt="Capture dépôt">` : '<p class="small">Aucune capture jointe.</p>'}
         ${p.dg_note ? `<p class="small" style="margin-top:6px">Note DG : ${escapeHTML(p.dg_note)}</p>` : ''}
         <div class="row">
-          <button type="button" class="btn btn-green" data-val-preuve="${escapeHTML(p.id)}">✅ Valider &amp; créditer</button>
-          <button type="button" class="btn btn-red" data-rej-preuve="${escapeHTML(p.id)}">❌ Rejeter</button>
+          <button type="button" class="btn btn-green" data-val-preuve="${escapeHTML(p.id)}" data-local="${p._local ? '1' : '0'}" ${estDejaTraite ? 'disabled' : ''}>✅ Valider &amp; créditer</button>
+          <button type="button" class="btn btn-red" data-rej-preuve="${escapeHTML(p.id)}" data-local="${p._local ? '1' : '0'}" ${estDejaTraite ? 'disabled' : ''}>❌ Rejeter</button>
         </div>
         ${orgKey ? `<button type="button" class="btn btn-grey" data-filter-org="${escapeHTML(orgKey)}" data-filter-label="${escapeHTML(p.organisateur_nom || orgKey)}">🔎 Filtrer par cet organisateur</button>` : ''}
       </div>
@@ -495,28 +534,48 @@ function renderPreuvesDepot() {
 
   el.querySelectorAll('[data-val-preuve]').forEach((btn) => btn.addEventListener('click', async () => {
     const id = btn.dataset.valPreuve;
+    const isLocal = btn.dataset.local === '1';
+    btn.disabled = true;
+    const note = prompt('Note DG (optionnel) :', 'Paiement main en main vérifié et validé par le DG') || 'Validé par le DG';
     try {
-      if (supabase && typeof validerAchatInvitationDG === 'function') {
-        await validerAchatInvitationDG(supabase, id, 'Vérifié et validé par le DG');
-      } else if (supabase) {
-        await supabase.from('achats_invitations_preuves').update({ statut: 'valide', dg_note: 'Vérifié et validé par le DG' }).eq('id', id);
+      if (isLocal || !supabase) {
+        majPreuveLocale(id, { statut: 'valide', dg_note: note });
+      } else if (typeof validerAchatInvitationDG === 'function') {
+        await validerAchatInvitationDG(supabase, id, note);
+      } else {
+        const { error } = await supabase.from('achats_invitations_preuves').update({ statut: 'valide', dg_note: note }).eq('id', id);
+        if (error) throw error;
       }
-      setBanner('status-ok', '✅ Preuve de dépôt validée et crédit attribué.');
-      chargerTout();
-    } catch (e) { setBanner('status-err', `❌ ${e.message}`); }
+      setBanner('status-ok', '✅ Preuve validée et crédit attribué.');
+      await chargerTout();
+    } catch (e) {
+      btn.disabled = false;
+      setBanner('status-err', `❌ ${e.message}`);
+    }
   }));
+
   el.querySelectorAll('[data-rej-preuve]').forEach((btn) => btn.addEventListener('click', async () => {
     const id = btn.dataset.rejPreuve;
+    const isLocal = btn.dataset.local === '1';
+    btn.disabled = true;
+    const motif = prompt('Motif du rejet :', 'Reçu non confirmé ou référence manquante') || 'Rejeté par le DG';
     try {
-      if (supabase && typeof rejeterAchatInvitationDG === 'function') {
-        await rejeterAchatInvitationDG(supabase, id, 'Capture illisible ou référence non trouvée');
-      } else if (supabase) {
-        await supabase.from('achats_invitations_preuves').update({ statut: 'rejete', dg_note: 'Capture illisible ou référence non trouvée' }).eq('id', id);
+      if (isLocal || !supabase) {
+        majPreuveLocale(id, { statut: 'rejete', dg_note: motif });
+      } else if (typeof rejeterAchatInvitationDG === 'function') {
+        await rejeterAchatInvitationDG(supabase, id, motif);
+      } else {
+        const { error } = await supabase.from('achats_invitations_preuves').update({ statut: 'rejete', dg_note: motif }).eq('id', id);
+        if (error) throw error;
       }
-      setBanner('status-warn', '❌ Preuve de dépôt rejetée.');
-      chargerTout();
-    } catch (e) { setBanner('status-err', `❌ ${e.message}`); }
+      setBanner('status-warn', '❌ Preuve rejetée.');
+      await chargerTout();
+    } catch (e) {
+      btn.disabled = false;
+      setBanner('status-err', `❌ ${e.message}`);
+    }
   }));
+
   el.querySelectorAll('[data-filter-org]').forEach((btn) => btn.addEventListener('click', () => {
     filtrerParOrganisateur(btn.dataset.filterOrg, btn.dataset.filterLabel);
   }));
@@ -586,7 +645,7 @@ async function dgVoirEvent(id) {
   detailCard.classList.remove('hidden');
   document.getElementById('eventDetail').innerHTML = `<p><b>${escapeHTML(ev.nom || 'Événement')}</b> ${orgBadgeHTML(ev)} • ID : ${escapeHTML(id)}</p>`;
   const billets = supabase ? await safeSelect('billets', (q) => q.eq('evenement_id', id).limit(500)) : ALL_BILLETS.filter((b) => b.evenement_id === id);
-  document.getElementById('eventBillets').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Numéro</th><th>Nom</th><th>Secours</th><th>Scanné</th></tr></thead><tbody>${billets.slice(0, 200).map((b) => `<tr><td>${photoHTML(b)}</td><td>${escapeHTML(b.numero)}</td><td>${escapeHTML(b.nom_invite || '')}</td><td><b>${escapeHTML(codeSecours(b))}</b></td><td>${estScanne(b) ? '✅' : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('eventBillets').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Numéro</th><th>Nom</th><th>Table</th><th>Secours</th><th>Scanné</th></tr></thead><tbody>${billets.slice(0, 200).map((b) => `<tr><td>${photoHTML(b)}</td><td>${escapeHTML(b.numero)}</td><td>${escapeHTML(b.nom_invite || '')}</td><td>${escapeHTML(b.table_numero || '—')}</td><td><b>${escapeHTML(codeSecours(b))}</b></td><td>${estScanne(b) ? '✅' : '—'}</td></tr>`).join('')}</tbody></table></div>`;
   document.getElementById('versementEventId').value = id;
   document.getElementById('dgSelectEventId').value = id;
   document.getElementById('dgSelectEventNom').value = ev.nom || '';
@@ -676,7 +735,7 @@ document.getElementById('btnLockDG')?.addEventListener('click', lockDG);
 document.getElementById('btnClearOrgFilter')?.addEventListener('click', () => { activeOrgFilter = null; renderEvents(); });
 document.getElementById('btnExportCsv')?.addEventListener('click', () => {
   if (!ALL_BILLETS.length) return;
-  const rows = [['evenement_id', 'numero', 'nom', 'statut', 'scanne']].concat(ALL_BILLETS.map((b) => [b.evenement_id || '', b.numero || '', b.nom_invite || '', b.statut || '', estScanne(b) ? 'OUI' : 'NON']));
+  const rows = [['evenement_id', 'numero', 'nom', 'table', 'statut', 'scanne']].concat(ALL_BILLETS.map((b) => [b.evenement_id || '', b.numero || '', b.nom_invite || '', b.table_numero || '', b.statut || '', estScanne(b) ? 'OUI' : 'NON']));
   const blob = new Blob(['\ufeff' + rows.map((r) => r.map(csvEscape).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kongoticket-billets.csv'; a.click();
 });
