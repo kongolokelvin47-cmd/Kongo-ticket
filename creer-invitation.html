@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Créer une invitation — Kongo-Ticket</title>
+<meta name="theme-color" content="#08328E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root {
+  --bleu: #08328E; --bleu-fonce: #051D58; --orange: #F97316; --jaune: #FACC15;
+  --vert: #15803D; --fond: #F1F5F9; --texte: #0F172A; --muted: #64748B; --bord: #CBD5E1;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--fond); color: var(--texte); line-height: 1.45; }
+header { background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu)); color: #fff; padding: 18px 16px; border-bottom: 4px solid var(--orange); }
+.h-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+header h1 { color: var(--jaune); font-size: 21px; }
+header a { color: #fff; text-decoration: none; background: rgba(255,255,255,.15); padding: 8px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; }
+.layout { display: grid; grid-template-columns: 1fr 400px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.card { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid #E2E8F0; box-shadow: 0 4px 14px rgba(15,23,42,.05); margin-bottom: 16px; }
+.credit-bar { background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 12px; padding: 12px 14px; font-weight: 800; color: #1E3A8A; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+label { display: block; font-weight: 700; font-size: 13px; margin: 11px 0 4px; }
+input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--bord); border-radius: 10px; font-size: 14.5px; background: #fff; }
+textarea { min-height: 145px; resize: vertical; line-height: 1.5; margin-top: 10px; }
+.btn { width: 100%; border: 0; padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 14.5px; cursor: pointer; margin-top: 10px; }
+.btn-bleu { background: var(--bleu); color: #fff; }
+.btn-orange { background: linear-gradient(90deg, var(--orange), #EA580C); color: #fff; }
+.btn-green { background: var(--vert); color: #fff; }
+.btn:disabled { opacity: .65; cursor: not-allowed; }
+.status { padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 13px; margin-top: 10px; }
+.ok { background: #DCFCE7; color: #166534; }
+.err { background: #FEE2E2; color: #991B1B; }
+.warn { background: #FEF3C7; color: #92400E; }
+.hidden { display: none !important; }
+
+/* CARTE D'INVITATION */
+.inv-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(155deg, #051D58, #08328E);
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(5, 29, 88, 0.28);
+  background-size: cover;
+  background-position: center;
+}
+.inv-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(5,29,88,.72) 0%, rgba(5,29,88,.55) 45%, rgba(5,29,88,.90) 100%);
+  padding: 20px;
+  display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+}
+.inv-brand { font-size: 12px; letter-spacing: 2px; font-weight: 800; color: var(--jaune); text-transform: uppercase; }
+.inv-event { font-size: 20px; font-weight: 900; margin-top: 4px; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.inv-meta { font-size: 12.5px; color: #E2E8F0; margin-top: 4px; }
+.inv-photo {
+  width: 112px; height: 112px; border-radius: 999px; margin: 10px auto;
+  border: 4px solid var(--jaune); object-fit: cover; background: rgba(255,255,255,.15);
+  display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; overflow: hidden;
+}
+.inv-photo img { width: 100%; height: 100%; object-fit: cover; }
+.inv-guest-name { font-size: 19px; font-weight: 900; }
+.inv-guest-cat { display: inline-block; background: var(--orange); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-top: 4px; }
+.inv-table-badge {
+  display: inline-block; margin-top: 8px; background: rgba(250,204,21,.18);
+  border: 1.5px solid var(--jaune); color: var(--jaune); font-weight: 900; font-size: 14px;
+  padding: 5px 14px; border-radius: 10px;
+}
+.inv-bottom {
+  background: rgba(255,255,255,.96); color: var(--texte); border-radius: 14px;
+  padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
+}
+#qrContainer { width: 84px; height: 84px; flex-shrink: 0; background: #fff; padding: 4px; border-radius: 8px; }
+#qrContainer img, #qrContainer canvas { width: 100% !important; height: 100% !important; }
+.inv-code { font-size: 11.5px; color: var(--muted); }
+.inv-code b { color: var(--bleu); font-size: 13px; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="h-inner">
+    <div>
+      <h1>🎟️ Création d'invitation nominative</h1>
+      <div style="font-size:13px;color:#E2E8F0">Coordonnées • Table • Photo invité • Photo de fond • Vrai QR code • Groq IA</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="achat-invitations.html">🧾 Acheter des invitations</a>
+      <a href="organisateur.html">👤 Mon Profil</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card" style="padding:14px">
+    <div class="credit-bar">
+      <span id="creditLabel">Crédit validé DG : vérification...</span>
+      <a href="achat-invitations.html" style="color:var(--bleu);font-weight:800;font-size:13px">+ Commander un pack</a>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>Informations de l'invité</h2>
+        <form id="formInv">
+          <div class="row">
+            <div>
+              <label for="eventId">ID Événement *</label>
+              <input id="eventId" required placeholder="Ex : uuid-evenement">
+            </div>
+            <div>
+              <label for="eventNom">Nom de la fête *</label>
+              <input id="eventNom" required placeholder="Ex : Mariage Sarah &amp; Kevin">
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="eventDate">Date &amp; heure *</label>
+              <input id="eventDate" required placeholder="Ex : 20 Déc 2026 • 18h00">
+            </div>
+            <div>
+              <label for="eventLieu">Lieu / Salle *</label>
+              <input id="eventLieu" required placeholder="Ex : Salle Fleuve Congo, Gombe">
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="guestNom">Nom complet de l'invité *</label>
+              <input id="guestNom" required placeholder="Ex : Jean-Paul Mukendi">
+            </div>
+            <div>
+              <label for="guestTel">Téléphone / WhatsApp de l'invité</label>
+              <input id="guestTel" placeholder="Ex : 0825000000">
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="guestTable">Table (jour de la fête) *</label>
+              <input id="guestTable" required placeholder="Ex : Table 07 — VIP Famille">
+            </div>
+            <div>
+              <label for="guestCat">Catégorie</label>
+              <select id="guestCat">
+                <option value="INVITÉ">INVITÉ</option>
+                <option value="VIP">VIP</option>
+                <option value="FAMILLE">FAMILLE</option>
+                <option value="HONNEUR">INVITÉ D'HONNEUR</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="guestPhoto">Photo de l'invité</label>
+              <input id="guestPhoto" type="file" accept="image/*">
+            </div>
+            <div>
+              <label for="bgPhoto">Photo de fond (carte)</label>
+              <input id="bgPhoto" type="file" accept="image/*">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-bleu" id="btnSaveInv">💾 Enregistrer l'invitation &amp; générer le QR</button>
+        </form>
+        <div id="invMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3>✍️ Générateur de texte d'invitation (Groq IA + Secours local)</h3>
+        <div class="row">
+          <div>
+            <label for="txtEngine">Moteur de génération</label>
+            <select id="txtEngine">
+              <option value="groq">⚡ Groq IA (avec secours local)</option>
+              <option value="local">📴 Modèle local instantané</option>
+            </select>
+          </div>
+          <div>
+            <label for="txtLang">Langue</label>
+            <select id="txtLang">
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="txtStyle">Style du message</label>
+        <select id="txtStyle">
+          <option value="mariage">💍 Mariage / Chaleureux</option>
+          <option value="chic">✨ Chic &amp; Solennel (Gala / Soirée)</option>
+          <option value="anniv">🎂 Convivial / Anniversaire</option>
+          <option value="pro">💼 Professionnel / Conférence</option>
+          <option value="whatsapp">📱 Court WhatsApp (Essentiel)</option>
+        </select>
+
+        <button type="button" class="btn btn-bleu" id="btnGenTexte">✨ Générer le texte</button>
+        <textarea id="txtGenResult" placeholder="Votre message d'invitation apparaîtra ici..."></textarea>
+        <div class="row" style="margin-top:6px">
+          <button type="button" class="btn btn-bleu" id="btnCopyTexte">📋 Copier le texte</button>
+          <button type="button" class="btn btn-green" id="btnWaTexte">💬 Envoyer sur WhatsApp</button>
+        </div>
+        <div id="txtGenMsg" class="status ok hidden"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="inv-preview" id="invCard">
+        <div class="inv-overlay">
+          <div>
+            <div class="inv-brand">Kongo-Ticket • Invitation Officielle</div>
+            <div class="inv-event" id="pvEvent">Mariage Sarah &amp; Kevin</div>
+            <div class="inv-meta" id="pvMeta">20 Déc 2026 • Salle Fleuve Congo, Gombe</div>
+          </div>
+
+          <div>
+            <div class="inv-photo" id="pvPhoto">?</div>
+            <div class="inv-guest-name" id="pvGuest">Nom de l'invité</div>
+            <div class="inv-guest-cat" id="pvCat">INVITÉ</div><br>
+            <div class="inv-table-badge" id="pvTable">🪑 Table : À définir</div>
+          </div>
+
+          <div class="inv-bottom">
+            <div class="inv-code">
+              <span>Code billet</span>
+              <b id="pvNum">KT-INV-0001</b>
+              <span style="display:block;margin-top:4px">Code secours : <strong id="pvSecours">0001</strong></span>
+            </div>
+            <div id="qrContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-orange" id="btnDownloadPng">⬇️ Télécharger l'invitation (PNG)</button>
+      <button type="button" class="btn btn-green" id="btnPrintInv" onclick="window.print()">🖨️ Imprimer</button>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+let supabase = null;
+let guestPhotoUrl = '';
+let bgPhotoUrl = '';
+let currentNumero = `KT-${Date.now().toString().slice(-6)}`;
+let currentSecours = String(Math.floor(1000 + Math.random() * 9000));
+let qrInstance = null;
+
+function lireCompteActif() {
+  try { return JSON.parse(localStorage.getItem('kongoticket_organizer_account_v1') || 'null'); } catch (_) { return null; }
+}
+
+function normaliserTelWA(raw) {
+  let n = String(raw || '').replace(/\D/g, '');
+  if (n.startsWith('0')) n = '243' + n.slice(1);
+  if (n.length === 9) n = '243' + n;
+  return n;
+}
+
+function construireTexteLocal({ style, lang, eventNom, eventDate, eventLieu, guestNom, guestTable, guestCat, numero, secours }) {
+  const templates = {
+    fr: {
+      mariage: `Chère/Cher ${guestNom},\n\nNous avons l’immense joie de vous inviter à célébrer *${eventNom}*.\n\n📅 Date & heure : ${eventDate}\n📍 Lieu : ${eventLieu}\n🪑 Votre place : ${guestTable} (Catégorie : ${guestCat})\n\n🔑 Référence billet : ${numero}\n🔐 Code de secours : ${secours}\n\nMerci de présenter votre invitation (QR code) à l’entrée. Nous nous réjouissons de partager ce moment précieux avec vous !`,
+      chic: `Madame, Monsieur ${guestNom},\n\nNous avons l’honneur de vous convier à *${eventNom}*.\n\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 Emplacement réservé : ${guestTable} • ${guestCat}\n\n🔑 Billet n° : ${numero} | Code de secours : ${secours}\n\nVotre présence rehaussera l’éclat de cette réception. Veuillez présenter votre QR code à l’accueil.`,
+      anniv: `Coucou ${guestNom} ! 🎉\n\nC’est le grand jour : *${eventNom}* approche !\nViens fêter ça avec nous :\n\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 ${guestTable} (${guestCat})\n\n🎟️ Code : ${numero} | Secours : ${secours}\n\nGarde bien ce message et ton QR code pour l’entrée. À très vite !`,
+      pro: `Bonjour ${guestNom},\n\nVous êtes cordialement convié(e) à *${eventNom}*.\n\n• Date : ${eventDate}\n• Lieu : ${eventLieu}\n• Accréditation : ${guestCat} — ${guestTable}\n• Référence : ${numero} (Secours : ${secours})\n\nMerci de vous munir de votre invitation QR code lors de l’enregistrement à l’entrée.`,
+      whatsapp: `🎟️ *${eventNom}*\n👤 ${guestNom} (${guestCat})\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 ${guestTable}\n\n🔑 ${numero} | Secours : ${secours}`
+    },
+    en: {
+      mariage: `Dear ${guestNom},\n\nWe have the great joy of inviting you to celebrate *${eventNom}*.\n\n📅 Date & time: ${eventDate}\n📍 Venue: ${eventLieu}\n🪑 Your seat: ${guestTable} (${guestCat})\n\n🔑 Ticket ref: ${numero}\n🔐 Backup code: ${secours}\n\nPlease present your QR code invitation at the entrance. We look forward to celebrating with you!`,
+      chic: `Dear ${guestNom},\n\nWe are honored to invite you to *${eventNom}*.\n\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 Reserved seating: ${guestTable} • ${guestCat}\n\n🔑 Ticket: ${numero} | Backup code: ${secours}\n\nYour presence will make this occasion truly memorable. Please present your QR code upon arrival.`,
+      anniv: `Hi ${guestNom}! 🎉\n\nIt’s time to celebrate *${eventNom}*!\n\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 ${guestTable} (${guestCat})\n\n🎟️ Ref: ${numero} | Backup: ${secours}\n\nKeep this message and your QR code handy for entry. See you soon!`,
+      pro: `Hello ${guestNom},\n\nYou are cordially invited to attend *${eventNom}*.\n\n• Date: ${eventDate}\n• Venue: ${eventLieu}\n• Access: ${guestCat} — ${guestTable}\n• Reference: ${numero} (Backup: ${secours})\n\nPlease present your QR code invitation at check-in.`,
+      whatsapp: `🎟️ *${eventNom}*\n👤 ${guestNom} (${guestCat})\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 ${guestTable}\n\n🔑 ${numero} | Backup: ${secours}`
+    }
+  };
+  return templates[lang]?.[style] || templates.fr.mariage;
+}
+
+function setTxtMsg(type, text) {
+  const msg = document.getElementById('txtGenMsg');
+  if (!msg) return;
+  msg.className = `status ${type}`;
+  msg.textContent = text;
+  msg.classList.remove('hidden');
+}
+
+async function genererTexteInvitation() {
+  const engine = document.getElementById('txtEngine')?.value || 'groq';
+  const style = document.getElementById('txtStyle').value;
+  const lang = document.getElementById('txtLang').value;
+
+  const payload = {
+    style,
+    lang,
+    eventNom: document.getElementById('eventNom').value.trim() || 'notre événement',
+    eventDate: document.getElementById('eventDate').value.trim() || 'date à confirmer',
+    eventLieu: document.getElementById('eventLieu').value.trim() || 'Kinshasa',
+    guestNom: document.getElementById('guestNom').value.trim() || (lang === 'en' ? 'Dear Guest' : 'Cher invité'),
+    guestTable: document.getElementById('guestTable').value.trim() || (lang === 'en' ? 'To be assigned' : 'À définir'),
+    guestCat: document.getElementById('guestCat').value || 'INVITÉ',
+    numero: currentNumero,
+    secours: currentSecours
+  };
+
+  const btn = document.getElementById('btnGenTexte');
+  const out = document.getElementById('txtGenResult');
+  const texteLocal = construireTexteLocal(payload);
+
+  if (engine === 'local' || !supabase) {
+    out.value = texteLocal;
+    setTxtMsg('ok', engine === 'local' ? '✅ Texte généré en local.' : '✅ Texte généré en local (Supabase non connecté).');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Génération Groq...';
+
+  try {
+    const { data, error } = await supabase.functions.invoke('generer-invitation-groq', { body: payload });
+    if (error || !data?.texte) throw error || new Error('Réponse vide');
+    out.value = data.texte;
+    setTxtMsg('ok', '✅ Texte généré via Groq IA.');
+  } catch (_) {
+    out.value = texteLocal;
+    setTxtMsg('warn', '⚠️ Groq indisponible : modèle local utilisé automatiquement.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ Générer le texte';
+  }
+}
+
+function majQR() {
+  const payload = JSON.stringify({
+    kt: 1,
+    num: currentNumero,
+    ev: document.getElementById('eventId').value.trim(),
+    nom: document.getElementById('guestNom').value.trim(),
+    table: document.getElementById('guestTable').value.trim(),
+    secours: currentSecours
+  });
+  const box = document.getElementById('qrContainer');
+  box.innerHTML = '';
+  if (typeof QRCode !== 'undefined') {
+    qrInstance = new QRCode(box, { text: payload, width: 84, height: 84, correctLevel: QRCode.CorrectLevel.M });
+  }
+}
+
+function majApercu() {
+  const evNom = document.getElementById('eventNom').value.trim() || 'Nom de la fête';
+  const evDate = document.getElementById('eventDate').value.trim() || 'Date';
+  const evLieu = document.getElementById('eventLieu').value.trim() || 'Lieu';
+  const guest = document.getElementById('guestNom').value.trim() || "Nom de l'invité";
+  const table = document.getElementById('guestTable').value.trim() || 'À définir';
+  const cat = document.getElementById('guestCat').value;
+
+  document.getElementById('pvEvent').textContent = evNom;
+  document.getElementById('pvMeta').textContent = `${evDate} • ${evLieu}`;
+  document.getElementById('pvGuest').textContent = guest;
+  document.getElementById('pvCat').textContent = cat;
+  document.getElementById('pvTable').textContent = `🪑 Table : ${table}`;
+  document.getElementById('pvNum').textContent = currentNumero;
+  document.getElementById('pvSecours').textContent = currentSecours;
+
+  const photoBox = document.getElementById('pvPhoto');
+  if (guestPhotoUrl) photoBox.innerHTML = `<img src="${guestPhotoUrl}" alt="">`;
+  else photoBox.textContent = guest.charAt(0).toUpperCase() || '?';
+
+  const card = document.getElementById('invCard');
+  card.style.backgroundImage = bgPhotoUrl ? `url("${bgPhotoUrl}")` : '';
+  majQR();
+}
+
+function lireImage(file, cb) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => cb(String(r.result || ''));
+  r.readAsDataURL(file);
+}
+
+['eventId','eventNom','eventDate','eventLieu','guestNom','guestTable','guestCat'].forEach((id) => {
+  document.getElementById(id).addEventListener('input', majApercu);
+});
+document.getElementById('guestPhoto').addEventListener('change', (e) => lireImage(e.target.files?.[0], (u) => { guestPhotoUrl = u; majApercu(); }));
+document.getElementById('bgPhoto').addEventListener('change', (e) => lireImage(e.target.files?.[0], (u) => { bgPhotoUrl = u; majApercu(); }));
+
+document.getElementById('btnGenTexte').addEventListener('click', genererTexteInvitation);
+
+document.getElementById('btnCopyTexte').addEventListener('click', async () => {
+  const val = document.getElementById('txtGenResult').value.trim();
+  if (!val) return;
+  try { await navigator.clipboard?.writeText(val); } catch (_) {}
+  setTxtMsg('ok', '✅ Texte copié dans le presse-papiers.');
+});
+
+document.getElementById('btnWaTexte').addEventListener('click', async () => {
+  if (!document.getElementById('txtGenResult').value.trim()) {
+    await genererTexteInvitation();
+  }
+  const text = document.getElementById('txtGenResult').value.trim();
+  const tel = normaliserTelWA(document.getElementById('guestTel').value);
+  const url = tel
+    ? `https://wa.me/${tel}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+});
+
+document.getElementById('btnDownloadPng').addEventListener('click', async () => {
+  const card = document.getElementById('invCard');
+  const canvas = await html2canvas(card, { scale: 2, useCORS: true });
+  const a = document.createElement('a');
+  a.download = `invitation-${currentNumero}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+});
+
+document.getElementById('formInv').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('invMsg');
+  const acc = lireCompteActif() || {};
+
+  const row = {
+    evenement_id: document.getElementById('eventId').value.trim(),
+    numero: currentNumero,
+    code_secours: currentSecours,
+    nom_invite: document.getElementById('guestNom').value.trim(),
+    telephone_invite: document.getElementById('guestTel').value.trim() || null,
+    table_numero: document.getElementById('guestTable').value.trim(),
+    categorie: document.getElementById('guestCat').value,
+    photo_url: guestPhotoUrl || null,
+    statut: 'valide',
+    organisateur_id: acc.id || acc.orgId || null
+  };
+
+  try {
+    if (supabase) {
+      const { error } = await supabase.from('billets').insert([row]);
+      if (error) throw error;
+    }
+    msg.className = 'status ok';
+    msg.textContent = `✅ Invitation enregistrée (${currentNumero} — ${row.table_numero}). Vous pouvez la télécharger en PNG.`;
+    majQR();
+    currentNumero = `KT-${Date.now().toString().slice(-6)}`;
+    currentSecours = String(Math.floor(1000 + Math.random() * 9000));
+  } catch (err) {
+    msg.className = 'status err';
+    msg.textContent = `❌ ${err.message}`;
+  }
+});
+
+async function verifierCredit() {
+  const label = document.getElementById('creditLabel');
+  const acc = lireCompteActif();
+  if (!supabase || !acc) {
+    label.textContent = 'Mode aperçu / local — connectez-vous pour synchroniser vos crédits DG.';
+    return;
+  }
+  const { data } = await supabase.from('achats_invitations_preuves')
+    .select('nb_invitations,statut')
+    .eq('organisateur_id', acc.id || acc.orgId || '');
+  const total = (data || [])
+    .filter((p) => String(p.statut || '').toLowerCase() === 'valide')
+    .reduce((s, p) => s + Number(p.nb_invitations || 0), 0);
+  label.textContent = `Crédit validé par le DG : ${total} invitation(s)`;
+}
+
+(async () => {
+  const acc = lireCompteActif();
+  if (acc?.lastEventId) document.getElementById('eventId').value = acc.lastEventId;
+  majApercu();
+  try {
+    const sb = await import('./supabase.js');
+    supabase = sb.supabase ?? null;
+  } catch (_) {}
+  verifierCredit();
+})();
+</script>
+</body>
+</html>
