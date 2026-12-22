@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Acheter des invitations — Kongo-Ticket</title>
+<meta name="theme-color" content="#08328E">
+<style>
+:root {
+  --bleu: #08328E; --bleu-fonce: #051D58; --orange: #F97316; --orange-fonce: #EA580C;
+  --jaune: #FACC15; --vert: #15803D; --fond: #F1F5F9; --texte: #0F172A; --muted: #64748B; --bord: #CBD5E1;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--fond); color: var(--texte); line-height: 1.45; }
+header { background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu)); color: #fff; padding: 18px 16px; border-bottom: 4px solid var(--orange); }
+.h-inner { max-width: 1020px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+header h1 { color: var(--jaune); font-size: 21px; }
+header a { color: #fff; text-decoration: none; background: rgba(255,255,255,.15); padding: 8px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+main { max-width: 1020px; margin: 0 auto; padding: 20px 16px 40px; }
+.card { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid #E2E8F0; box-shadow: 0 4px 14px rgba(15,23,42,.05); margin-bottom: 16px; }
+.packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+@media (max-width: 720px) { .packs { grid-template-columns: 1fr; } }
+.pack { border: 2px solid #CBD5E1; border-radius: 14px; padding: 16px; background: #F8FAFC; cursor: pointer; text-align: left; }
+.pack.active { border-color: var(--orange); background: #FFF7ED; }
+.pack b { font-size: 18px; color: var(--bleu); display: block; }
+.pack .prix { font-size: 22px; font-weight: 900; color: var(--orange-fonce); margin-top: 4px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+label { display: block; font-weight: 700; font-size: 13px; margin: 12px 0 4px; }
+input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid var(--bord); border-radius: 10px; font-size: 15px; background: #fff; }
+textarea { min-height: 76px; resize: vertical; }
+.preview-img { margin-top: 10px; max-height: 200px; border-radius: 12px; border: 1px solid var(--bord); display: none; object-fit: contain; }
+.btn { width: 100%; border: 0; padding: 13px 16px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 14px; text-decoration: none; display: inline-flex; justify-content: center; align-items: center; }
+.btn-orange { background: linear-gradient(90deg, var(--orange), var(--orange-fonce)); color: #fff; }
+.btn-bleu { background: var(--bleu); color: #fff; }
+.btn:disabled { opacity: .65; cursor: not-allowed; }
+.status { padding: 11px 14px; border-radius: 10px; font-weight: 700; font-size: 13.5px; margin-top: 12px; }
+.ok { background: #DCFCE7; color: #166534; }
+.err { background: #FEE2E2; color: #991B1B; }
+.warn { background: #FEF3C7; color: #92400E; }
+.small { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="h-inner">
+    <div>
+      <h1>🧾 Acheter des invitations privées</h1>
+      <div style="font-size:13px;color:#E2E8F0">Dépôt main en main / manuel + preuve pour validation DG</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="organisateur.html">👤 Mon Profil</a>
+      <a href="creer-invitation.html">🎟️ Créer invitation</a>
+      <a href="index.html">← Accueil</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <h2>1. Choisir un pack d'invitations</h2>
+    <p class="small" id="orgBanner">Compte organisateur : vérification...</p>
+    <div class="packs" id="packsGrid">
+      <button type="button" class="pack active" data-qty="100" data-usd="20"><b>Pack 100</b><span class="small">Invitations nominatives</span><div class="prix">20 USD</div></button>
+      <button type="button" class="pack" data-qty="300" data-usd="50"><b>Pack 300</b><span class="small">Invitations + QR sécurisé</span><div class="prix">50 USD</div></button>
+      <button type="button" class="pack" data-qty="600" data-usd="90"><b>Pack 600</b><span class="small">Grand événement privé</span><div class="prix">90 USD</div></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Soumettre la preuve de dépôt au DG</h2>
+    <form id="formAchat">
+      <div class="row">
+        <div>
+          <label for="eventId">ID de l'événement privé (optionnel)</label>
+          <input id="eventId" placeholder="Ex : uuid-evenement ou laisser vide">
+        </div>
+        <div>
+          <label for="nbInv">Nombre d'invitations *</label>
+          <input id="nbInv" type="number" min="1" value="100" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="modeDepot">Mode de dépôt *</label>
+          <select id="modeDepot">
+            <option value="main_propre">Main en main (reçu / capture)</option>
+            <option value="mpesa_manuel">M-Pesa manuel (capture + réf.)</option>
+          </select>
+        </div>
+        <div>
+          <label for="devise">Devise *</label>
+          <select id="devise">
+            <option value="USD">USD ($)</option>
+            <option value="CDF">CDF (FC)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="montant">Montant déclaré *</label>
+          <input id="montant" type="number" min="1" value="20" required>
+        </div>
+        <div>
+          <label for="reference">Référence / N° reçu *</label>
+          <input id="reference" required placeholder="Ex : MAIN-012 ou MPESA-984321">
+        </div>
+      </div>
+
+      <label for="captureFile">Photo / Capture du reçu (compressée automatiquement)</label>
+      <input id="captureFile" type="file" accept="image/*">
+      <img id="capturePreview" class="preview-img" alt="Aperçu reçu">
+
+      <label for="note">Note complémentaire (optionnel)</label>
+      <textarea id="note" placeholder="Nom de la personne qui a remis le dépôt, lieu à Kinshasa..."></textarea>
+
+      <button type="submit" class="btn btn-orange" id="btnSubmit">📤 Envoyer la preuve au DG</button>
+    </form>
+    <div id="msg"></div>
+    <a class="btn btn-bleu" href="creer-invitation.html">Aller à la création d'invitations →</a>
+  </div>
+</main>
+
+<script type="module">
+const STORAGE_ORG = 'kongoticket_organizer_account_v1';
+const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
+let supabase = null;
+let captureDataUrl = '';
+
+function lireCompte() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_ORG) || 'null'); } catch (_) { return null; }
+}
+
+function compresserImage(file, maxW = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function sauvegarderLocal(row) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_PREUVES_LOCAL) || '[]');
+    arr.unshift(row);
+    localStorage.setItem(STORAGE_PREUVES_LOCAL, JSON.stringify(arr.slice(0, 50)));
+  } catch (_) {}
+}
+
+document.querySelectorAll('#packsGrid .pack').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#packsGrid .pack').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('nbInv').value = btn.dataset.qty;
+    document.getElementById('devise').value = 'USD';
+    document.getElementById('montant').value = btn.dataset.usd;
+  });
+});
+
+document.getElementById('captureFile').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  const img = document.getElementById('capturePreview');
+  if (!file) { captureDataUrl = ''; img.style.display = 'none'; return; }
+  captureDataUrl = await compresserImage(file);
+  img.src = captureDataUrl;
+  img.style.display = 'block';
+});
+
+document.getElementById('formAchat').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('btnSubmit');
+  const msg = document.getElementById('msg');
+  const acc = lireCompte() || {};
+
+  const row = {
+    evenement_id: document.getElementById('eventId').value.trim() || null,
+    organisateur_id: acc.id || acc.orgId || acc.gmail || acc.phone || null,
+    organisateur_nom: acc.fullName || 'Organisateur Privé',
+    organisateur_tel: acc.phone || null,
+    organisateur_gmail: acc.gmail || null,
+    mode_depot: document.getElementById('modeDepot').value,
+    devise: document.getElementById('devise').value,
+    montant_declare: Number(document.getElementById('montant').value || 0),
+    reference_depot: document.getElementById('reference').value.trim(),
+    nb_invitations: Number(document.getElementById('nbInv').value || 1),
+    note_organisateur: document.getElementById('note').value.trim() || null,
+    capture_data_url: captureDataUrl || null,
+    statut: 'en_attente_validation_dg',
+    soumis_a: new Date().toISOString()
+  };
+
+  btn.disabled = true;
+  try {
+    if (supabase) {
+      const { error } = await supabase.from('achats_invitations_preuves').insert([row]);
+      if (error) throw error;
+      msg.className = 'status ok';
+      msg.textContent = `✅ Preuve envoyée au DG (${row.reference_depot}). En attente de validation.`;
+    } else {
+      sauvegarderLocal({ ...row, id: 'LOCAL-' + Date.now() });
+      msg.className = 'status warn';
+      msg.textContent = '⚠️ Mode local : preuve enregistrée dans kt_preuves_local pour suivi.';
+    }
+  } catch (err) {
+    sauvegarderLocal({ ...row, id: 'LOCAL-' + Date.now() });
+    msg.className = 'status warn';
+    msg.textContent = `⚠️ Secours local activé (${err.message}).`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+(async () => {
+  const acc = lireCompte();
+  const banner = document.getElementById('orgBanner');
+  banner.textContent = acc?.fullName
+    ? `Compte organisateur : ${acc.fullName} (${acc.phone || acc.gmail || ''})`
+    : 'Compte organisateur : non connecté (vous pouvez tout de même préparer la preuve ou vous connecter dans Mon Profil).';
+  if (acc?.lastEventId) document.getElementById('eventId').value = acc.lastEventId;
+  try {
+    const sb = await import('./supabase.js');
+    supabase = sb.supabase ?? null;
+  } catch (_) {}
+})();
+</script>
+</body>
+</html>
