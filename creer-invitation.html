@@ -24,11 +24,12 @@ main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; }
 .card { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid #E2E8F0; box-shadow: 0 4px 14px rgba(15,23,42,.05); margin-bottom: 16px; }
 .credit-bar { background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 12px; padding: 12px 14px; font-weight: 800; color: #1E3A8A; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .credit-bar.empty { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+.live-toast { background: #DCFCE7; border: 1.5px solid #86EFAC; color: #166534; border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 13.5px; margin-top: 10px; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
 label { display: block; font-weight: 700; font-size: 13px; margin: 11px 0 4px; }
 input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--bord); border-radius: 10px; font-size: 14.5px; background: #fff; }
-textarea { min-height: 145px; resize: vertical; line-height: 1.5; margin-top: 10px; }
+textarea { min-height: 130px; resize: vertical; line-height: 1.5; margin-top: 10px; }
 .btn { width: 100%; border: 0; padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 14.5px; cursor: pointer; margin-top: 10px; }
 .btn-bleu { background: var(--bleu); color: #fff; }
 .btn-orange { background: linear-gradient(90deg, var(--orange), #EA580C); color: #fff; }
@@ -44,7 +45,8 @@ textarea { min-height: 145px; resize: vertical; line-height: 1.5; margin-top: 10
 .inv-preview {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  min-height: 520px;
+  aspect-ratio: 3 / 4.4;
   border-radius: 18px;
   overflow: hidden;
   background: linear-gradient(155deg, #051D58, #08328E);
@@ -55,32 +57,45 @@ textarea { min-height: 145px; resize: vertical; line-height: 1.5; margin-top: 10
 }
 .inv-overlay {
   position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(5,29,88,.72) 0%, rgba(5,29,88,.55) 45%, rgba(5,29,88,.90) 100%);
-  padding: 20px;
-  display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+  background: linear-gradient(180deg, rgba(5,29,88,.78) 0%, rgba(5,29,88,.62) 48%, rgba(5,29,88,.93) 100%);
+  padding: 18px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px; text-align: center;
 }
-.inv-brand { font-size: 12px; letter-spacing: 2px; font-weight: 800; color: var(--jaune); text-transform: uppercase; }
-.inv-event { font-size: 20px; font-weight: 900; margin-top: 4px; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
-.inv-meta { font-size: 12.5px; color: #E2E8F0; margin-top: 4px; }
+.inv-brand { font-size: 11.5px; letter-spacing: 2px; font-weight: 800; color: var(--jaune); text-transform: uppercase; }
+.inv-event { font-size: 19px; font-weight: 900; margin-top: 4px; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.inv-meta { font-size: 12px; color: #E2E8F0; margin-top: 3px; }
 .inv-photo {
-  width: 112px; height: 112px; border-radius: 999px; margin: 10px auto;
+  width: 102px; height: 102px; border-radius: 999px; margin: 8px auto;
   border: 4px solid var(--jaune); object-fit: cover; background: rgba(255,255,255,.15);
-  display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 900; overflow: hidden;
 }
 .inv-photo img { width: 100%; height: 100%; object-fit: cover; }
-.inv-guest-name { font-size: 19px; font-weight: 900; }
+.inv-guest-name { font-size: 18px; font-weight: 900; }
 .inv-guest-cat { display: inline-block; background: var(--orange); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-top: 4px; }
 .inv-table-badge {
-  display: inline-block; margin-top: 8px; background: rgba(250,204,21,.18);
-  border: 1.5px solid var(--jaune); color: var(--jaune); font-weight: 900; font-size: 14px;
-  padding: 5px 14px; border-radius: 10px;
+  display: inline-block; margin-top: 7px; background: rgba(250,204,21,.18);
+  border: 1.5px solid var(--jaune); color: var(--jaune); font-weight: 900; font-size: 13.5px;
+  padding: 4px 12px; border-radius: 10px;
+}
+.inv-message {
+  background: rgba(5, 29, 88, 0.72);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #F8FAFC;
+  white-space: pre-line;
+  max-height: 118px;
+  overflow: hidden;
+  text-align: center;
 }
 .inv-bottom {
-  background: rgba(255,255,255,.96); color: var(--texte); border-radius: 14px;
+  background: rgba(255,255,255,.97); color: var(--texte); border-radius: 14px;
   padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
 }
-#qrContainer { width: 84px; height: 84px; flex-shrink: 0; background: #fff; padding: 4px; border-radius: 8px; }
-#qrContainer img, #qrContainer canvas { width: 100% !important; height: 100% !important; }
+#qrContainer { width: 86px; height: 86px; flex-shrink: 0; background: #fff; padding: 4px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+#qrContainer img, #qrContainer canvas { width: 78px !important; height: 78px !important; display: block; }
 .inv-code { font-size: 11.5px; color: var(--muted); }
 .inv-code b { color: var(--bleu); font-size: 13px; display: block; }
 </style>
@@ -90,7 +105,7 @@ textarea { min-height: 145px; resize: vertical; line-height: 1.5; margin-top: 10
   <div class="h-inner">
     <div>
       <h1>🎟️ Création d'invitation nominative</h1>
-      <div style="font-size:13px;color:#E2E8F0">Coordonnées • Table • Photo invité • Photo de fond • Vrai QR code • Groq IA</div>
+      <div style="font-size:13px;color:#E2E8F0">Coordonnées • Table • Message • Photo invité • Vrai QR code • Groq IA</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a href="achat-invitations.html">🧾 Acheter des invitations</a>
@@ -105,6 +120,7 @@ textarea { min-height: 145px; resize: vertical; line-height: 1.5; margin-top: 10
       <span id="creditLabel">Crédit validé DG : vérification...</span>
       <a href="achat-invitations.html" style="color:var(--bleu);font-weight:800;font-size:13px">+ Commander un pack</a>
     </div>
+    <div id="liveNotifBanner" class="live-toast hidden"></div>
   </div>
 
   <div class="layout">
@@ -205,8 +221,8 @@ textarea { min-height: 145px; resize: vertical; line-height: 1.5; margin-top: 10
           <option value="whatsapp">📱 Court WhatsApp (Essentiel)</option>
         </select>
 
-        <button type="button" class="btn btn-bleu" id="btnGenTexte">✨ Générer le texte</button>
-        <textarea id="txtGenResult" placeholder="Votre message d'invitation apparaîtra ici..."></textarea>
+        <button type="button" class="btn btn-bleu" id="btnGenTexte">✨ Générer &amp; intégrer le texte</button>
+        <textarea id="txtGenResult" placeholder="Votre message d'invitation apparaîtra ici et s'affichera sur la carte..."></textarea>
         <div class="row" style="margin-top:6px">
           <button type="button" class="btn btn-bleu" id="btnCopyTexte">📋 Copier le texte</button>
           <button type="button" class="btn btn-green" id="btnWaTexte">💬 Envoyer sur WhatsApp</button>
@@ -231,6 +247,8 @@ textarea { min-height: 145px; resize: vertical; line-height: 1.5; margin-top: 10
             <div class="inv-table-badge" id="pvTable">🪑 Table : À définir</div>
           </div>
 
+          <div class="inv-message hidden" id="pvMessage"></div>
+
           <div class="inv-bottom">
             <div class="inv-code">
               <span>Code billet</span>
@@ -249,13 +267,18 @@ textarea { min-height: 145px; resize: vertical; line-height: 1.5; margin-top: 10
 </main>
 
 <script type="module">
+const STORAGE_NOTIF_ORG = 'kongoticket_org_notifications_v1';
+const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
+
 let supabase = null;
 let guestPhotoUrl = '';
 let bgPhotoUrl = '';
 let currentNumero = `KT-${Date.now().toString().slice(-6)}`;
 let currentSecours = String(Math.floor(1000 + Math.random() * 9000));
-let qrInstance = null;
-let creditRestant = null; // null = mode aperçu / non vérifié
+let creditRestant = null;
+let lastKnownValideTotal = 0;
+let realtimeChannel = null;
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kt_dg_credits_v1') : null;
 
 function lireCompteActif() {
   try { return JSON.parse(localStorage.getItem('kongoticket_organizer_account_v1') || 'null'); } catch (_) { return null; }
@@ -268,21 +291,28 @@ function normaliserTelWA(raw) {
   return n;
 }
 
+function notifierBanner(texte) {
+  const el = document.getElementById('liveNotifBanner');
+  if (!el || !texte) return;
+  el.textContent = texte;
+  el.classList.remove('hidden');
+}
+
 function construireTexteLocal({ style, lang, eventNom, eventDate, eventLieu, guestNom, guestTable, guestCat, numero, secours }) {
   const templates = {
     fr: {
-      mariage: `Chère/Cher ${guestNom},\n\nNous avons l’immense joie de vous inviter à célébrer *${eventNom}*.\n\n📅 Date & heure : ${eventDate}\n📍 Lieu : ${eventLieu}\n🪑 Votre place : ${guestTable} (Catégorie : ${guestCat})\n\n🔑 Référence billet : ${numero}\n🔐 Code de secours : ${secours}\n\nMerci de présenter votre invitation (QR code) à l’entrée. Nous nous réjouissons de partager ce moment précieux avec vous !`,
-      chic: `Madame, Monsieur ${guestNom},\n\nNous avons l’honneur de vous convier à *${eventNom}*.\n\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 Emplacement réservé : ${guestTable} • ${guestCat}\n\n🔑 Billet n° : ${numero} | Code de secours : ${secours}\n\nVotre présence rehaussera l’éclat de cette réception. Veuillez présenter votre QR code à l’accueil.`,
-      anniv: `Coucou ${guestNom} ! 🎉\n\nC’est le grand jour : *${eventNom}* approche !\nViens fêter ça avec nous :\n\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 ${guestTable} (${guestCat})\n\n🎟️ Code : ${numero} | Secours : ${secours}\n\nGarde bien ce message et ton QR code pour l’entrée. À très vite !`,
-      pro: `Bonjour ${guestNom},\n\nVous êtes cordialement convié(e) à *${eventNom}*.\n\n• Date : ${eventDate}\n• Lieu : ${eventLieu}\n• Accréditation : ${guestCat} — ${guestTable}\n• Référence : ${numero} (Secours : ${secours})\n\nMerci de vous munir de votre invitation QR code lors de l’enregistrement à l’entrée.`,
-      whatsapp: `🎟️ *${eventNom}*\n👤 ${guestNom} (${guestCat})\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 ${guestTable}\n\n🔑 ${numero} | Secours : ${secours}`
+      mariage: `Chère/Cher ${guestNom}, nous avons la joie de vous inviter à ${eventNom} le ${eventDate} à ${eventLieu} (${guestTable} • ${guestCat}). Réf : ${numero} / Secours : ${secours}.`,
+      chic: `Madame, Monsieur ${guestNom}, nous avons l'honneur de vous convier à ${eventNom} (${eventDate} — ${eventLieu}, ${guestTable}). Billet ${numero} • Secours ${secours}.`,
+      anniv: `Coucou ${guestNom} ! Rejoins-nous pour ${eventNom} le ${eventDate} à ${eventLieu} (${guestTable}). Code : ${numero} • Secours : ${secours}.`,
+      pro: `Bonjour ${guestNom}, vous êtes convié(e) à ${eventNom} le ${eventDate} à ${eventLieu} (${guestCat}, ${guestTable}). Réf : ${numero}.`,
+      whatsapp: `🎟️ ${eventNom} — ${guestNom} (${guestTable}) • ${eventDate} • ${eventLieu} • ${numero}`
     },
     en: {
-      mariage: `Dear ${guestNom},\n\nWe have the great joy of inviting you to celebrate *${eventNom}*.\n\n📅 Date & time: ${eventDate}\n📍 Venue: ${eventLieu}\n🪑 Your seat: ${guestTable} (${guestCat})\n\n🔑 Ticket ref: ${numero}\n🔐 Backup code: ${secours}\n\nPlease present your QR code invitation at the entrance. We look forward to celebrating with you!`,
-      chic: `Dear ${guestNom},\n\nWe are honored to invite you to *${eventNom}*.\n\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 Reserved seating: ${guestTable} • ${guestCat}\n\n🔑 Ticket: ${numero} | Backup code: ${secours}\n\nYour presence will make this occasion truly memorable. Please present your QR code upon arrival.`,
-      anniv: `Hi ${guestNom}! 🎉\n\nIt’s time to celebrate *${eventNom}*!\n\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 ${guestTable} (${guestCat})\n\n🎟️ Ref: ${numero} | Backup: ${secours}\n\nKeep this message and your QR code handy for entry. See you soon!`,
-      pro: `Hello ${guestNom},\n\nYou are cordially invited to attend *${eventNom}*.\n\n• Date: ${eventDate}\n• Venue: ${eventLieu}\n• Access: ${guestCat} — ${guestTable}\n• Reference: ${numero} (Backup: ${secours})\n\nPlease present your QR code invitation at check-in.`,
-      whatsapp: `🎟️ *${eventNom}*\n👤 ${guestNom} (${guestCat})\n📅 ${eventDate}\n📍 ${eventLieu}\n🪑 ${guestTable}\n\n🔑 ${numero} | Backup: ${secours}`
+      mariage: `Dear ${guestNom}, we warmly invite you to ${eventNom} on ${eventDate} at ${eventLieu} (${guestTable} • ${guestCat}). Ref: ${numero} / Backup: ${secours}.`,
+      chic: `Dear ${guestNom}, you are cordially invited to ${eventNom} (${eventDate} — ${eventLieu}, ${guestTable}). Ticket ${numero} • Backup ${secours}.`,
+      anniv: `Hi ${guestNom}! Join us for ${eventNom} on ${eventDate} at ${eventLieu} (${guestTable}). Code: ${numero} • Backup: ${secours}.`,
+      pro: `Hello ${guestNom}, you are invited to ${eventNom} on ${eventDate} at ${eventLieu} (${guestCat}, ${guestTable}). Ref: ${numero}.`,
+      whatsapp: `🎟️ ${eventNom} — ${guestNom} (${guestTable}) • ${eventDate} • ${eventLieu} • ${numero}`
     }
   };
   return templates[lang]?.[style] || templates.fr.mariage;
@@ -294,6 +324,19 @@ function setTxtMsg(type, text) {
   msg.className = `status ${type}`;
   msg.textContent = text;
   msg.classList.remove('hidden');
+}
+
+function synchroniserMessageCarte() {
+  const raw = document.getElementById('txtGenResult').value.trim();
+  const pv = document.getElementById('pvMessage');
+  if (!pv) return;
+  if (!raw) {
+    pv.textContent = '';
+    pv.classList.add('hidden');
+    return;
+  }
+  pv.textContent = raw.slice(0, 260);
+  pv.classList.remove('hidden');
 }
 
 async function genererTexteInvitation() {
@@ -320,24 +363,25 @@ async function genererTexteInvitation() {
 
   if (engine === 'local' || !supabase) {
     out.value = texteLocal;
-    setTxtMsg('ok', engine === 'local' ? '✅ Texte généré en local.' : '✅ Texte généré en local (Supabase non connecté).');
+    synchroniserMessageCarte();
+    setTxtMsg('ok', '✅ Texte généré et intégré sur la carte.');
     return;
   }
 
   btn.disabled = true;
   btn.textContent = '⏳ Génération Groq...';
-
   try {
     const { data, error } = await supabase.functions.invoke('generer-invitation-groq', { body: payload });
     if (error || !data?.texte) throw error || new Error('Réponse vide');
     out.value = data.texte;
-    setTxtMsg('ok', '✅ Texte généré via Groq IA.');
+    setTxtMsg('ok', '✅ Texte Groq IA généré et intégré sur la carte.');
   } catch (_) {
     out.value = texteLocal;
-    setTxtMsg('warn', '⚠️ Groq indisponible : modèle local utilisé automatiquement.');
+    setTxtMsg('warn', '⚠️ Secours local utilisé et intégré sur la carte.');
   } finally {
+    synchroniserMessageCarte();
     btn.disabled = false;
-    btn.textContent = '✨ Générer le texte';
+    btn.textContent = '✨ Générer & intégrer le texte';
   }
 }
 
@@ -351,10 +395,15 @@ function majQR() {
     secours: currentSecours
   });
   const box = document.getElementById('qrContainer');
+  if (!box) return;
   box.innerHTML = '';
-  if (typeof QRCode !== 'undefined') {
-    qrInstance = new QRCode(box, { text: payload, width: 84, height: 84, correctLevel: QRCode.CorrectLevel.M });
-  }
+  try {
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(box, { text: payload, width: 78, height: 78, correctLevel: QRCode.CorrectLevel.M });
+      return;
+    }
+  } catch (_) {}
+  box.innerHTML = `<span style="font-size:10px;font-weight:800;color:#08328E;text-align:center">${currentNumero}</span>`;
 }
 
 function majApercu() {
@@ -379,6 +428,7 @@ function majApercu() {
 
   const card = document.getElementById('invCard');
   card.style.backgroundImage = bgPhotoUrl ? `url("${bgPhotoUrl}")` : '';
+  synchroniserMessageCarte();
   majQR();
 }
 
@@ -404,34 +454,32 @@ function compresserImage(file, maxSize, quality, cb) {
 ['eventId','eventNom','eventDate','eventLieu','guestNom','guestTable','guestCat'].forEach((id) => {
   document.getElementById(id).addEventListener('input', majApercu);
 });
+document.getElementById('txtGenResult').addEventListener('input', synchroniserMessageCarte);
 document.getElementById('eventId').addEventListener('change', verifierCredit);
 document.getElementById('guestPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 480, 0.78, (u) => { guestPhotoUrl = u; majApercu(); }));
 document.getElementById('bgPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 1080, 0.75, (u) => { bgPhotoUrl = u; majApercu(); }));
 
 document.getElementById('btnGenTexte').addEventListener('click', genererTexteInvitation);
-
 document.getElementById('btnCopyTexte').addEventListener('click', async () => {
   const val = document.getElementById('txtGenResult').value.trim();
   if (!val) return;
+  synchroniserMessageCarte();
   try { await navigator.clipboard?.writeText(val); } catch (_) {}
-  setTxtMsg('ok', '✅ Texte copié dans le presse-papiers.');
+  setTxtMsg('ok', '✅ Texte copié et intégré sur la carte.');
 });
 
 document.getElementById('btnWaTexte').addEventListener('click', async () => {
-  if (!document.getElementById('txtGenResult').value.trim()) {
-    await genererTexteInvitation();
-  }
+  if (!document.getElementById('txtGenResult').value.trim()) await genererTexteInvitation();
   const text = document.getElementById('txtGenResult').value.trim();
   const tel = normaliserTelWA(document.getElementById('guestTel').value);
-  const url = tel
-    ? `https://wa.me/${tel}?text=${encodeURIComponent(text)}`
-    : `https://wa.me/?text=${encodeURIComponent(text)}`;
-  window.open(url, '_blank', 'noopener,noreferrer');
+  window.open(tel ? `https://wa.me/${tel}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 });
 
 document.getElementById('btnDownloadPng').addEventListener('click', async () => {
+  synchroniserMessageCarte();
+  majQR();
   const card = document.getElementById('invCard');
-  const canvas = await html2canvas(card, { scale: 2, useCORS: true });
+  const canvas = await html2canvas(card, { scale: 2, useCORS: true, allowTaint: true });
   const a = document.createElement('a');
   a.download = `invitation-${currentNumero}.png`;
   a.href = canvas.toDataURL('image/png');
@@ -444,6 +492,7 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
   const btn = document.getElementById('btnSaveInv');
   const acc = lireCompteActif() || {};
   const eventId = document.getElementById('eventId').value.trim();
+  const msgTexte = document.getElementById('txtGenResult').value.trim() || null;
 
   if (supabase && acc && creditRestant !== null && creditRestant <= 0) {
     msg.className = 'status err';
@@ -461,18 +510,23 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
     table_numero: document.getElementById('guestTable').value.trim(),
     categorie: document.getElementById('guestCat').value,
     photo_url: guestPhotoUrl || null,
+    message_invitation: msgTexte,
     statut: 'valide',
     organisateur_id: acc.id || acc.orgId || null
   };
 
   try {
     if (supabase) {
-      const { error } = await supabase.from('billets').insert([row]);
+      let { error } = await supabase.from('billets').insert([row]);
+      if (error && String(error.message || '').includes('message_invitation')) {
+        const { message_invitation, ...fallbackRow } = row;
+        ({ error } = await supabase.from('billets').insert([fallbackRow]));
+      }
       if (error) throw error;
     }
     msg.className = 'status ok';
-    msg.textContent = `✅ Invitation enregistrée (${currentNumero} — ${row.table_numero}). Vous pouvez la télécharger en PNG.`;
-    majQR();
+    msg.textContent = `✅ Invitation enregistrée (${currentNumero} — ${row.table_numero}). QR et message intégrés.`;
+    majApercu();
     currentNumero = `KT-${Date.now().toString().slice(-6)}`;
     currentSecours = String(Math.floor(1000 + Math.random() * 9000));
     await verifierCredit();
@@ -484,6 +538,18 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
   }
 });
 
+function lirePreuvesLocalesAcc(acc) {
+  if (!acc) return [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_PREUVES_LOCAL) || '[]');
+    const ids = [acc.id, acc.orgId, acc.gmail, acc.phone].filter(Boolean).map((v) => String(v).toLowerCase());
+    return (Array.isArray(raw) ? raw : []).filter((r) => {
+      const vals = [r.organisateur_id, r.organisateur_gmail, r.organisateur_tel].filter(Boolean).map((v) => String(v).toLowerCase());
+      return vals.some((v) => ids.includes(v));
+    });
+  } catch (_) { return []; }
+}
+
 async function verifierCredit() {
   const bar = document.getElementById('creditBar');
   const label = document.getElementById('creditLabel');
@@ -492,11 +558,18 @@ async function verifierCredit() {
   const orgId = acc?.id || acc?.orgId || '';
   const eventId = document.getElementById('eventId').value.trim();
 
+  const localProofs = lirePreuvesLocalesAcc(acc);
+
   if (!supabase || !acc || !orgId) {
-    creditRestant = null;
+    const totalLocalValide = localProofs
+      .filter((p) => String(p.statut || '').toLowerCase().includes('valid'))
+      .reduce((s, p) => s + Number(p.nb_invitations || 0), 0);
+    creditRestant = totalLocalValide > 0 ? totalLocalValide : null;
     bar.classList.remove('empty');
     btn.disabled = false;
-    label.textContent = 'Mode aperçu / local — connectez-vous pour synchroniser vos crédits DG.';
+    label.textContent = totalLocalValide > 0
+      ? `Crédit local validé DG : ${totalLocalValide} invitation(s)`
+      : 'Mode aperçu / local — connectez-vous pour synchroniser vos crédits DG.';
     return;
   }
 
@@ -507,11 +580,17 @@ async function verifierCredit() {
       : supabase.from('billets').select('id').eq('organisateur_id', orgId)
   ]);
 
-  const totalValide = (preuves || [])
-    .filter((p) => String(p.statut || '').toLowerCase() === 'valide')
+  const combinedProofs = [...(preuves || []), ...localProofs];
+  const totalValide = combinedProofs
+    .filter((p) => String(p.statut || '').toLowerCase().includes('valid'))
     .reduce((s, p) => s + Number(p.nb_invitations || 0), 0);
   const dejaEmis = (billets || []).length;
   creditRestant = Math.max(0, totalValide - dejaEmis);
+
+  if (lastKnownValideTotal > 0 && totalValide > lastKnownValideTotal) {
+    notifierBanner(`🔔 DG : +${totalValide - lastKnownValideTotal} invitation(s) validée(s) ! Solde mis à jour en temps réel.`);
+  }
+  lastKnownValideTotal = totalValide;
 
   label.textContent = `Crédit restant : ${creditRestant} invitation(s) (Validé DG : ${totalValide} • Émis : ${dejaEmis})`;
   if (creditRestant <= 0) {
@@ -523,6 +602,33 @@ async function verifierCredit() {
   }
 }
 
+function activerTempsReel(acc) {
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_PREUVES_LOCAL || e.key === STORAGE_NOTIF_ORG) verifierCredit();
+  });
+  if (bc) {
+    bc.onmessage = (ev) => {
+      if (ev?.data?.type === 'DG_VALIDATION') {
+        notifierBanner(`🔔 ${ev.data.message || 'Achat d’invitations validé par le DG.'}`);
+        verifierCredit();
+      }
+    };
+  }
+  if (!supabase || !acc?.id) return;
+  if (realtimeChannel) supabase.removeChannel(realtimeChannel);
+  realtimeChannel = supabase
+    .channel(`kt-inv-credits-${acc.id}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'achats_invitations_preuves', filter: `organisateur_id=eq.${acc.id}` }, (payload) => {
+      const st = String(payload?.new?.statut || '').toLowerCase();
+      if (st.includes('valid')) {
+        notifierBanner(`🔔 DG a validé votre achat (${payload.new.nb_invitations || 0} invitations).`);
+      }
+      verifierCredit();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'billets', filter: `organisateur_id=eq.${acc.id}` }, () => verifierCredit())
+    .subscribe();
+}
+
 (async () => {
   const acc = lireCompteActif();
   if (acc?.lastEventId) document.getElementById('eventId').value = acc.lastEventId;
@@ -531,7 +637,9 @@ async function verifierCredit() {
     const sb = await import('./supabase.js');
     supabase = sb.supabase ?? null;
   } catch (_) {}
-  verifierCredit();
+  await verifierCredit();
+  activerTempsReel(acc);
+  setInterval(verifierCredit, 15000);
 })();
 </script>
 </body>
