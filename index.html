@@ -160,6 +160,7 @@ video { width: 100%; border-radius: 14px; background: #0F172A; display: none; ma
 hr { margin: 16px 0; border: 0; border-top: 1px solid var(--bordure); }
 .guest-photo { width: 68px; height: 68px; border-radius: 999px; object-fit: cover; border: 3px solid var(--blanc); background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: var(--bleu-royal); overflow: hidden; flex-shrink: 0; }
 .code-secours { background: var(--bleu-royal); color: var(--blanc); display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 18px; font-weight: 900; letter-spacing: 4px; margin-top: 6px; }
+.history-list { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; max-height: 160px; overflow-y: auto; }
 
 .trust-strip { background: var(--blanc); border-top: 1px solid var(--bordure); border-bottom: 1px solid var(--bordure); padding: 14px 16px; }
 .trust-inner { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 13px; font-weight: 700; color: var(--texte); }
@@ -514,7 +515,7 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
       <div class="card">
         <h2>🔐 Scanner Agent — Hors-ligne</h2>
         <label>Référence de l'événement</label><input id="scanEventId">
-        <label>Numéro d'ordre Agent (ex. : NGA A 2)</label><input type="text" id="pin" autocomplete="off">
+        <label>PIN / Téléphone / Identifiant Agent</label><input type="text" id="pin" autocomplete="off">
         <button type="button" class="btn btn-bleu" id="btnLoginAgent">Vérifier mon habilitation &amp; me connecter</button>
         <div id="loginMsg"></div>
         <div id="step2" class="hidden">
@@ -537,14 +538,14 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
           </div>
           <div id="scanResult"></div>
           <p style="margin-top:10px">Validés : <b id="cValide">0</b> | Fraudes : <b id="cFraude">0</b> | Restants : <b id="cRest">350</b></p>
-          <div id="history" class="small">Aucun scan.</div>
+          <div id="history" class="small history-list">Aucun scan.</div>
           <button type="button" class="btn btn-light" id="btnSyncEvening">🌙 Synchroniser la file hors-ligne</button>
           <p id="syncMsg" class="small"></p>
         </div>
       </div>
       <div class="card">
         <h2>📖 Contrôle d'accès</h2>
-        <p>Habilitation vérifiée par événement, validation atomique en ligne et file IndexedDB hors-ligne anti-doublon.</p>
+        <p>Habilitation vérifiée par RPC (avec repli cache local), validation atomique en ligne et file IndexedDB hors-ligne anti-doublon.</p>
       </div>
     </div>
   </div>
@@ -607,6 +608,8 @@ let stopCameraFn = null, valide = 0, fraude = 0, rest = 350, dernierBillet = nul
 let publicEventsCache = [], activeAgendaFilter = '', searchDebounceTimer = null;
 let controleurConnecte = null, depotCaptureDataUrl = '';
 let solPhotoFile = null, solPhotoCompressed = '', dernierBilletPublic = null;
+let deferredInstallPrompt = null;
+const scanHistory = [];
 
 const escapeHTML = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const setChargementGlobal = (actif, texte = 'Chargement...') => {
@@ -711,7 +714,7 @@ async function envoyerPreuveDepotDG() {
     const payload = {
       evenementId,
       organisateurId: identite.organisateur_id,
-      organisateurNom: identite.organisateur_nom || document.getElementById('evName').value.trim() || 'Organisateur Privé',
+      organisateurNom: identite.organisateur_nom || document.getElementById('evName')?.value?.trim() || 'Organisateur Privé',
       organisateurTel: identite.organisateur_tel || '',
       organisateurGmail: identite.organisateur_gmail || '',
       modeDepot, devise, montantDeclare, referenceDepot, nbInvitations,
@@ -824,7 +827,7 @@ function majBadgeSollicitationsLocales() {
 async function chargerEvenementsPublicsSupabase() {
   if (!supabase) return;
   try {
-    const { data, error } = await supabase.from('evenements').select('*').eq('statut', 'valide').order('created_at', { ascending: false }).limit(50);
+    const { data, error } = await supabase.from('evenements').select('*').eq('statut', 'valide').limit(50);
     if (error || !Array.isArray(data) || !data.length) return;
     const mapped = data
       .filter((e) => (e.type || e.mode || 'public') === 'public' && String(e.statut || '').toLowerCase() === 'valide')
@@ -976,12 +979,31 @@ async function loginAgent() {
   const numOrdre = document.getElementById('pin').value.trim();
   const msg = document.getElementById('loginMsg');
   controleurConnecte = null;
-  if (!eventId || numOrdre.length < 3) { msg.innerHTML = `<div class="scan-result scan-faux">Événement et numéro d'ordre requis.</div>`; return; }
+  if (!estUuidValide(eventId) || numOrdre.length < 3) {
+    msg.innerHTML = `<div class="scan-result scan-faux">UUID d'événement valide et identifiant agent (PIN/tél) requis.</div>`;
+    return;
+  }
   if (typeof verifierHabilitationControleur === 'function') {
     const hab = await verifierHabilitationControleur({ supabase, agentId: numOrdre, evenementId: eventId });
-    if (!hab?.autorise) { msg.innerHTML = `<div class="scan-result scan-faux">Accès refusé pour cet événement.</div>`; return; }
+    if (!hab?.autorise) {
+      const raison = hab?.raison ? ` (${hab.raison})` : '';
+      msg.innerHTML = `<div class="scan-result scan-faux">Accès refusé pour cet événement${escapeHTML(raison)}.</div>`;
+      return;
+    }
+    const idCanonique = hab.agentId || numOrdre;
+    controleurConnecte = {
+      autorise: true,
+      agentId: idCanonique,
+      codeOrdre: hab.codeOrdre || numOrdre,
+      porte: hab.porte || 'Entrée principale',
+      nom_complet: hab.nomComplet || hab.codeOrdre || numOrdre,
+      source: hab.source || 'rpc'
+    };
+    msg.innerHTML = `<div class="scan-result scan-valide">Contrôleur habilité : ${escapeHTML(controleurConnecte.nom_complet)} (${escapeHTML(controleurConnecte.porte)} • ${escapeHTML(controleurConnecte.source)})</div>`;
+    document.getElementById('step2').classList.remove('hidden');
+    return;
   }
-  controleurConnecte = { autorise: true, agentId: numOrdre, nom_complet: numOrdre };
+  controleurConnecte = { autorise: true, agentId: numOrdre, nom_complet: numOrdre, source: 'local' };
   msg.innerHTML = `<div class="scan-result scan-valide">Contrôleur habilité : ${escapeHTML(numOrdre)}</div>`;
   document.getElementById('step2').classList.remove('hidden');
 }
@@ -989,13 +1011,31 @@ async function loginAgent() {
 async function downloadList() {
   const eventId = document.getElementById('scanEventId').value.trim();
   if (!supabase || !estUuidValide(eventId)) return;
-  const { data } = await supabase.from('billets').select('*').eq('evenement_id', eventId);
+  const { data, error } = await supabase.from('billets').select('*').eq('evenement_id', eventId);
+  if (error) {
+    document.getElementById('dlStatus').textContent = `Erreur téléchargement : ${error.message}`;
+    return;
+  }
   const rows = data || [];
   if (typeof mettreEnCacheBillets === 'function') await mettreEnCacheBillets(rows);
+  const remaining = rows.filter((b) => !b.scanne && String(b.statut || '').toLowerCase() !== 'scanne').length;
+  valide = rows.length - remaining;
+  fraude = 0;
+  rest = remaining;
+  document.getElementById('cValide').textContent = valide;
+  document.getElementById('cFraude').textContent = fraude;
+  document.getElementById('cRest').textContent = rest;
   document.getElementById('dlStatus').textContent = 'Liste prête (IndexedDB)';
-  document.getElementById('dlInfos').textContent = `${rows.length} billet(s) mis en cache.`;
-  document.getElementById('cRest').textContent = rows.length; rest = rows.length;
+  document.getElementById('dlInfos').textContent = `${rows.length} billet(s) en cache • ${remaining} restant(s).`;
   document.getElementById('step3').classList.remove('hidden');
+}
+
+function pushScanHistory(label, ok) {
+  const time = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  scanHistory.unshift(`${ok ? '✅' : '⛔'} [${time}] ${label}`);
+  if (scanHistory.length > 25) scanHistory.pop();
+  const histEl = document.getElementById('history');
+  if (histEl) histEl.innerHTML = scanHistory.map((item) => `<div>${escapeHTML(item)}</div>`).join('');
 }
 
 async function traiterValeurScan(rawValue) {
@@ -1005,9 +1045,20 @@ async function traiterValeurScan(rawValue) {
   if (!v) return;
   if (typeof verifierEtScannerBillet === 'function') {
     const res = await verifierEtScannerBillet({ supabase, payloadBrut: v, agentId: controleurConnecte.agentId, evenementId: eventId });
-    if (res.ok) { valide++; rest = Math.max(0, rest - 1); document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-valide">${escapeHTML(res.message)}</div>`; }
-    else { fraude++; document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">${escapeHTML(res.message)}</div>`; }
-    document.getElementById('cValide').textContent = valide; document.getElementById('cFraude').textContent = fraude; document.getElementById('cRest').textContent = rest;
+    if (res.ok) {
+      valide++;
+      rest = typeof res.restants === 'number' ? Math.max(0, res.restants) : Math.max(0, rest - 1);
+      document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-valide">${escapeHTML(res.message || 'Billet valide')}</div>`;
+      pushScanHistory(res.numero || v, true);
+    } else {
+      fraude++;
+      if (typeof res.restants === 'number') rest = Math.max(0, res.restants);
+      document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">${escapeHTML(res.message || 'Billet refusé')}</div>`;
+      pushScanHistory(res.numero || v, false);
+    }
+    document.getElementById('cValide').textContent = valide;
+    document.getElementById('cFraude').textContent = fraude;
+    document.getElementById('cRest').textContent = rest;
   }
 }
 
@@ -1019,6 +1070,29 @@ function bindEvents() {
   document.getElementById('btnOpenSolliciterPublic')?.addEventListener('click', () => exigerCompteOrganisateur('solliciter-public'));
   document.getElementById('btnOpenAchatInvitations')?.addEventListener('click', () => exigerCompteOrganisateur('achat-invitations'));
   document.getElementById('formSolliciterPublic')?.addEventListener('submit', soumettreSollicitationPublic);
+
+  document.getElementById('btnWaPublic')?.addEventListener('click', () => {
+    const nom = document.getElementById('solOrgNom')?.value.trim() || 'Événement public';
+    const date = document.getElementById('solDate')?.value || '';
+    const lieu = document.getElementById('solLieu')?.value.trim() || '';
+    const texte = encodeURIComponent(`Bonjour Kongo-Ticket, demande d'événement public : ${nom} (${date} - ${lieu}).`);
+    window.open(`https://wa.me/243825888889?text=${texte}`, '_blank', 'noopener,noreferrer');
+  });
+
+  document.getElementById('btnInstallApp')?.addEventListener('click', async () => {
+    const notice = document.getElementById('installNotice');
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => null);
+      deferredInstallPrompt = null;
+      return;
+    }
+    if (notice) {
+      notice.className = 'status status-warn';
+      notice.classList.remove('hidden');
+      notice.textContent = '📲 Pour installer : ouvrez le menu du navigateur (⋮ ou Partager) puis « Ajouter à l’écran d’accueil ».';
+    }
+  });
 
   document.getElementById('solPhotoInput')?.addEventListener('change', async (e) => {
     solPhotoFile = e.target.files?.[0] || null;
@@ -1157,6 +1231,17 @@ function bindEvents() {
     }
   });
 }
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('btnInstallApp');
+  if (btn) btn.textContent = '✓ Installée';
+});
 
 bindEvents();
 majBadgeSollicitationsLocales();
