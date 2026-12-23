@@ -24,17 +24,20 @@ main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; }
 .card { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid #E2E8F0; box-shadow: 0 4px 14px rgba(15,23,42,.05); margin-bottom: 16px; }
 .credit-bar { background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 12px; padding: 12px 14px; font-weight: 800; color: #1E3A8A; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .credit-bar.empty { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+.credit-bar.pending { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
 .live-toast { background: #DCFCE7; border: 1.5px solid #86EFAC; color: #166534; border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 13.5px; margin-top: 10px; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
 label { display: block; font-weight: 700; font-size: 13px; margin: 11px 0 4px; }
 input, select, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--bord); border-radius: 10px; font-size: 14.5px; background: #fff; }
 textarea { min-height: 130px; resize: vertical; line-height: 1.5; margin-top: 10px; }
+fieldset { border: 0; }
+fieldset:disabled { opacity: 0.58; }
 .btn { width: 100%; border: 0; padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 14.5px; cursor: pointer; margin-top: 10px; }
 .btn-bleu { background: var(--bleu); color: #fff; }
 .btn-orange { background: linear-gradient(90deg, var(--orange), #EA580C); color: #fff; }
 .btn-green { background: var(--vert); color: #fff; }
-.btn:disabled { opacity: .65; cursor: not-allowed; }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
 .status { padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 13px; margin-top: 10px; }
 .ok { background: #DCFCE7; color: #166534; }
 .err { background: #FEE2E2; color: #991B1B; }
@@ -116,15 +119,15 @@ textarea { min-height: 130px; resize: vertical; line-height: 1.5; margin-top: 10
 
 <main>
   <div class="card" style="padding:14px">
-    <div class="credit-bar" id="creditBar">
-      <span id="creditLabel">Crédit validé DG : vérification...</span>
-      <a href="achat-invitations.html" style="color:var(--bleu);font-weight:800;font-size:13px">+ Commander un pack</a>
+    <div class="credit-bar empty" id="creditBar">
+      <span id="creditLabel">🔒 Crédit validé DG : vérification en cours...</span>
+      <a href="achat-invitations.html" style="color:inherit;font-weight:900;font-size:13px;text-decoration:underline">+ Acheter / Voir mes preuves</a>
     </div>
     <div id="liveNotifBanner" class="live-toast hidden"></div>
   </div>
 
   <div class="layout">
-    <div>
+    <fieldset id="inviteFieldset" disabled>
       <div class="card">
         <h2>Informations de l'invité</h2>
         <form id="formInv">
@@ -229,7 +232,7 @@ textarea { min-height: 130px; resize: vertical; line-height: 1.5; margin-top: 10
         </div>
         <div id="txtGenMsg" class="status ok hidden"></div>
       </div>
-    </div>
+    </fieldset>
 
     <div>
       <div class="inv-preview" id="invCard">
@@ -260,8 +263,8 @@ textarea { min-height: 130px; resize: vertical; line-height: 1.5; margin-top: 10
         </div>
       </div>
 
-      <button type="button" class="btn btn-orange" id="btnDownloadPng">⬇️ Télécharger l'invitation (PNG)</button>
-      <button type="button" class="btn btn-green" id="btnPrintInv" onclick="window.print()">🖨️ Imprimer</button>
+      <button type="button" class="btn btn-orange" id="btnDownloadPng" disabled>⬇️ Télécharger l'invitation (PNG)</button>
+      <button type="button" class="btn btn-green" id="btnPrintInv" onclick="window.print()" disabled>🖨️ Imprimer</button>
     </div>
   </div>
 </main>
@@ -275,13 +278,29 @@ let guestPhotoUrl = '';
 let bgPhotoUrl = '';
 let currentNumero = `KT-${Date.now().toString().slice(-6)}`;
 let currentSecours = String(Math.floor(1000 + Math.random() * 9000));
-let creditRestant = null;
+let creditRestant = 0;
 let lastKnownValideTotal = 0;
 let realtimeChannel = null;
 const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kt_dg_credits_v1') : null;
 
 function lireCompteActif() {
   try { return JSON.parse(localStorage.getItem('kongoticket_organizer_account_v1') || 'null'); } catch (_) { return null; }
+}
+
+function getOrgAliases(acc) {
+  if (!acc) return [];
+  return [...new Set([acc.id, acc.orgId, acc.gmail, acc.email, acc.phone]
+    .filter(Boolean)
+    .map((v) => String(v).trim().toLowerCase()))];
+}
+
+function matchesAccount(row, acc) {
+  const aliases = getOrgAliases(acc);
+  if (!aliases.length || !row) return false;
+  const vals = [row.organisateur_id, row.organisateur_gmail, row.organisateur_tel]
+    .filter(Boolean)
+    .map((v) => String(v).trim().toLowerCase());
+  return vals.some((v) => aliases.includes(v));
 }
 
 function normaliserTelWA(raw) {
@@ -340,6 +359,7 @@ function synchroniserMessageCarte() {
 }
 
 async function genererTexteInvitation() {
+  if (creditRestant <= 0) return;
   const engine = document.getElementById('txtEngine')?.value || 'groq';
   const style = document.getElementById('txtStyle').value;
   const lang = document.getElementById('txtLang').value;
@@ -380,7 +400,7 @@ async function genererTexteInvitation() {
     setTxtMsg('warn', '⚠️ Secours local utilisé et intégré sur la carte.');
   } finally {
     synchroniserMessageCarte();
-    btn.disabled = false;
+    btn.disabled = creditRestant <= 0;
     btn.textContent = '✨ Générer & intégrer le texte';
   }
 }
@@ -455,12 +475,12 @@ function compresserImage(file, maxSize, quality, cb) {
   document.getElementById(id).addEventListener('input', majApercu);
 });
 document.getElementById('txtGenResult').addEventListener('input', synchroniserMessageCarte);
-document.getElementById('eventId').addEventListener('change', verifierCredit);
 document.getElementById('guestPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 480, 0.78, (u) => { guestPhotoUrl = u; majApercu(); }));
 document.getElementById('bgPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 1080, 0.75, (u) => { bgPhotoUrl = u; majApercu(); }));
 
 document.getElementById('btnGenTexte').addEventListener('click', genererTexteInvitation);
 document.getElementById('btnCopyTexte').addEventListener('click', async () => {
+  if (creditRestant <= 0) return;
   const val = document.getElementById('txtGenResult').value.trim();
   if (!val) return;
   synchroniserMessageCarte();
@@ -469,6 +489,7 @@ document.getElementById('btnCopyTexte').addEventListener('click', async () => {
 });
 
 document.getElementById('btnWaTexte').addEventListener('click', async () => {
+  if (creditRestant <= 0) return;
   if (!document.getElementById('txtGenResult').value.trim()) await genererTexteInvitation();
   const text = document.getElementById('txtGenResult').value.trim();
   const tel = normaliserTelWA(document.getElementById('guestTel').value);
@@ -476,6 +497,7 @@ document.getElementById('btnWaTexte').addEventListener('click', async () => {
 });
 
 document.getElementById('btnDownloadPng').addEventListener('click', async () => {
+  if (creditRestant <= 0) return;
   synchroniserMessageCarte();
   majQR();
   const card = document.getElementById('invCard');
@@ -490,17 +512,24 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = document.getElementById('invMsg');
   const btn = document.getElementById('btnSaveInv');
-  const acc = lireCompteActif() || {};
+  const acc = lireCompteActif();
   const eventId = document.getElementById('eventId').value.trim();
   const msgTexte = document.getElementById('txtGenResult').value.trim() || null;
 
-  if (supabase && acc && creditRestant !== null && creditRestant <= 0) {
+  if (!acc) {
     msg.className = 'status err';
-    msg.textContent = '❌ Solde épuisé : commandez un pack dans « Acheter des invitations » puis attendez la validation DG.';
+    msg.textContent = '🔒 Connectez-vous d’abord dans « Mon Profil » pour créer des invitations.';
+    return;
+  }
+
+  if (creditRestant <= 0) {
+    msg.className = 'status err';
+    msg.textContent = '🔒 Formulaire verrouillé : achetez un pack puis attendez la validation DG.';
     return;
   }
 
   btn.disabled = true;
+  const orgId = acc.id || acc.orgId || acc.gmail;
   const row = {
     evenement_id: eventId,
     numero: currentNumero,
@@ -512,7 +541,7 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
     photo_url: guestPhotoUrl || null,
     message_invitation: msgTexte,
     statut: 'valide',
-    organisateur_id: acc.id || acc.orgId || null
+    organisateur_id: orgId
   };
 
   try {
@@ -527,14 +556,18 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
     msg.className = 'status ok';
     msg.textContent = `✅ Invitation enregistrée (${currentNumero} — ${row.table_numero}). QR et message intégrés.`;
     majApercu();
+    document.getElementById('guestNom').value = '';
+    document.getElementById('guestTel').value = '';
+    document.getElementById('guestTable').value = '';
     currentNumero = `KT-${Date.now().toString().slice(-6)}`;
     currentSecours = String(Math.floor(1000 + Math.random() * 9000));
+    majApercu();
     await verifierCredit();
   } catch (err) {
     msg.className = 'status err';
     msg.textContent = `❌ ${err.message}`;
   } finally {
-    if (creditRestant === null || creditRestant > 0) btn.disabled = false;
+    btn.disabled = creditRestant <= 0;
   }
 });
 
@@ -542,64 +575,81 @@ function lirePreuvesLocalesAcc(acc) {
   if (!acc) return [];
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_PREUVES_LOCAL) || '[]');
-    const ids = [acc.id, acc.orgId, acc.gmail, acc.phone].filter(Boolean).map((v) => String(v).toLowerCase());
-    return (Array.isArray(raw) ? raw : []).filter((r) => {
-      const vals = [r.organisateur_id, r.organisateur_gmail, r.organisateur_tel].filter(Boolean).map((v) => String(v).toLowerCase());
-      return vals.some((v) => ids.includes(v));
-    });
+    return (Array.isArray(raw) ? raw : []).filter((r) => matchesAccount(r, acc));
   } catch (_) { return []; }
 }
 
-async function verifierCredit() {
+function appliquerVerrouillageUI(valide, dejaEmis, enAttente, modeTexte) {
+  creditRestant = Math.max(0, Number(valide || 0) - Number(dejaEmis || 0));
+  const debloque = creditRestant > 0;
+
+  const fieldset = document.getElementById('inviteFieldset');
   const bar = document.getElementById('creditBar');
   const label = document.getElementById('creditLabel');
-  const btn = document.getElementById('btnSaveInv');
-  const acc = lireCompteActif();
-  const orgId = acc?.id || acc?.orgId || '';
-  const eventId = document.getElementById('eventId').value.trim();
+  const btnSave = document.getElementById('btnSaveInv');
+  const btnDl = document.getElementById('btnDownloadPng');
+  const btnPrint = document.getElementById('btnPrintInv');
 
-  const localProofs = lirePreuvesLocalesAcc(acc);
+  fieldset.disabled = !debloque;
+  btnSave.disabled = !debloque;
+  btnDl.disabled = !debloque;
+  btnPrint.disabled = !debloque;
 
-  if (!supabase || !acc || !orgId) {
-    const totalLocalValide = localProofs
-      .filter((p) => String(p.statut || '').toLowerCase().includes('valid'))
-      .reduce((s, p) => s + Number(p.nb_invitations || 0), 0);
-    creditRestant = totalLocalValide > 0 ? totalLocalValide : null;
-    bar.classList.remove('empty');
-    btn.disabled = false;
-    label.textContent = totalLocalValide > 0
-      ? `Crédit local validé DG : ${totalLocalValide} invitation(s)`
-      : 'Mode aperçu / local — connectez-vous pour synchroniser vos crédits DG.';
+  if (modeTexte) {
+    bar.className = 'credit-bar empty';
+    label.textContent = modeTexte;
     return;
   }
 
-  const [{ data: preuves }, { data: billets }] = await Promise.all([
-    supabase.from('achats_invitations_preuves').select('nb_invitations,statut,evenement_id').eq('organisateur_id', orgId),
-    eventId
-      ? supabase.from('billets').select('id').eq('evenement_id', eventId)
-      : supabase.from('billets').select('id').eq('organisateur_id', orgId)
-  ]);
+  if (debloque) {
+    bar.className = 'credit-bar';
+    label.textContent = `✅ Crédit restant : ${creditRestant} invitation(s) (Validé DG : ${valide} • Émis : ${dejaEmis})`;
+  } else if (enAttente > 0) {
+    bar.className = 'credit-bar pending';
+    label.textContent = `⏳ Formulaire verrouillé : ${enAttente} preuve(s) en attente de validation DG.`;
+  } else {
+    bar.className = 'credit-bar empty';
+    label.textContent = `🔒 Formulaire verrouillé : achetez un pack et attendez la validation DG (Émis : ${dejaEmis}).`;
+  }
+}
 
-  const combinedProofs = [...(preuves || []), ...localProofs];
+async function verifierCredit() {
+  const acc = lireCompteActif();
+  if (!acc) {
+    appliquerVerrouillageUI(0, 0, 0, '🔒 Connectez-vous dans « Mon Profil » pour vérifier votre crédit DG.');
+    return;
+  }
+
+  const localProofs = lirePreuvesLocalesAcc(acc);
+  let dbProofs = [];
+  let dbBillets = [];
+
+  if (supabase) {
+    try {
+      const [prRes, biRes] = await Promise.all([
+        supabase.from('achats_invitations_preuves').select('nb_invitations,statut,organisateur_id,organisateur_gmail,organisateur_tel').limit(300),
+        supabase.from('billets').select('id,organisateur_id,organisateur_gmail,organisateur_tel').limit(1000)
+      ]);
+      dbProofs = (prRes.data || []).filter((p) => matchesAccount(p, acc));
+      dbBillets = (biRes.data || []).filter((b) => matchesAccount(b, acc));
+    } catch (_) {}
+  }
+
+  const combinedProofs = [...dbProofs, ...localProofs];
   const totalValide = combinedProofs
     .filter((p) => String(p.statut || '').toLowerCase().includes('valid'))
     .reduce((s, p) => s + Number(p.nb_invitations || 0), 0);
-  const dejaEmis = (billets || []).length;
-  creditRestant = Math.max(0, totalValide - dejaEmis);
+  const enAttente = combinedProofs
+    .filter((p) => String(p.statut || '').toLowerCase().includes('attente'))
+    .length;
+  const dejaEmis = dbBillets.length;
 
   if (lastKnownValideTotal > 0 && totalValide > lastKnownValideTotal) {
-    notifierBanner(`🔔 DG : +${totalValide - lastKnownValideTotal} invitation(s) validée(s) ! Solde mis à jour en temps réel.`);
+    notifierBanner(`🔔 DG : +${totalValide - lastKnownValideTotal} invitation(s) validée(s) ! Formulaire débloqué.`);
   }
   lastKnownValideTotal = totalValide;
 
-  label.textContent = `Crédit restant : ${creditRestant} invitation(s) (Validé DG : ${totalValide} • Émis : ${dejaEmis})`;
-  if (creditRestant <= 0) {
-    bar.classList.add('empty');
-    btn.disabled = true;
-  } else {
-    bar.classList.remove('empty');
-    btn.disabled = false;
-  }
+  appliquerVerrouillageUI(totalValide, dejaEmis, enAttente, '');
 }
 
 function activerTempsReel(acc) {
@@ -608,24 +658,31 @@ function activerTempsReel(acc) {
   });
   if (bc) {
     bc.onmessage = (ev) => {
-      if (ev?.data?.type === 'DG_VALIDATION') {
-        notifierBanner(`🔔 ${ev.data.message || 'Achat d’invitations validé par le DG.'}`);
+      const data = ev?.data || {};
+      if (data.type === 'DG_VALIDATION') {
+        if (data.orgId && acc && !matchesAccount({ organisateur_id: data.orgId }, acc)) return;
+        notifierBanner(`🔔 ${data.message || 'Achat d’invitations validé par le DG.'}`);
         verifierCredit();
       }
     };
   }
-  if (!supabase || !acc?.id) return;
+  if (!supabase || !acc) return;
   if (realtimeChannel) supabase.removeChannel(realtimeChannel);
   realtimeChannel = supabase
-    .channel(`kt-inv-credits-${acc.id}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'achats_invitations_preuves', filter: `organisateur_id=eq.${acc.id}` }, (payload) => {
-      const st = String(payload?.new?.statut || '').toLowerCase();
-      if (st.includes('valid')) {
-        notifierBanner(`🔔 DG a validé votre achat (${payload.new.nb_invitations || 0} invitations).`);
+    .channel('kt-inv-credits-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'achats_invitations_preuves' }, (payload) => {
+      const row = payload.new || payload.old;
+      if (row && !matchesAccount(row, acc)) return;
+      if (String(row?.statut || '').toLowerCase().includes('valid')) {
+        notifierBanner(`🔔 DG a validé votre achat (${row.nb_invitations || 0} invitations).`);
       }
       verifierCredit();
     })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'billets', filter: `organisateur_id=eq.${acc.id}` }, () => verifierCredit())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'billets' }, (payload) => {
+      const row = payload.new || payload.old;
+      if (row && !matchesAccount(row, acc)) return;
+      verifierCredit();
+    })
     .subscribe();
 }
 
