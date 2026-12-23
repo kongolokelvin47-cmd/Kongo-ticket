@@ -413,7 +413,7 @@ const STORAGE_ORG_ACCOUNTS = 'kongoticket_organizer_accounts_v1';
 const STORAGE_ORG_SESSION = 'kongoticket_organizer_session_v1';
 const STORAGE_NEXT_ACTION_KEY = 'kongoticket_after_org_auth_v1';
 const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
-const ALLOWED_NEXT_TABS = new Set(['solliciter-public', 'prive']);
+const ALLOWED_NEXT_TABS = new Set(['solliciter-public', 'prive', 'achat-invitations', 'creer-invitation']);
 
 let supabase = null;
 let listerScansEnAttente = null;
@@ -456,6 +456,14 @@ function redirectIfNeeded() {
   const nextTab = getNextTab();
   if (!nextTab) return false;
   try { localStorage.removeItem(STORAGE_NEXT_ACTION_KEY); } catch (_) {}
+  if (nextTab === 'achat-invitations') {
+    window.location.href = 'achat-invitations.html';
+    return true;
+  }
+  if (nextTab === 'creer-invitation') {
+    window.location.href = 'creer-invitation.html';
+    return true;
+  }
   window.location.href = `index.html#tab=${encodeURIComponent(nextTab)}`;
   return true;
 }
@@ -918,10 +926,14 @@ document.getElementById('authLangSelect')?.addEventListener('change', (e) => {
   if (nextTab) {
     const notice = document.getElementById('nextActionNotice');
     if (notice) {
+      const messages = {
+        'achat-invitations': 'Connectez-vous ou créez votre profil professionnel pour acheter un pack d’invitations.',
+        'creer-invitation': 'Connectez-vous ou créez votre profil professionnel pour créer vos invitations privées.',
+        'prive': 'Connectez-vous ou créez votre profil professionnel pour créer un événement privé.',
+        'solliciter-public': 'Connectez-vous ou créez votre profil professionnel pour solliciter un événement public.'
+      };
       notice.classList.remove('hidden');
-      notice.textContent = nextTab === 'prive'
-        ? 'Connectez-vous ou créez votre profil professionnel pour créer un événement privé.'
-        : 'Connectez-vous ou créez votre profil professionnel pour solliciter un événement public.';
+      notice.textContent = messages[nextTab] || messages['solliciter-public'];
     }
   }
 
