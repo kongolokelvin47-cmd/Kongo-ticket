@@ -3,14 +3,15 @@
 // À placer à la racine sous : scan-offline.js
 // ============================================
 
-import { parserContenuQR } from './qr-sign.js';
+import { parserContenuQR, estSignatureValideFormat } from './qr-sign.js';
 import {
   obtenirBilletCache,
   marquerBilletScanneLocal,
   empilerScanHorsLigne,
   listerScansEnAttente,
   marquerScanSynchronise,
-  enregistrerEchecSync
+  enregistrerEchecSync,
+  compterBilletsRestants
 } from './offline-db.js';
 import { verifierHabilitationControleur } from './agents-dg.js';
 
@@ -64,21 +65,30 @@ export function arreterCamera(videoEl) {
   }
   if (videoEl) {
     videoEl.srcObject = null;
+    videoEl.style.display = 'none';
   }
   scanVerrou = false;
 }
 
-export async function demarrerCamera({
-  videoEl,
-  canvasEl,
-  onPayloadDetecte,
-  onErreur
-}) {
+/**
+ * Compatible avec :
+ * - demarrerCamera(videoEl, onPayloadDetecte)
+ * - demarrerCamera({ videoEl, canvasEl, onPayloadDetecte, onErreur })
+ */
+export async function demarrerCamera(arg1, arg2) {
+  const isConfigObj = arg1 && typeof arg1 === 'object' && 'videoEl' in arg1;
+  const videoEl = isConfigObj ? arg1.videoEl : arg1;
+  const canvasEl = isConfigObj
+    ? arg1.canvasEl
+    : (typeof document !== 'undefined' ? document.getElementById('scanCanvas') : null);
+  const onPayloadDetecte = isConfigObj ? arg1.onPayloadDetecte : arg2;
+  const onErreur = isConfigObj ? arg1.onErreur : null;
+
   arreterCamera(videoEl);
 
   if (!navigator.mediaDevices?.getUserMedia) {
     onErreur?.('Caméra non supportée sur cet appareil.');
-    return;
+    return () => arreterCamera(videoEl);
   }
 
   await chargerJsQR();
@@ -93,11 +103,14 @@ export async function demarrerCamera({
       video: { facingMode: { ideal: 'environment' } },
       audio: false
     });
-    videoEl.srcObject = streamActif;
-    await videoEl.play();
+    if (videoEl) {
+      videoEl.style.display = 'block';
+      videoEl.srcObject = streamActif;
+      await videoEl.play();
+    }
   } catch (err) {
     onErreur?.(`Accès caméra refusé ou indisponible : ${err?.message || err}`);
-    return;
+    return () => arreterCamera(videoEl);
   }
 
   const ctx = canvasEl?.getContext('2d', { willReadFrequently: true });
@@ -142,6 +155,15 @@ export async function demarrerCamera({
   };
 
   rafId = requestAnimationFrame(boucle);
+  return () => arreterCamera(videoEl);
+}
+
+function parserPayload(payloadBrut) {
+  const clean = String(payloadBrut || '').trim();
+  if (!clean) return { numero: '', signature: '', isSecours: false };
+  if (/^\d{4}$/.test(clean)) return { numero: clean, signature: '', isSecours: true };
+  const parsed = parserContenuQR(clean);
+  return { numero: parsed.numero, signature: parsed.signature, isSecours: false };
 }
 
 export async function verifierEtScannerBillet({
@@ -150,7 +172,7 @@ export async function verifierEtScannerBillet({
   agentId,
   evenementId
 }) {
-  const { numero, signature } = parserContenuQR(payloadBrut);
+  const { numero, signature, isSecours } = parserPayload(payloadBrut);
   if (!numero) {
     return { ok: false, code: 'QR_VIDE', message: 'QR code illisible ou vide.' };
   }
@@ -169,84 +191,119 @@ export async function verifierEtScannerBillet({
     };
   }
 
+  const agentCanonique = hab.agentId || agentId || null;
   const enLigne = Boolean(supabase && typeof navigator !== 'undefined' && navigator.onLine);
 
-  // 2. Validation atomique côté serveur (RPC FOR UPDATE)
-  if (enLigne) {
+  // 2. Validation atomique côté serveur (uniquement pour QR / numéro complet)
+  if (enLigne && !isSecours && typeof supabase.rpc === 'function') {
     try {
       const { data, error } = await supabase.rpc('scanner_billet_atomique', {
+        p_evenement_id: evenementId || null,
         p_numero: numero,
         p_signature: signature,
-        p_agent_id: agentId,
+        p_agent_id: agentCanonique,
         p_mode: 'en-ligne'
       });
 
       if (!error && data) {
-        if (data.ok) {
-          await marquerBilletScanneLocal(numero);
+        const row = Array.isArray(data) ? data[0] : data;
+        if (row?.ok) {
+          await marquerBilletScanneLocal(numero, agentCanonique).catch(() => {});
         }
-        return data;
+        const comptage = await compterBilletsRestants(evenementId).catch(() => null);
+        return {
+          ...row,
+          ok: Boolean(row?.ok),
+          numero,
+          restants: comptage?.restants
+        };
       }
     } catch (_) {}
   }
 
   // 3. Repli hors-ligne strict via cache IndexedDB + file anti-doublon
-  const cached = await obtenirBilletCache(numero);
+  const cached = await obtenirBilletCache(numero, evenementId);
   if (!cached) {
     await empilerScanHorsLigne({
+      evenement_id: evenementId || null,
       numero,
       signature,
-      agent_id: agentId,
+      agent_id: agentCanonique,
       mode: 'hors-ligne',
       resultat_local: 'INCONNU_LOCAL'
     });
+    const comptage = await compterBilletsRestants(evenementId).catch(() => null);
     return {
       ok: false,
       code: 'HORS_LIGNE_INCONNU',
+      numero,
+      restants: comptage?.restants,
       message: 'Billet absent du cache local. Enregistré pour vérification à la reconnexion.'
     };
   }
 
-  if (evenementId && cached.evenement_id && cached.evenement_id !== evenementId) {
+  const numeroCanonique = cached.numero || numero;
+
+  if (evenementId && cached.evenement_id && String(cached.evenement_id) !== String(evenementId)) {
     return {
       ok: false,
       code: 'MAUVAIS_EVENEMENT',
+      numero: numeroCanonique,
       message: 'Ce billet appartient à un autre événement.'
     };
   }
 
-  if (cached.signature_hash && signature && cached.signature_hash !== signature) {
+  if (signature && !estSignatureValideFormat(signature)) {
+    return {
+      ok: false,
+      code: 'FORMAT_SIGNATURE_INVALIDE',
+      numero: numeroCanonique,
+      message: 'Format de signature QR invalide.'
+    };
+  }
+
+  const sigAttendue = cached.signature_hash || cached.signature || '';
+  if (sigAttendue && signature && sigAttendue !== signature) {
     return {
       ok: false,
       code: 'SIGNATURE_INVALIDE',
+      numero: numeroCanonique,
       message: 'Signature QR invalide.'
     };
   }
 
   if (cached.statut === 'annule') {
-    return { ok: false, code: 'ANNULE', message: 'Billet annulé.' };
+    return { ok: false, code: 'ANNULE', numero: numeroCanonique, message: 'Billet annulé.' };
   }
 
-  if (cached.statut === 'scanne') {
+  if (cached.statut === 'scanne' || cached.scanne) {
+    const comptage = await compterBilletsRestants(evenementId).catch(() => null);
     return {
       ok: false,
       code: 'DEJA_SCANNE',
-      message: `Déjà scanné (${cached.scanne_a || 'local'}).`
+      numero: numeroCanonique,
+      restants: comptage?.restants,
+      message: `Déjà scanné (${cached.scanne_a || cached.scanne_le || 'local'}).`
     };
   }
 
-  await marquerBilletScanneLocal(numero);
+  await marquerBilletScanneLocal(numeroCanonique, agentCanonique);
   await empilerScanHorsLigne({
-    numero,
-    signature,
-    agent_id: agentId,
+    evenement_id: evenementId || cached.evenement_id || null,
+    numero: numeroCanonique,
+    signature: signature || sigAttendue,
+    agent_id: agentCanonique,
     mode: 'hors-ligne',
     resultat_local: 'VALIDE_LOCAL'
   });
 
+  const comptage = await compterBilletsRestants(evenementId).catch(() => null);
+
   return {
     ok: true,
     code: 'VALIDE_HORS_LIGNE',
+    numero: numeroCanonique,
+    restants: comptage?.restants,
     message: `Entrée validée hors-ligne (${cached.nom_invite || 'Invité'}). Synchronisation en attente.`
   };
 }
@@ -260,23 +317,25 @@ export async function synchroniserFileScans(supabase) {
   let synchronises = 0;
 
   for (const item of enAttente) {
+    const key = item.idempotency_key || item.scan_key;
     try {
       const { data, error } = await supabase.rpc('scanner_billet_atomique', {
+        p_evenement_id: item.evenement_id || null,
         p_numero: item.numero,
-        p_signature: item.signature,
-        p_agent_id: item.agent_id,
+        p_signature: item.signature || '',
+        p_agent_id: item.agent_id || null,
         p_mode: 'sync-hors-ligne'
       });
 
       if (error) {
-        await enregistrerEchecSync(item.idempotency_key, error.message);
+        await enregistrerEchecSync(key, error.message);
         continue;
       }
 
-      await marquerScanSynchronise(item.idempotency_key, data);
+      await marquerScanSynchronise(key, data);
       synchronises += 1;
     } catch (err) {
-      await enregistrerEchecSync(item.idempotency_key, err?.message || 'Erreur réseau');
+      await enregistrerEchecSync(key, err?.message || 'Erreur réseau');
     }
   }
 
