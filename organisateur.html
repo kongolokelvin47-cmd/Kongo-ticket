@@ -452,22 +452,6 @@ function getNextTab() {
   return '';
 }
 
-function redirectIfNeeded() {
-  const nextTab = getNextTab();
-  if (!nextTab) return false;
-  try { localStorage.removeItem(STORAGE_NEXT_ACTION_KEY); } catch (_) {}
-  if (nextTab === 'achat-invitations') {
-    window.location.href = 'achat-invitations.html';
-    return true;
-  }
-  if (nextTab === 'creer-invitation') {
-    window.location.href = 'creer-invitation.html';
-    return true;
-  }
-  window.location.href = `index.html#tab=${encodeURIComponent(nextTab)}`;
-  return true;
-}
-
 function setFeedback(id, type, text) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -519,7 +503,7 @@ function renderSavedEventChips(account, activeId = '') {
 function ouvrirProfil(account) {
   localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(account));
   localStorage.setItem(STORAGE_ORG_SESSION, JSON.stringify({ gmail: account.gmail, connectedAt: new Date().toISOString() }));
-  if (redirectIfNeeded()) return;
+  try { localStorage.removeItem(STORAGE_NEXT_ACTION_KEY); } catch (_) {}
 
   document.body.classList.add('is-logged-in');
   document.getElementById('authSection').classList.add('hidden');
@@ -927,10 +911,10 @@ document.getElementById('authLangSelect')?.addEventListener('change', (e) => {
     const notice = document.getElementById('nextActionNotice');
     if (notice) {
       const messages = {
-        'achat-invitations': 'Connectez-vous ou créez votre profil professionnel pour acheter un pack d’invitations.',
-        'creer-invitation': 'Connectez-vous ou créez votre profil professionnel pour créer vos invitations privées.',
-        'prive': 'Connectez-vous ou créez votre profil professionnel pour créer un événement privé.',
-        'solliciter-public': 'Connectez-vous ou créez votre profil professionnel pour solliciter un événement public.'
+        'achat-invitations': 'Connectez-vous ou créez votre profil professionnel pour acheter un pack d’invitations depuis votre compte.',
+        'creer-invitation': 'Connectez-vous ou créez votre profil professionnel pour créer vos invitations privées depuis votre compte.',
+        'prive': 'Connectez-vous ou créez votre profil professionnel pour gérer votre événement privé depuis votre compte.',
+        'solliciter-public': 'Connectez-vous ou créez votre profil professionnel pour solliciter un événement public depuis votre compte.'
       };
       notice.classList.remove('hidden');
       notice.textContent = messages[nextTab] || messages['solliciter-public'];
