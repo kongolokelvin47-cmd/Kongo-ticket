@@ -328,6 +328,8 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
 const DG_PIN_DEMO = '7890';
 const DG_TEL_1 = '0825888889';
 const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
+const STORAGE_NOTIF_ORG = 'kongoticket_org_notifications_v1';
+const bcCredits = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kt_dg_credits_v1') : null;
 
 let supabase = null;
 let verser30Avant = async () => ({ avant30: 0, apres70: 0 });
@@ -346,6 +348,7 @@ let LIVE_TIMER = null, pendingConfirmAction = null, activeOrgFilter = null;
 const escapeHTML = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const setBanner = (type, text) => { const el = document.getElementById('dgActionBanner'); if (el) { el.className = `status ${type}`; el.textContent = text; } };
 const estScanne = (b) => Boolean(b.statut === 'scanne' || b.scanne_a);
+const estEnAttentePreuve = (p) => ['en_attente_validation_dg', 'en_attente', 'demande'].includes(String(p?.statut || '').toLowerCase());
 const csvEscape = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 
 function lirePreuvesLocales() {
@@ -358,6 +361,24 @@ function lirePreuvesLocales() {
 function majPreuveLocale(id, patch) {
   const list = lirePreuvesLocales().map((p) => (p.id === id ? { ...p, ...patch } : p));
   localStorage.setItem(STORAGE_PREUVES_LOCAL, JSON.stringify(list));
+}
+
+function notifierOrganisateurValidation(preuve, nbInv) {
+  const orgId = preuve?.organisateur_id || preuve?.organisateur_gmail || preuve?.organisateur_tel || '';
+  const notif = {
+    id: `NOTIF-${Date.now()}`,
+    organisateur_id: orgId,
+    evenement_id: preuve?.evenement_id || null,
+    titre: 'Achat d’invitations validé DG',
+    message: `+${Number(nbInv || 0)} invitation(s) validée(s) par le DG.`,
+    date: new Date().toISOString()
+  };
+  try {
+    const list = JSON.parse(localStorage.getItem(STORAGE_NOTIF_ORG) || '[]');
+    list.unshift(notif);
+    localStorage.setItem(STORAGE_NOTIF_ORG, JSON.stringify((Array.isArray(list) ? list : []).slice(0, 50)));
+  } catch (_) {}
+  bcCredits?.postMessage({ type: 'DG_VALIDATION', orgId, message: notif.message, nbInv: Number(nbInv || 0) });
 }
 
 function getOrgKey(row) {
@@ -443,7 +464,7 @@ async function chargerTout() {
 
   if (!supabase) {
     ALL_PREUVES = preuvesLocales;
-    const enAttenteLoc = ALL_PREUVES.filter((p) => p.statut === 'en_attente_validation_dg').length;
+    const enAttenteLoc = ALL_PREUVES.filter(estEnAttentePreuve).length;
     document.getElementById('statPreuves').textContent = String(enAttenteLoc);
     st.textContent = `⚠️ Mode local / démo actif • ${enAttenteLoc} preuve(s) locale(s) en attente`;
     renderValidation(); renderPreuvesDepot(); renderEvents(); renderPaiements(); renderConcierge([], []); renderAgentsDGSection();
@@ -460,7 +481,7 @@ async function chargerTout() {
     const conciergeB = await safeSelect('demandes_concierge_dg', (q) => q.limit(50));
     const agentProposals = await safeSelect('propositions_agents_dg', (q) => q.limit(50));
 
-    const preuvesEnAttente = ALL_PREUVES.filter((p) => p.statut === 'en_attente_validation_dg').length;
+    const preuvesEnAttente = ALL_PREUVES.filter(estEnAttentePreuve).length;
     st.textContent = `✅ Connecté — ${ALL_EVENTS.length} événements • ${ALL_BILLETS.length} billets • ${preuvesEnAttente} preuve(s) en attente`;
     st.style.color = '#166534';
 
@@ -535,18 +556,27 @@ function renderPreuvesDepot() {
   el.querySelectorAll('[data-val-preuve]').forEach((btn) => btn.addEventListener('click', async () => {
     const id = btn.dataset.valPreuve;
     const isLocal = btn.dataset.local === '1';
+    const preuveObj = ALL_PREUVES.find((x) => String(x.id) === String(id)) || {};
     btn.disabled = true;
     const note = prompt('Note DG (optionnel) :', 'Paiement main en main vérifié et validé par le DG') || 'Validé par le DG';
     try {
       if (isLocal || !supabase) {
-        majPreuveLocale(id, { statut: 'valide', dg_note: note });
-      } else if (typeof validerAchatInvitationDG === 'function') {
-        await validerAchatInvitationDG(supabase, id, note);
+        majPreuveLocale(id, { statut: 'valide', dg_note: note, valide_a: new Date().toISOString() });
       } else {
-        const { error } = await supabase.from('achats_invitations_preuves').update({ statut: 'valide', dg_note: note }).eq('id', id);
-        if (error) throw error;
+        const { error: rpcError } = await supabase.rpc('valider_achat_invitations_dg', {
+          p_preuve_id: String(id),
+          p_note: note
+        });
+        if (rpcError) {
+          if (typeof validerAchatInvitationDG === 'function') {
+            await validerAchatInvitationDG(supabase, id, note);
+          } else {
+            throw rpcError;
+          }
+        }
       }
-      setBanner('status-ok', '✅ Preuve validée et crédit attribué.');
+      notifierOrganisateurValidation(preuveObj, preuveObj.nb_invitations || 0);
+      setBanner('status-ok', '✅ Preuve validée, crédit attribué et organisateur notifié.');
       await chargerTout();
     } catch (e) {
       btn.disabled = false;
