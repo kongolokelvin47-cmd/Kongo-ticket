@@ -413,9 +413,12 @@ const STORAGE_ORG_ACCOUNTS = 'kongoticket_organizer_accounts_v1';
 const STORAGE_ORG_SESSION = 'kongoticket_organizer_session_v1';
 const STORAGE_NEXT_ACTION_KEY = 'kongoticket_after_org_auth_v1';
 const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
+const STORAGE_NOTIF_ORG = 'kongoticket_org_notifications_v1';
 const ALLOWED_NEXT_TABS = new Set(['solliciter-public', 'prive', 'achat-invitations', 'creer-invitation']);
+const bcCredits = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kt_dg_credits_v1') : null;
 
 let supabase = null;
+let realtimeChannel = null;
 let listerScansEnAttente = null;
 let calculerSequestre = (revTotal, nbBillets) => {
   const r = Number(revTotal || 0), n = Number(nbBillets || 0);
@@ -435,6 +438,23 @@ function lirePreuvesLocales() {
     const raw = JSON.parse(localStorage.getItem(STORAGE_PREUVES_LOCAL) || '[]');
     return Array.isArray(raw) ? raw.map((x) => ({ ...x, _local: true })) : [];
   } catch (_) { return []; }
+}
+
+function lireNotifsOrgLocales() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_NOTIF_ORG) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch (_) { return []; }
+}
+
+function enregistrerNotifOrgLocale(notif) {
+  try {
+    const list = lireNotifsOrgLocales();
+    const id = notif.id || `NOTIF-${Date.now()}`;
+    if (list.some((x) => x.id === id)) return;
+    list.unshift({ ...notif, id, date: notif.date || new Date().toISOString() });
+    localStorage.setItem(STORAGE_NOTIF_ORG, JSON.stringify(list.slice(0, 50)));
+  } catch (_) {}
 }
 
 async function hashMotDePasse(pwd) {
@@ -500,6 +520,62 @@ function renderSavedEventChips(account, activeId = '') {
   }));
 }
 
+function matchesAccount(row, acc) {
+  if (!row || !acc) return false;
+  const ids = [acc.id, acc.orgId, acc.gmail, acc.phone].filter(Boolean).map((v) => String(v).toLowerCase());
+  const rowVals = [row.organisateur_id, row.organisateur_gmail, row.organisateur_tel].filter(Boolean).map((v) => String(v).toLowerCase());
+  return rowVals.some((v) => ids.includes(v));
+}
+
+function arreterRealtimeOrg() {
+  if (realtimeChannel && supabase?.removeChannel) {
+    try { supabase.removeChannel(realtimeChannel); } catch (_) {}
+  }
+  realtimeChannel = null;
+}
+
+function demarrerRealtimeOrg(account) {
+  arreterRealtimeOrg();
+  if (!supabase || typeof supabase.channel !== 'function' || !account) return;
+
+  const channelName = `org-live-${String(account.id || account.orgId || account.gmail || 'default').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  realtimeChannel = supabase
+    .channel(channelName)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'achats_invitations_preuves' }, (payload) => {
+      const row = payload.new || payload.old;
+      if (!row || !matchesAccount(row, account)) return;
+      const st = String(row.statut || '').toLowerCase();
+      if (st === 'valide') {
+        const msg = `+${Number(row.nb_invitations || 0)} invitation(s) validée(s) par le DG.`;
+        enregistrerNotifOrgLocale({
+          id: `PREUVE-VAL-${row.id}`,
+          organisateur_id: row.organisateur_id || account.id || account.gmail,
+          evenement_id: row.evenement_id || null,
+          titre: 'Achat d’invitations validé DG',
+          message: msg
+        });
+        setMsg('ok', `🎉 ${msg}`);
+      }
+      chargerPortefeuilleOrganisateur();
+    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications_org' }, (payload) => {
+      const row = payload.new;
+      if (!row || !matchesAccount(row, account)) return;
+      enregistrerNotifOrgLocale({
+        id: row.id || `NOTIF-DB-${Date.now()}`,
+        organisateur_id: row.organisateur_id,
+        evenement_id: row.evenement_id || null,
+        titre: row.titre || 'Notification DG',
+        message: row.message || '',
+        date: row.created_at || new Date().toISOString()
+      });
+      setMsg('ok', `🔔 ${row.message || row.titre || 'Nouvelle notification DG reçue.'}`);
+      renderPortfolioTimeline();
+      chargerPortefeuilleOrganisateur();
+    })
+    .subscribe();
+}
+
 function ouvrirProfil(account) {
   localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(account));
   localStorage.setItem(STORAGE_ORG_SESSION, JSON.stringify({ gmail: account.gmail, connectedAt: new Date().toISOString() }));
@@ -517,10 +593,12 @@ function ouvrirProfil(account) {
     document.getElementById('eventIdInput').value = account.lastEventId;
   }
   renderSavedEventChips(account, document.getElementById('eventIdInput').value.trim());
+  demarrerRealtimeOrg(account);
   chargerPortefeuilleOrganisateur();
 }
 
 function deconnecter() {
+  arreterRealtimeOrg();
   if (autoTimer) { clearInterval(autoTimer); autoTimer = null; document.getElementById('autoBtn').textContent = '⏱️ Auto : OFF'; }
   localStorage.removeItem(STORAGE_ORG_SESSION);
   document.body.classList.remove('is-logged-in');
@@ -598,13 +676,6 @@ function recupererGmail() {
 async function safeSelectByEvent(table, eventId) {
   if (!supabase || !eventId) return [];
   try { const { data, error } = await supabase.from(table).select('*').eq('evenement_id', eventId); return error ? [] : (data || []); } catch (_) { return []; }
-}
-
-function matchesAccount(row, acc) {
-  if (!row || !acc) return false;
-  const ids = [acc.id, acc.orgId, acc.gmail, acc.phone].filter(Boolean).map((v) => String(v).toLowerCase());
-  const rowVals = [row.organisateur_id, row.organisateur_gmail, row.organisateur_tel].filter(Boolean).map((v) => String(v).toLowerCase());
-  return rowVals.some((v) => ids.includes(v));
 }
 
 async function rattacherAnciensDossiers() {
@@ -800,7 +871,18 @@ function renderMyProofs() {
 }
 
 function renderPortfolioTimeline() {
+  const acc = lireCompteActif();
+  const localNotifs = lireNotifsOrgLocales()
+    .filter((n) => !n.organisateur_id || matchesAccount({ organisateur_id: n.organisateur_id }, acc))
+    .map((n) => ({
+      date: n.date || '',
+      titre: n.titre || 'Notification DG',
+      texte: n.message || '',
+      tone: 'green'
+    }));
+
   const items = [
+    ...localNotifs,
     ...MY_EVENTS.map((e) => ({ date: e.created_at || '', titre: `Événement ${e.type || 'public'}`, texte: `${e.nom || 'Sans nom'} (${e.statut || 'en_attente'})`, tone: '' })),
     ...MY_PROOFS.map((p) => ({ date: p.soumis_a || p.created_at || '', titre: 'Preuve dépôt DG', texte: `${p.montant_declare} ${p.devise || 'USD'} — ${p.statut || 'en_attente'}`, tone: 'orange' })),
     ...MY_PAYMENTS.slice(0, 20).map((m) => ({ date: m.paye_a || m.created_at || '', titre: 'Paiement billet', texte: `${Number(m.montant_total || m.montant || 0).toLocaleString('fr-FR')} CDF`, tone: 'green' }))
@@ -874,6 +956,25 @@ async function chargerSuivi() {
   }
   setMsg('ok', '✅ Suivi de l’événement mis à jour.');
 }
+
+// Écoute instantanée entre onglets (DG -> Organisateur)
+if (bcCredits) {
+  bcCredits.onmessage = (event) => {
+    const data = event?.data || {};
+    if (data.type !== 'DG_VALIDATION') return;
+    const acc = lireCompteActif();
+    if (!acc) return;
+    if (data.orgId && !matchesAccount({ organisateur_id: data.orgId }, acc)) return;
+    setMsg('ok', `🎉 ${data.message || 'Validation DG reçue !'}`);
+    chargerPortefeuilleOrganisateur();
+  };
+}
+window.addEventListener('storage', (e) => {
+  if (e.key === STORAGE_NOTIF_ORG || e.key === STORAGE_PREUVES_LOCAL) {
+    const acc = lireCompteActif();
+    if (acc) chargerPortefeuilleOrganisateur();
+  }
+});
 
 document.querySelectorAll('#proTabs .pro-tab').forEach((b) => b.addEventListener('click', () => switchProTab(b.dataset.proTab)));
 document.getElementById('btnShowRegister')?.addEventListener('click', () => { document.getElementById('loginPanel').classList.add('hidden'); document.getElementById('registerPanel').classList.remove('hidden'); });
