@@ -10,6 +10,11 @@ const STORE_BILLETS = 'billets_cache';
 const STORE_QUEUE = 'scans_queue';
 const STORE_META = 'meta';
 
+function extraireCodeSecours(numero = '') {
+  const digits = String(numero || '').replace(/\D/g, '');
+  return digits ? digits.slice(-4).padStart(4, '0') : '';
+}
+
 function ouvrirDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -21,6 +26,7 @@ function ouvrirDB() {
         const billetsStore = db.createObjectStore(STORE_BILLETS, { keyPath: 'numero' });
         billetsStore.createIndex('evenement_id', 'evenement_id', { unique: false });
         billetsStore.createIndex('statut', 'statut', { unique: false });
+        billetsStore.createIndex('code_secours', 'code_secours', { unique: false });
       }
 
       if (!db.objectStoreNames.contains(STORE_QUEUE)) {
@@ -66,15 +72,17 @@ export async function mettreEnCacheBillets(billets = []) {
     for (const b of billets) {
       const numero = String(b.numero || '').trim().toUpperCase();
       if (!numero) continue;
+      const statutNormalise = b.scanne ? 'scanne' : (b.statut || 'valide');
       store.put({
         numero,
-        evenement_id: b.evenement_id || null,
+        evenement_id: b.evenement_id ? String(b.evenement_id).trim() : null,
         signature_hash: String(b.signature_hash || b.signature || '').trim().toUpperCase(),
-        code_secours: String(b.code_secours || '').trim(),
+        code_secours: String(b.code_secours || extraireCodeSecours(numero)).trim(),
         nom_invite: b.nom_invite || 'Invité',
         type_billet: b.type_billet || 'Standard',
-        statut: b.statut || 'valide',
-        scanne_a: b.scanne_a || null,
+        statut: statutNormalise,
+        scanne: statutNormalise === 'scanne',
+        scanne_a: b.scanne_a || b.scanne_le || null,
         cached_at: new Date().toISOString()
       });
       count += 1;
@@ -84,37 +92,89 @@ export async function mettreEnCacheBillets(billets = []) {
   return count;
 }
 
-export async function obtenirBilletCache(numero) {
+export async function obtenirBilletCache(numero, evenementId = null) {
   const num = String(numero || '').trim().toUpperCase();
   if (!num) return null;
+  const evId = evenementId ? String(evenementId).trim() : null;
 
   const db = await ouvrirDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_BILLETS, 'readonly');
-    const req = tx.objectStore(STORE_BILLETS).get(num);
-    req.onsuccess = () => resolve(req.result || null);
+    const store = tx.objectStore(STORE_BILLETS);
+
+    if (/^\d{4}$/.test(num)) {
+      const req = store.getAll();
+      req.onsuccess = () => {
+        const matches = (req.result || []).filter((b) => {
+          const sameEvent = !evId || !b.evenement_id || String(b.evenement_id) === evId;
+          const sec = String(b.code_secours || extraireCodeSecours(b.numero));
+          return sameEvent && sec === num;
+        });
+        resolve(matches.length === 1 ? matches[0] : null);
+      };
+      req.onerror = () => reject(req.error);
+      return;
+    }
+
+    const req = store.get(num);
+    req.onsuccess = () => {
+      const row = req.result || null;
+      if (!row) {
+        resolve(null);
+        return;
+      }
+      if (evId && row.evenement_id && String(row.evenement_id) !== evId) {
+        resolve(null);
+        return;
+      }
+      resolve(row);
+    };
     req.onerror = () => reject(req.error);
   });
 }
 
-export async function marquerBilletScanneLocal(numero, scanneA = new Date().toISOString()) {
+export async function marquerBilletScanneLocal(numero, agentId = null, scanneA = new Date().toISOString()) {
   const billet = await obtenirBilletCache(numero);
   if (!billet) return false;
   billet.statut = 'scanne';
+  billet.scanne = true;
   billet.scanne_a = scanneA;
+  if (agentId) billet.scanne_par = agentId;
   await mettreEnCacheBillets([billet]);
   return true;
+}
+
+export async function compterBilletsRestants(evenementId = null) {
+  const evId = evenementId ? String(evenementId).trim() : null;
+  const db = await ouvrirDB();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_BILLETS, 'readonly');
+    const req = tx.objectStore(STORE_BILLETS).getAll();
+    req.onsuccess = () => {
+      const rows = (req.result || []).filter(
+        (b) => !evId || !b.evenement_id || String(b.evenement_id) === evId
+      );
+      const restants = rows.filter(
+        (b) => !b.scanne && String(b.statut || '').toLowerCase() !== 'scanne'
+      ).length;
+      resolve({ total: rows.length, restants });
+    };
+    req.onerror = () => reject(req.error);
+  });
 }
 
 export async function empilerScanHorsLigne(entry) {
   const numero = String(entry.numero || '').trim().toUpperCase();
   const signature = String(entry.signature || '').trim().toUpperCase();
+  const evenementId = entry.evenement_id ? String(entry.evenement_id).trim() : null;
   const agentId = entry.agent_id || null;
   const idempotencyKey =
-    entry.idempotency_key || `${numero}::${agentId || 'anon'}`;
+    entry.idempotency_key || `${evenementId || 'global'}::${numero}`;
 
   const record = {
     idempotency_key: idempotencyKey,
+    evenement_id: evenementId,
     numero,
     signature,
     agent_id: agentId,
