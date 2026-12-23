@@ -639,18 +639,6 @@ function aCompteOrganisateurValide() {
 }
 
 function exigerCompteOrganisateur(cible) {
-  if (aCompteOrganisateurValide()) {
-    if (cible === 'achat-invitations') {
-      window.location.href = 'achat-invitations.html';
-      return true;
-    }
-    if (cible === 'creer-invitation') {
-      window.location.href = 'creer-invitation.html';
-      return true;
-    }
-    showTab(cible);
-    return true;
-  }
   try {
     localStorage.setItem(STORAGE_NEXT_ACTION_KEY, JSON.stringify({ tab: cible, savedAt: Date.now() }));
   } catch (_) {}
@@ -658,11 +646,11 @@ function exigerCompteOrganisateur(cible) {
   if (notice) {
     notice.className = 'status status-warn';
     notice.classList.remove('hidden');
-    notice.textContent = '🔒 Créez d’abord votre compte organisateur pour relier vos événements. Redirection...';
+    notice.textContent = '🔒 Connectez-vous ou créez votre compte organisateur pour continuer. Redirection...';
   }
   setTimeout(() => {
     window.location.href = `organisateur.html?next=${encodeURIComponent(cible)}`;
-  }, 450);
+  }, 300);
   return false;
 }
 
@@ -699,7 +687,7 @@ async function compresserCapture(file) {
 
 async function envoyerPreuveDepotDG() {
   const msgEl = document.getElementById('preuveDgMsg');
-  if (!exigerCompteOrganisateur('prive')) return;
+  if (!aCompteOrganisateurValide()) { exigerCompteOrganisateur('prive'); return; }
 
   const identite = getIdentiteOrganisateur();
   const modeDepot = document.getElementById('depotMode').value;
@@ -779,7 +767,7 @@ async function envoyerPreuveDepotDG() {
 async function soumettreSollicitationPublic(e) {
   e.preventDefault();
   const msgEl = document.getElementById('sollicitationMsg');
-  if (!exigerCompteOrganisateur('solliciter-public')) return;
+  if (!aCompteOrganisateurValide()) { exigerCompteOrganisateur('solliciter-public'); return; }
 
   const identite = getIdentiteOrganisateur();
   const artisteOrga = document.getElementById('solArtisteOrga').value.trim();
@@ -1254,9 +1242,9 @@ publicEventsCache = EVENEMENTS_DU_MOMENT_DEFAUT.filter((ev) => estNonPasse(ev.da
 updatePublic();
 renderUpcomingSingleColumn();
 
-const hashMatch = location.hash.match(/^#tab=(solliciter-public|prive|public)$/);
+const hashMatch = location.hash.match(/^#tab=(public)$/);
 if (hashMatch) {
-  if (hashMatch[1] === 'public' || aCompteOrganisateurValide()) showTab(hashMatch[1]);
+  showTab(hashMatch[1]);
 }
 
 const estContexteSecurise = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
