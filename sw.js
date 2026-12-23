@@ -3,19 +3,24 @@
 // À placer à la racine sous : sw.js
 // ============================================
 
-const CACHE_NAME = 'kongoticket-pwa-v1';
+const CACHE_NAME = 'kongoticket-pwa-v2';
 
 const ASSETS_STATIQUES = [
   './',
   './index.html',
   './organisateur.html',
+  './achat-invitations.html',
+  './creer-invitation.html',
   './dg.html',
   './manifest.json',
+  './supabase.js',
   './qr-sign.js',
   './billet-visuel.js',
   './offline-db.js',
   './scan-offline.js',
   './agents-dg.js',
+  './public-events-flow.js',
+  './paiements.js',
   './vendor/qrcode.min.js',
   './vendor/jsqr.min.js'
 ];
@@ -56,20 +61,24 @@ self.addEventListener('fetch', (event) => {
   const estMemeOrigine = url.origin === self.location.origin;
 
   // Requêtes Supabase / API externes : réseau en priorité, jamais mises en cache durable
-  if (!estMemeOrigine || url.pathname.includes('/rest/') || url.pathname.includes('/rpc/')) {
+  if (!estMemeOrigine || url.pathname.includes('/rest/') || url.pathname.includes('/rpc/') || url.pathname.includes('/storage/')) {
     return;
   }
 
-  // Navigation HTML : réseau puis repli sur index.html / page en cache
+  // Navigation HTML : réseau puis repli sur la page en cache ou index.html
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
           return res;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+        .catch(() =>
+          caches.match(request).then((cached) => cached || caches.match('./index.html'))
+        )
     );
     return;
   }
