@@ -181,8 +181,8 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
 
     <div id="dg-preuves" class="hidden">
       <div class="card">
-        <h2>🧾 Preuves de dépôt — Achats d'invitations privées</h2>
-        <p class="small" style="margin-top:4px">Vérifiez le reçu main en main ou la capture avant de valider et créditer l'événement.</p>
+        <h2>🧾 Preuves de dépôt — Achats d'invitations privées (liées à un événement)</h2>
+        <p class="small" style="margin-top:4px">Vérifiez le reçu main en main ou la capture et l'ID Événement avant de valider et créditer.</p>
         <div id="preuvesDepotList" style="margin-top:12px"><p class="small">Chargement...</p></div>
       </div>
     </div>
@@ -365,12 +365,13 @@ function majPreuveLocale(id, patch) {
 
 function notifierOrganisateurValidation(preuve, nbInv) {
   const orgId = preuve?.organisateur_id || preuve?.organisateur_gmail || preuve?.organisateur_tel || '';
+  const evId = preuve?.evenement_id || null;
   const notif = {
     id: `NOTIF-${Date.now()}`,
     organisateur_id: orgId,
-    evenement_id: preuve?.evenement_id || null,
+    evenement_id: evId,
     titre: 'Achat d’invitations validé DG',
-    message: `+${Number(nbInv || 0)} invitation(s) validée(s) par le DG.`,
+    message: `+${Number(nbInv || 0)} invitation(s) validée(s) par le DG pour l’événement ${evId || '—'}.`,
     date: new Date().toISOString()
   };
   try {
@@ -378,7 +379,7 @@ function notifierOrganisateurValidation(preuve, nbInv) {
     list.unshift(notif);
     localStorage.setItem(STORAGE_NOTIF_ORG, JSON.stringify((Array.isArray(list) ? list : []).slice(0, 50)));
   } catch (_) {}
-  bcCredits?.postMessage({ type: 'DG_VALIDATION', orgId, message: notif.message, nbInv: Number(nbInv || 0) });
+  bcCredits?.postMessage({ type: 'DG_VALIDATION', orgId, evenementId: evId, message: notif.message, nbInv: Number(nbInv || 0) });
 }
 
 function getOrgKey(row) {
@@ -474,7 +475,7 @@ async function chargerTout() {
     ALL_EVENTS = await safeSelect('evenements', (q) => q.order('created_at', { ascending: false }).limit(100));
     ALL_BILLETS = await safeSelect('billets', (q) => q.limit(1000));
     ALL_PAIEMENTS = await safeSelect('paiements', (q) => q.order('paye_a', { ascending: false }).limit(50));
-    const preuvesRemote = await safeSelect('achats_invitations_preuves', (q) => q.order('soumis_a', { ascending: false }).limit(50));
+    const preuvesRemote = await safeSelect('achats_invitations_preuves', (q) => q.order('soumis_a', { ascending: false }).limit(100));
     ALL_PREUVES = [...preuvesRemote, ...preuvesLocales];
 
     const conciergeA = await safeSelect('demandes_concierge', (q) => q.limit(50));
@@ -524,18 +525,19 @@ function renderPreuvesDepot() {
     const imgSrc = p.capture_data_url || p.capture_url || '';
     const orgKey = getOrgKey(p);
     const estDejaTraite = p.statut === 'valide' || p.statut === 'rejete';
+    const evId = p.evenement_id || 'NON LIÉ';
 
     return `
       <div class="event-card">
         <h3>${escapeHTML(p.organisateur_nom || 'Organisateur')} ${badge} ${localBadge} ${orgBadgeHTML(p)}</h3>
         <p class="small">
+          Événement lié : <b>${escapeHTML(evId)}</b>
+          • Pack : <b>${escapeHTML(p.pack_nom || '')}</b> (${escapeHTML(p.nb_invitations)} inv.)
+        </p>
+        <p class="small">
           Mode : <b>${escapeHTML(p.mode_depot === 'main_propre' ? 'Main en main' : 'M-Pesa manuel')}</b>
           • Montant : <b>${escapeHTML(p.montant_declare)} ${escapeHTML(p.devise || 'USD')}</b>
           • Réf : <b>${escapeHTML(p.reference_depot || '—')}</b>
-        </p>
-        <p class="small">
-          Pack : <b>${escapeHTML(p.pack_nom || '')}</b> (${escapeHTML(p.nb_invitations)} inv.)
-          • Événement : <b>${escapeHTML(p.evenement_id || 'Non lié')}</b>
         </p>
         <p class="small">
           Contact : ${telLinkHTML(p.organisateur_tel, p.organisateur_tel)}
@@ -545,10 +547,13 @@ function renderPreuvesDepot() {
         ${imgSrc ? `<img class="proof-img" src="${escapeHTML(imgSrc)}" alt="Capture dépôt">` : '<p class="small">Aucune capture jointe.</p>'}
         ${p.dg_note ? `<p class="small" style="margin-top:6px">Note DG : ${escapeHTML(p.dg_note)}</p>` : ''}
         <div class="row">
-          <button type="button" class="btn btn-green" data-val-preuve="${escapeHTML(p.id)}" data-local="${p._local ? '1' : '0'}" ${estDejaTraite ? 'disabled' : ''}>✅ Valider &amp; créditer</button>
+          <button type="button" class="btn btn-green" data-val-preuve="${escapeHTML(p.id)}" data-local="${p._local ? '1' : '0'}" ${estDejaTraite ? 'disabled' : ''}>✅ Valider &amp; créditer l'événement</button>
           <button type="button" class="btn btn-red" data-rej-preuve="${escapeHTML(p.id)}" data-local="${p._local ? '1' : '0'}" ${estDejaTraite ? 'disabled' : ''}>❌ Rejeter</button>
         </div>
-        ${orgKey ? `<button type="button" class="btn btn-grey" data-filter-org="${escapeHTML(orgKey)}" data-filter-label="${escapeHTML(p.organisateur_nom || orgKey)}">🔎 Filtrer par cet organisateur</button>` : ''}
+        <div class="row">
+          ${p.evenement_id ? `<button type="button" class="btn btn-grey" data-copy-ev="${escapeHTML(p.evenement_id)}">📋 Copier ID Événement</button>` : '<div></div>'}
+          ${orgKey ? `<button type="button" class="btn btn-grey" data-filter-org="${escapeHTML(orgKey)}" data-filter-label="${escapeHTML(p.organisateur_nom || orgKey)}">🔎 Filtrer par organisateur</button>` : '<div></div>'}
+        </div>
       </div>
     `;
   }).join('');
@@ -558,7 +563,7 @@ function renderPreuvesDepot() {
     const isLocal = btn.dataset.local === '1';
     const preuveObj = ALL_PREUVES.find((x) => String(x.id) === String(id)) || {};
     btn.disabled = true;
-    const note = prompt('Note DG (optionnel) :', 'Paiement main en main vérifié et validé par le DG') || 'Validé par le DG';
+    const note = prompt('Note DG (optionnel) :', `Paiement vérifié pour l'événement ${preuveObj.evenement_id || ''}`) || 'Validé par le DG';
     try {
       if (isLocal || !supabase) {
         majPreuveLocale(id, { statut: 'valide', dg_note: note, valide_a: new Date().toISOString() });
@@ -576,7 +581,7 @@ function renderPreuvesDepot() {
         }
       }
       notifierOrganisateurValidation(preuveObj, preuveObj.nb_invitations || 0);
-      setBanner('status-ok', '✅ Preuve validée, crédit attribué et organisateur notifié.');
+      setBanner('status-ok', `✅ Preuve validée pour l'événement ${preuveObj.evenement_id || '—'} et organisateur notifié.`);
       await chargerTout();
     } catch (e) {
       btn.disabled = false;
@@ -604,6 +609,10 @@ function renderPreuvesDepot() {
       btn.disabled = false;
       setBanner('status-err', `❌ ${e.message}`);
     }
+  }));
+
+  el.querySelectorAll('[data-copy-ev]').forEach((btn) => btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(btn.dataset.copyEv); setBanner('status-ok', `📋 ID événement copié : ${btn.dataset.copyEv}`); } catch (_) {}
   }));
 
   el.querySelectorAll('[data-filter-org]').forEach((btn) => btn.addEventListener('click', () => {
@@ -765,7 +774,7 @@ document.getElementById('btnLockDG')?.addEventListener('click', lockDG);
 document.getElementById('btnClearOrgFilter')?.addEventListener('click', () => { activeOrgFilter = null; renderEvents(); });
 document.getElementById('btnExportCsv')?.addEventListener('click', () => {
   if (!ALL_BILLETS.length) return;
-  const rows = [['evenement_id', 'numero', 'nom', 'table', 'statut', 'scanne']].concat(ALL_BILLETS.map((b) => [b.evenement_id || '', b.numero || '', b.nom_invite || '', b.table_numero || '', b.statut || '', estScanne(b) ? 'OUI' : 'NON']));
+  const rows = [['evenement_id', 'numero', 'nom', 'table', 'secours', 'statut', 'scanne']].concat(ALL_BILLETS.map((b) => [b.evenement_id || '', b.numero || '', b.nom_invite || '', b.table_numero || '', codeSecours(b), b.statut || '', estScanne(b) ? 'OUI' : 'NON']));
   const blob = new Blob(['\ufeff' + rows.map((r) => r.map(csvEscape).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kongoticket-billets.csv'; a.click();
 });
