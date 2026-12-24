@@ -200,6 +200,20 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
 .activity-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 .activity-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
+/* DOSSIERS PAR ÉVÉNEMENT */
+.folder-box {
+  border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 14px; background: #F8FAFC; margin-top: 12px;
+}
+.folder-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding-bottom: 10px; border-bottom: 1px solid #E2E8F0; margin-bottom: 10px;
+}
+.folder-title { font-size: 15.5px; font-weight: 900; color: var(--bleu-royal); }
+.folder-inv-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 12px; margin-top: 7px;
+}
+
 .two-cols { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 16px; }
 @media (max-width: 900px) { .two-cols { grid-template-columns: 1fr; } }
 .notif-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; max-height: 460px; overflow-y: auto; }
@@ -255,7 +269,7 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
         <button type="button" class="forgot-link" style="margin:0;text-align:left" id="btnBackToLogin">← Retour à la connexion</button>
       </div>
       <h2>Créer un compte professionnel</h2>
-      <p>Toutes vos activités (événements publics, privés, preuves DG, suivi) seront liées à ce profil.</p>
+      <p>Toutes vos activités (événements publics, privés, preuves DG, dossiers) seront liées à ce profil.</p>
       <form id="formRegister">
         <input id="regName" class="auth-input" style="height:48px;border-radius:12px" required placeholder="Nom complet / Organisation">
         <div class="reg-row">
@@ -287,7 +301,7 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
     <div class="header-inner">
       <div>
         <div style="font-size:20px;font-weight:900;color:var(--jaune)">🏢 Profil Professionnel Organisateur</div>
-        <div style="font-size:13px;color:#E2E8F0">Centralisation de vos événements, preuves DG, ventes &amp; scans</div>
+        <div style="font-size:13px;color:#E2E8F0">Centralisation de vos événements, dossiers d'invitations, preuves DG &amp; scans</div>
       </div>
       <div class="header-links">
         <a class="nav-link" href="achat-invitations.html">🧾 Acheter invitations</a>
@@ -332,11 +346,12 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
 
     <div class="pro-tabs" id="proTabs">
       <button type="button" class="pro-tab active" data-pro-tab="overview">📊 Activités &amp; Suivi</button>
+      <button type="button" class="pro-tab" data-pro-tab="folders">📁 Mes Dossiers</button>
       <button type="button" class="pro-tab" data-pro-tab="events">📅 Mes Événements</button>
       <button type="button" class="pro-tab" data-pro-tab="proofs">🧾 Mes Preuves DG</button>
     </div>
 
-    <!-- ONGLET 1 : VUE D'ENSEMBLE + SUIVI D'UN ÉVÉNEMENT -->
+    <!-- ONGLET 1 : VUE D'ENSEMBLE -->
     <div id="pro-overview">
       <div id="endEventBanner" class="status status-ok hidden" style="margin-bottom:14px">
         🎉 Événement terminé : merci d'avoir fait confiance à Kongo-Ticket !
@@ -369,7 +384,21 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
       </div>
     </div>
 
-    <!-- ONGLET 2 : MES ÉVÉNEMENTS -->
+    <!-- ONGLET 2 : MES DOSSIERS D'INVITATIONS (PAR ID ÉVÉNEMENT) -->
+    <div id="pro-folders" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <h2>📁 Mes dossiers d'invitations (classés par ID événement)</h2>
+            <p class="small">Chaque invitation confirmée est archivée sous son ID événement : ouvrez/téléchargez ou partagez sur WhatsApp depuis ici.</p>
+          </div>
+          <a class="btn btn-orange btn-sm" href="creer-invitation.html">+ Créer une invitation</a>
+        </div>
+        <div id="myFoldersList"><p class="small">Chargement des dossiers...</p></div>
+      </div>
+    </div>
+
+    <!-- ONGLET 3 : MES ÉVÉNEMENTS -->
     <div id="pro-events" class="hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -387,13 +416,13 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
       </div>
     </div>
 
-    <!-- ONGLET 3 : MES PREUVES DG -->
+    <!-- ONGLET 4 : MES PREUVES DG -->
     <div id="pro-proofs" class="hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <div>
-            <h2>🧾 Mes preuves de dépôt (Main en main / M-Pesa manuel)</h2>
-            <p class="small">Suivez l'état de validation de vos dépôts par la Direction Générale.</p>
+            <h2>🧾 Mes preuves de dépôt (liées à un événement)</h2>
+            <p class="small">Chaque pack validé par le DG est strictement réservé à son ID événement.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <a class="btn btn-orange btn-sm" href="achat-invitations.html">+ Acheter un pack</a>
@@ -438,6 +467,14 @@ function lirePreuvesLocales() {
     const raw = JSON.parse(localStorage.getItem(STORAGE_PREUVES_LOCAL) || '[]');
     return Array.isArray(raw) ? raw.map((x) => ({ ...x, _local: true })) : [];
   } catch (_) { return []; }
+}
+
+function lireDossiersLocaux(acc) {
+  if (!acc) return {};
+  const orgKey = String(acc.id || acc.orgId || acc.gmail || acc.phone || 'org').toLowerCase();
+  try {
+    return JSON.parse(localStorage.getItem(`kt_dossiers_evenements_${orgKey}`) || '{}') || {};
+  } catch (_) { return {}; }
 }
 
 function lireNotifsOrgLocales() {
@@ -500,7 +537,7 @@ function lireSession() { try { return JSON.parse(localStorage.getItem(STORAGE_OR
 
 function switchProTab(tab) {
   document.querySelectorAll('#proTabs .pro-tab').forEach((b) => b.classList.toggle('active', b.dataset.proTab === tab));
-  ['overview', 'events', 'proofs'].forEach((t) => document.getElementById('pro-' + t)?.classList.toggle('hidden', t !== tab));
+  ['overview', 'folders', 'events', 'proofs'].forEach((t) => document.getElementById('pro-' + t)?.classList.toggle('hidden', t !== tab));
 }
 
 function renderSavedEventChips(account, activeId = '') {
@@ -545,8 +582,8 @@ function demarrerRealtimeOrg(account) {
       const row = payload.new || payload.old;
       if (!row || !matchesAccount(row, account)) return;
       const st = String(row.statut || '').toLowerCase();
-      if (st === 'valide') {
-        const msg = `+${Number(row.nb_invitations || 0)} invitation(s) validée(s) par le DG.`;
+      if (st.includes('valid')) {
+        const msg = `+${Number(row.nb_invitations || 0)} invitation(s) validée(s) par le DG pour ${row.evenement_id || 'événement'}.`;
         enregistrerNotifOrgLocale({
           id: `PREUVE-VAL-${row.id}`,
           organisateur_id: row.organisateur_id || account.id || account.gmail,
@@ -558,20 +595,9 @@ function demarrerRealtimeOrg(account) {
       }
       chargerPortefeuilleOrganisateur();
     })
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications_org' }, (payload) => {
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'billets' }, (payload) => {
       const row = payload.new;
-      if (!row || !matchesAccount(row, account)) return;
-      enregistrerNotifOrgLocale({
-        id: row.id || `NOTIF-DB-${Date.now()}`,
-        organisateur_id: row.organisateur_id,
-        evenement_id: row.evenement_id || null,
-        titre: row.titre || 'Notification DG',
-        message: row.message || '',
-        date: row.created_at || new Date().toISOString()
-      });
-      setMsg('ok', `🔔 ${row.message || row.titre || 'Nouvelle notification DG reçue.'}`);
-      renderPortfolioTimeline();
-      chargerPortefeuilleOrganisateur();
+      if (row && matchesAccount(row, account)) chargerPortefeuilleOrganisateur();
     })
     .subscribe();
 }
@@ -680,54 +706,30 @@ async function safeSelectByEvent(table, eventId) {
 
 async function rattacherAnciensDossiers() {
   const acc = lireCompteActif();
-  if (!acc || !supabase) {
-    setMsg('warn', '⚠️ Connectez-vous avec Supabase actif pour rattacher vos dossiers.');
-    return;
-  }
-
+  if (!acc || !supabase) { setMsg('warn', '⚠️ Connectez-vous avec Supabase actif pour rattacher vos dossiers.'); return; }
   const orgId = acc.id || acc.orgId || acc.gmail || acc.phone;
   const gmail = String(acc.gmail || '').trim().toLowerCase();
   const phoneNorm = normalizePhone(acc.phone);
-
   setMsg('warn', '⏳ Recherche et rattachement de vos anciens dossiers...');
-
   try {
     const [evAll, prAll] = await Promise.all([
       supabase.from('evenements').select('id,organisateur_id,organisateur_gmail,organisateur_tel').limit(300),
       supabase.from('achats_invitations_preuves').select('id,organisateur_id,organisateur_gmail,organisateur_tel').limit(300)
     ]);
-
     const matchLegacy = (row) => {
       if (row.organisateur_id) return false;
       const rowGmail = String(row.organisateur_gmail || '').trim().toLowerCase();
       const rowPhone = normalizePhone(row.organisateur_tel);
-      const matchMail = gmail && rowGmail && rowGmail === gmail;
-      const matchTel = phoneNorm && rowPhone && rowPhone === phoneNorm;
-      return matchMail || matchTel;
+      return (gmail && rowGmail === gmail) || (phoneNorm && rowPhone === phoneNorm);
     };
-
     const evToClaim = (evAll.data || []).filter(matchLegacy);
     const prToClaim = (prAll.data || []).filter(matchLegacy);
-
     await Promise.all([
-      ...evToClaim.map((r) =>
-        supabase.from('evenements').update({
-          organisateur_id: orgId,
-          organisateur_gmail: acc.gmail || r.organisateur_gmail || null,
-          organisateur_tel: acc.phone || r.organisateur_tel || null
-        }).eq('id', r.id)
-      ),
-      ...prToClaim.map((r) =>
-        supabase.from('achats_invitations_preuves').update({
-          organisateur_id: orgId,
-          organisateur_gmail: acc.gmail || r.organisateur_gmail || null,
-          organisateur_tel: acc.phone || r.organisateur_tel || null
-        }).eq('id', r.id)
-      )
+      ...evToClaim.map((r) => supabase.from('evenements').update({ organisateur_id: orgId, organisateur_gmail: acc.gmail || r.organisateur_gmail || null, organisateur_tel: acc.phone || r.organisateur_tel || null }).eq('id', r.id)),
+      ...prToClaim.map((r) => supabase.from('achats_invitations_preuves').update({ organisateur_id: orgId, organisateur_gmail: acc.gmail || r.organisateur_gmail || null, organisateur_tel: acc.phone || r.organisateur_tel || null }).eq('id', r.id))
     ]);
-
     await chargerPortefeuilleOrganisateur();
-    setMsg('ok', `✅ ${evToClaim.length} événement(s) et ${prToClaim.length} preuve(s) rattaché(s) à votre profil.`);
+    setMsg('ok', `✅ ${evToClaim.length} événement(s) et ${prToClaim.length} preuve(s) rattaché(s).`);
   } catch (err) {
     setMsg('err', `❌ ${escapeHTML(err?.message || 'Erreur lors du rattachement.')}`);
   }
@@ -741,34 +743,30 @@ async function chargerPortefeuilleOrganisateur() {
 
   if (!supabase) {
     MY_PROOFS = localProofs;
-    const proofsVal = MY_PROOFS.filter((p) => String(p.statut || '').toLowerCase().includes('valid')).length;
-    document.getElementById('kpiProofsCount').textContent = String(MY_PROOFS.length);
-    document.getElementById('kpiProofsSub').textContent = `${proofsVal} validée(s)`;
     renderMyProofs();
+    renderMyFolders();
     renderPortfolioTimeline();
     setMsg('warn', '⚠️ Mode local : aucune base Supabase connectée.');
     return;
   }
 
   try {
-    const [eventsRes, proofsRes] = await Promise.all([
+    const [eventsRes, proofsRes, ticketsRes] = await Promise.all([
       supabase.from('evenements').select('*').order('created_at', { ascending: false }).limit(150),
-      supabase.from('achats_invitations_preuves').select('*').order('soumis_a', { ascending: false }).limit(150)
+      supabase.from('achats_invitations_preuves').select('*').order('soumis_a', { ascending: false }).limit(200),
+      supabase.from('billets').select('*').order('created_at', { ascending: false }).limit(1500)
     ]);
 
     MY_EVENTS = (eventsRes.data || []).filter((r) => matchesAccount(r, acc));
     MY_PROOFS = [...(proofsRes.data || []).filter((r) => matchesAccount(r, acc)), ...localProofs];
 
-    const eventIds = MY_EVENTS.map((e) => e.id).filter(Boolean);
-    if (eventIds.length) {
-      const [ticketsRes, payRes] = await Promise.all([
-        supabase.from('billets').select('*').in('evenement_id', eventIds).limit(1000),
-        supabase.from('paiements').select('*').in('evenement_id', eventIds).limit(500)
-      ]);
-      MY_TICKETS = ticketsRes.data || [];
+    const eventIds = new Set(MY_EVENTS.map((e) => e.id).filter(Boolean));
+    MY_TICKETS = (ticketsRes.data || []).filter((b) => matchesAccount(b, acc) || eventIds.has(b.evenement_id));
+
+    if (eventIds.size) {
+      const payRes = await supabase.from('paiements').select('*').in('evenement_id', [...eventIds]).limit(500);
       MY_PAYMENTS = payRes.data || [];
     } else {
-      MY_TICKETS = [];
       MY_PAYMENTS = [];
     }
 
@@ -791,10 +789,11 @@ async function chargerPortefeuilleOrganisateur() {
       <p><b>Téléphone :</b> ${escapeHTML(acc.phone)}</p>
       <p><b>E-mail :</b> ${escapeHTML(acc.gmail)}</p>
       <p><b>ID Organisateur :</b> ${escapeHTML(acc.id || acc.orgId || acc.gmail)}</p>
-      <p><b>Événements liés :</b> ${MY_EVENTS.length} • <b>Preuves DG :</b> ${MY_PROOFS.length}</p>
+      <p><b>Événements liés :</b> ${MY_EVENTS.length} • <b>Preuves DG :</b> ${MY_PROOFS.length} • <b>Invitations :</b> ${MY_TICKETS.length}</p>
     `;
 
     renderMyEvents();
+    renderMyFolders();
     renderMyProofs();
     renderPortfolioTimeline();
     renderSavedEventChips(acc, document.getElementById('eventIdInput').value.trim());
@@ -810,6 +809,81 @@ async function chargerPortefeuilleOrganisateur() {
   } catch (_) {
     setMsg('warn', '⚠️ Impossible de charger toutes les activités Supabase.');
   }
+}
+
+function renderMyFolders() {
+  const acc = lireCompteActif();
+  const el = document.getElementById('myFoldersList');
+  if (!el) return;
+
+  const dossiers = {};
+  const localDossiers = lireDossiersLocaux(acc);
+
+  Object.entries(localDossiers).forEach(([evId, d]) => {
+    dossiers[evId] = {
+      nom: d.nom_evenement || evId,
+      items: Array.isArray(d.invitations) ? [...d.invitations] : []
+    };
+  });
+
+  MY_TICKETS.forEach((b) => {
+    const evId = b.evenement_id || 'SANS-ID';
+    if (!dossiers[evId]) {
+      const evMeta = MY_EVENTS.find((e) => e.id === evId);
+      dossiers[evId] = { nom: evMeta?.nom || evId, items: [] };
+    }
+    if (!dossiers[evId].items.some((x) => x.numero === b.numero)) {
+      dossiers[evId].items.unshift(b);
+    }
+  });
+
+  const keys = Object.keys(dossiers);
+  if (!keys.length) {
+    el.innerHTML = '<p class="small" style="margin-top:10px">Aucun dossier d’invitations créé pour le moment. Créez et confirmez une invitation pour ouvrir le premier dossier.</p>';
+    return;
+  }
+
+  el.innerHTML = keys.map((evId) => {
+    const d = dossiers[evId];
+    const items = d.items || [];
+    const scannes = items.filter((b) => b.statut === 'scanne' || Boolean(b.scanne_a)).length;
+    const rowsHtml = items.map((b) => {
+      const tel = normalizePhone(b.telephone_invite || '');
+      const lienInv = `${location.origin}/invitation.html?num=${encodeURIComponent(b.numero || '')}&ev=${encodeURIComponent(evId)}`;
+      const waMsg = b.message_invitation
+        ? `${b.message_invitation}\n\n🎟️ Votre invitation : ${lienInv}`
+        : `🎟️ Invitation ${d.nom} — ${b.nom_invite || 'Invité'} (${b.table_numero || 'Table'})\nRéf : ${b.numero}\n${lienInv}`;
+      const waHref = tel
+        ? `https://wa.me/${tel}?text=${encodeURIComponent(waMsg)}`
+        : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+      return `
+        <div class="folder-inv-row">
+          <div>
+            <b>${escapeHTML(b.nom_invite || 'Invité')}</b>
+            <span class="badge ${b.statut === 'scanne' ? 'badge-ok' : 'badge-info'}">${escapeHTML(b.statut || 'valide')}</span>
+            <div class="activity-meta">Réf : ${escapeHTML(b.numero || '—')} • Table : ${escapeHTML(b.table_numero || '—')} • Cat : ${escapeHTML(b.categorie || 'INVITÉ')}</div>
+          </div>
+          <div class="activity-actions">
+            <a class="btn btn-bleu btn-sm" href="invitation.html?num=${encodeURIComponent(b.numero || '')}&ev=${encodeURIComponent(evId)}">📄 Ouvrir</a>
+            <a class="btn btn-green btn-sm" href="${waHref}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="folder-box">
+        <div class="folder-head">
+          <div>
+            <div class="folder-title">📁 ${escapeHTML(d.nom)}</div>
+            <div class="activity-meta">ID Événement : <b>${escapeHTML(evId)}</b> • ${items.length} invitation(s) • ${scannes} scanné(s)</div>
+          </div>
+          <a class="btn btn-orange btn-sm" href="creer-invitation.html?eventId=${encodeURIComponent(evId)}">+ Ajouter un invité</a>
+        </div>
+        ${rowsHtml || '<p class="small">Aucune invitation dans ce dossier.</p>'}
+      </div>
+    `;
+  }).join('');
 }
 
 function renderMyEvents() {
@@ -829,6 +903,7 @@ function renderMyEvents() {
         </div>
         <div class="activity-actions">
           <button type="button" class="btn btn-bleu btn-sm" data-inspect-ev="${escapeHTML(ev.id)}">📊 Suivi</button>
+          <a class="btn btn-orange btn-sm" href="creer-invitation.html?eventId=${encodeURIComponent(ev.id)}">🎟️ Invitations</a>
           <button type="button" class="btn btn-light btn-sm" data-copy-ev="${escapeHTML(ev.id)}">🔗 Lien</button>
         </div>
       </div>
@@ -862,7 +937,7 @@ function renderMyProofs() {
       <div class="activity-item ${tone}">
         <div>
           <div class="activity-title">${escapeHTML(p.mode_depot === 'main_propre' ? 'Dépôt Main en main' : 'Dépôt M-Pesa manuel')} — ${escapeHTML(p.montant_declare)} ${escapeHTML(p.devise || 'USD')} <span class="badge ${badge}">${escapeHTML(p.statut || 'en_attente')}</span>${localBadge}</div>
-          <div class="activity-meta">Réf : ${escapeHTML(p.reference_depot || '—')} • ${escapeHTML(p.nb_invitations || 0)} invitations • ${escapeHTML(formatDateFR(p.soumis_a || p.created_at || ''))}</div>
+          <div class="activity-meta">Événement : <b>${escapeHTML(p.evenement_id || 'NON LIÉ')}</b> • Réf : ${escapeHTML(p.reference_depot || '—')} • ${escapeHTML(p.nb_invitations || 0)} invitations • ${escapeHTML(formatDateFR(p.soumis_a || p.created_at || ''))}</div>
           ${p.dg_note ? `<div class="activity-meta">Note DG : ${escapeHTML(p.dg_note)}</div>` : ''}
         </div>
       </div>
@@ -884,7 +959,7 @@ function renderPortfolioTimeline() {
   const items = [
     ...localNotifs,
     ...MY_EVENTS.map((e) => ({ date: e.created_at || '', titre: `Événement ${e.type || 'public'}`, texte: `${e.nom || 'Sans nom'} (${e.statut || 'en_attente'})`, tone: '' })),
-    ...MY_PROOFS.map((p) => ({ date: p.soumis_a || p.created_at || '', titre: 'Preuve dépôt DG', texte: `${p.montant_declare} ${p.devise || 'USD'} — ${p.statut || 'en_attente'}`, tone: 'orange' })),
+    ...MY_PROOFS.map((p) => ({ date: p.soumis_a || p.created_at || '', titre: `Preuve DG [${p.evenement_id || '—'}]`, texte: `${p.montant_declare} ${p.devise || 'USD'} — ${p.statut || 'en_attente'}`, tone: 'orange' })),
     ...MY_PAYMENTS.slice(0, 20).map((m) => ({ date: m.paye_a || m.created_at || '', titre: 'Paiement billet', texte: `${Number(m.montant_total || m.montant || 0).toLocaleString('fr-FR')} CDF`, tone: 'green' }))
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -957,7 +1032,6 @@ async function chargerSuivi() {
   setMsg('ok', '✅ Suivi de l’événement mis à jour.');
 }
 
-// Écoute instantanée entre onglets (DG -> Organisateur)
 if (bcCredits) {
   bcCredits.onmessage = (event) => {
     const data = event?.data || {};
