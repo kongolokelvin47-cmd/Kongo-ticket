@@ -86,11 +86,11 @@ fieldset:disabled { opacity: 0.58; }
   border: 1px solid rgba(250, 204, 21, 0.45);
   border-radius: 12px;
   padding: 9px 11px;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.42;
   color: #F8FAFC;
   white-space: pre-line;
-  max-height: 92px;
+  max-height: 108px;
   overflow: hidden;
   text-align: center;
 }
@@ -313,6 +313,28 @@ fieldset:disabled { opacity: 0.58; }
           <option value="whatsapp">📱 Court WhatsApp (Essentiel)</option>
         </select>
 
+        <div class="row" style="margin-top:8px">
+          <div>
+            <label for="msgFontFamily">Écriture (police)</label>
+            <select id="msgFontFamily">
+              <option value="system">Sans moderne (Défaut)</option>
+              <option value="calibri">Calibri (repli Carlito / Arial)</option>
+              <option value="times">Times New Roman (Classique)</option>
+              <option value="georgia">Georgia (Élégant / Mariage)</option>
+              <option value="trebuchet">Trebuchet MS (Soigné)</option>
+              <option value="mono">Courier New (Code / Ticket)</option>
+            </select>
+          </div>
+          <div>
+            <label>Taille du message</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button type="button" class="btn btn-dark" id="btnFontMinus" style="margin-top:0;width:54px">−</button>
+              <span id="msgFontSizeLabel" style="flex:1;text-align:center;font-weight:800;font-size:13.5px">12px</span>
+              <button type="button" class="btn btn-dark" id="btnFontPlus" style="margin-top:0;width:54px">+</button>
+            </div>
+          </div>
+        </div>
+
         <button type="button" class="btn btn-bleu" id="btnGenTexte">✨ Générer &amp; intégrer le texte</button>
         <textarea id="txtGenResult" placeholder="Votre message d'invitation apparaîtra ici et s'affichera sur la carte..."></textarea>
         <div class="row" style="margin-top:6px">
@@ -379,7 +401,17 @@ let currentSecours = String(Math.floor(1000 + Math.random() * 9000));
 let creditRestant = 0;
 let lastKnownValideTotal = 0;
 let realtimeChannel = null;
+let msgFontSize = 12;
 const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kt_dg_credits_v1') : null;
+
+const FONT_STACKS = {
+  system: 'system-ui, -apple-system, sans-serif',
+  calibri: 'Calibri, "Carlito", "Liberation Sans", Arial, sans-serif',
+  times: '"Times New Roman", Times, Georgia, serif',
+  georgia: 'Georgia, "Times New Roman", serif',
+  trebuchet: '"Trebuchet MS", "Segoe UI", sans-serif',
+  mono: '"Courier New", Courier, monospace'
+};
 
 function lireCompteActif() {
   try { return JSON.parse(localStorage.getItem('kongoticket_organizer_account_v1') || 'null'); } catch (_) { return null; }
@@ -443,6 +475,26 @@ function setTxtMsg(type, text) {
   msg.classList.remove('hidden');
 }
 
+function appliquerStyleMessage() {
+  const sel = document.getElementById('msgFontFamily')?.value || 'system';
+  const stack = FONT_STACKS[sel] || FONT_STACKS.system;
+  const pv = document.getElementById('pvMessage');
+  const ta = document.getElementById('txtGenResult');
+  const lbl = document.getElementById('msgFontSizeLabel');
+
+  if (pv) {
+    pv.style.fontFamily = stack;
+    pv.style.fontSize = `${msgFontSize}px`;
+    pv.style.maxHeight = `${Math.max(96, msgFontSize * 9)}px`;
+  }
+  if (ta) {
+    ta.style.fontFamily = stack;
+  }
+  if (lbl) {
+    lbl.textContent = `${msgFontSize}px`;
+  }
+}
+
 function synchroniserMessageCarte() {
   const raw = document.getElementById('txtGenResult').value.trim();
   const pv = document.getElementById('pvMessage');
@@ -454,6 +506,7 @@ function synchroniserMessageCarte() {
   }
   pv.textContent = raw.slice(0, 260);
   pv.classList.remove('hidden');
+  appliquerStyleMessage();
 }
 
 async function genererTexteInvitation() {
@@ -588,6 +641,15 @@ function compresserImage(file, maxSize, quality, cb) {
   document.getElementById(id).addEventListener('input', majApercu);
 });
 document.getElementById('txtGenResult').addEventListener('input', synchroniserMessageCarte);
+document.getElementById('msgFontFamily').addEventListener('change', appliquerStyleMessage);
+document.getElementById('btnFontMinus').addEventListener('click', () => {
+  msgFontSize = Math.max(10, msgFontSize - 1);
+  appliquerStyleMessage();
+});
+document.getElementById('btnFontPlus').addEventListener('click', () => {
+  msgFontSize = Math.min(18, msgFontSize + 1);
+  appliquerStyleMessage();
+});
 document.getElementById('guestPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 480, 0.78, (u) => { guestPhotoUrl = u; majApercu(); }));
 document.getElementById('bgPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 1080, 0.75, (u) => { bgPhotoUrl = u; majApercu(); }));
 
@@ -815,6 +877,7 @@ function activerTempsReel(acc) {
 (async () => {
   const acc = lireCompteActif();
   if (acc?.lastEventId) document.getElementById('eventId').value = acc.lastEventId;
+  appliquerStyleMessage();
   majApercu();
   try {
     const sb = await import('./supabase.js');
