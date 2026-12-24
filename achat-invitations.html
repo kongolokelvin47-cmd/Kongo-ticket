@@ -46,11 +46,11 @@ textarea { min-height: 76px; resize: vertical; }
   <div class="h-inner">
     <div>
       <h1>🧾 Acheter des invitations privées</h1>
-      <div style="font-size:13px;color:#E2E8F0">Dépôt main en main / manuel + preuve pour validation DG</div>
+      <div style="font-size:13px;color:#E2E8F0">Pack lié à un seul événement • Dépôt manuel + preuve DG</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a href="organisateur.html">👤 Mon Profil</a>
-      <a href="creer-invitation.html">🎟️ Créer invitation</a>
+      <a href="creer-invitation.html" id="linkCreerHeader">🎟️ Créer invitation</a>
       <a href="index.html">← Accueil</a>
     </div>
   </div>
@@ -72,8 +72,8 @@ textarea { min-height: 76px; resize: vertical; }
     <form id="formAchat">
       <div class="row">
         <div>
-          <label for="eventId">ID de l'événement privé (optionnel)</label>
-          <input id="eventId" placeholder="Ex : uuid-evenement ou laisser vide">
+          <label for="eventId">ID de l'événement privé * (obligatoire)</label>
+          <input id="eventId" required placeholder="Ex : MARIAGE-JEAN-MARIE ou uuid">
         </div>
         <div>
           <label for="nbInv">Nombre d'invitations *</label>
@@ -119,7 +119,7 @@ textarea { min-height: 76px; resize: vertical; }
       <button type="submit" class="btn btn-orange" id="btnSubmit">📤 Envoyer la preuve au DG</button>
     </form>
     <div id="msg"></div>
-    <a class="btn btn-bleu" href="creer-invitation.html">Aller à la création d'invitations →</a>
+    <a class="btn btn-bleu" id="linkCreerBottom" href="creer-invitation.html">Aller à la création d'invitations →</a>
   </div>
 </main>
 
@@ -131,6 +131,22 @@ let captureDataUrl = '';
 
 function lireCompte() {
   try { return JSON.parse(localStorage.getItem(STORAGE_ORG) || 'null'); } catch (_) { return null; }
+}
+
+function sauvegarderCompteEventId(eventId) {
+  const acc = lireCompte();
+  if (!acc || !eventId) return;
+  try {
+    acc.lastEventId = eventId;
+    localStorage.setItem(STORAGE_ORG, JSON.stringify(acc));
+  } catch (_) {}
+}
+
+function synchroniserLiensCreer() {
+  const ev = document.getElementById('eventId').value.trim();
+  const href = ev ? `creer-invitation.html?eventId=${encodeURIComponent(ev)}` : 'creer-invitation.html';
+  document.getElementById('linkCreerHeader').href = href;
+  document.getElementById('linkCreerBottom').href = href;
 }
 
 function compresserImage(file, maxW = 900, quality = 0.72) {
@@ -162,6 +178,18 @@ function sauvegarderLocal(row) {
   } catch (_) {}
 }
 
+async function insererPreuveAvecRepli(row) {
+  let payload = { ...row };
+  for (let i = 0; i < 6; i++) {
+    const { error } = await supabase.from('achats_invitations_preuves').insert([payload]);
+    if (!error) return;
+    const match = String(error.message || '').match(/Could not find the '([^']+)' column/);
+    if (!match || !(match[1] in payload) || match[1] === 'evenement_id') throw error;
+    const { [match[1]]: _removed, ...rest } = payload;
+    payload = rest;
+  }
+}
+
 document.querySelectorAll('#packsGrid .pack').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#packsGrid .pack').forEach((p) => p.classList.remove('active'));
@@ -171,6 +199,8 @@ document.querySelectorAll('#packsGrid .pack').forEach((btn) => {
     document.getElementById('montant').value = btn.dataset.usd;
   });
 });
+
+document.getElementById('eventId').addEventListener('input', synchroniserLiensCreer);
 
 document.getElementById('captureFile').addEventListener('change', async (e) => {
   const file = e.target.files?.[0];
@@ -186,9 +216,20 @@ document.getElementById('formAchat').addEventListener('submit', async (e) => {
   const btn = document.getElementById('btnSubmit');
   const msg = document.getElementById('msg');
   const acc = lireCompte() || {};
+  const eventId = document.getElementById('eventId').value.trim();
+
+  if (!eventId) {
+    msg.className = 'status err';
+    msg.textContent = '🔒 L’ID de l’événement est obligatoire : ce pack ne pourra servir que pour cet événement.';
+    document.getElementById('eventId').focus();
+    return;
+  }
+
+  sauvegarderCompteEventId(eventId);
+  synchroniserLiensCreer();
 
   const row = {
-    evenement_id: document.getElementById('eventId').value.trim() || null,
+    evenement_id: eventId,
     organisateur_id: acc.id || acc.orgId || acc.gmail || acc.phone || null,
     organisateur_nom: acc.fullName || 'Organisateur Privé',
     organisateur_tel: acc.phone || null,
@@ -207,14 +248,13 @@ document.getElementById('formAchat').addEventListener('submit', async (e) => {
   btn.disabled = true;
   try {
     if (supabase) {
-      const { error } = await supabase.from('achats_invitations_preuves').insert([row]);
-      if (error) throw error;
+      await insererPreuveAvecRepli(row);
       msg.className = 'status ok';
-      msg.textContent = `✅ Preuve envoyée au DG (${row.reference_depot}). En attente de validation.`;
+      msg.textContent = `✅ Preuve envoyée au DG pour l’événement « ${eventId} » (${row.reference_depot}). En attente de validation.`;
     } else {
       sauvegarderLocal({ ...row, id: 'LOCAL-' + Date.now() });
       msg.className = 'status warn';
-      msg.textContent = '⚠️ Mode local : preuve enregistrée dans kt_preuves_local pour suivi.';
+      msg.textContent = `⚠️ Mode local : preuve enregistrée pour « ${eventId} » dans kt_preuves_local.`;
     }
   } catch (err) {
     sauvegarderLocal({ ...row, id: 'LOCAL-' + Date.now() });
@@ -231,7 +271,10 @@ document.getElementById('formAchat').addEventListener('submit', async (e) => {
   banner.textContent = acc?.fullName
     ? `Compte organisateur : ${acc.fullName} (${acc.phone || acc.gmail || ''})`
     : 'Compte organisateur : non connecté (vous pouvez tout de même préparer la preuve ou vous connecter dans Mon Profil).';
-  if (acc?.lastEventId) document.getElementById('eventId').value = acc.lastEventId;
+  const params = new URLSearchParams(window.location.search);
+  const evParam = (params.get('eventId') || acc?.lastEventId || '').trim();
+  if (evParam) document.getElementById('eventId').value = evParam;
+  synchroniserLiensCreer();
   try {
     const sb = await import('./supabase.js');
     supabase = sb.supabase ?? null;
