@@ -37,6 +37,7 @@ fieldset:disabled { opacity: 0.58; }
 .btn-bleu { background: var(--bleu); color: #fff; }
 .btn-orange { background: linear-gradient(90deg, var(--orange), #EA580C); color: #fff; }
 .btn-green { background: var(--vert); color: #fff; }
+.btn-dark { background: #0F172A; color: #fff; }
 .btn:disabled { opacity: .6; cursor: not-allowed; }
 .status { padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 13px; margin-top: 10px; }
 .ok { background: #DCFCE7; color: #166534; }
@@ -48,7 +49,7 @@ fieldset:disabled { opacity: 0.58; }
 .inv-preview {
   position: relative;
   width: 100%;
-  min-height: 610px;
+  min-height: 700px;
   border-radius: 18px;
   overflow: hidden;
   background: linear-gradient(155deg, #051D58, #08328E);
@@ -59,7 +60,7 @@ fieldset:disabled { opacity: 0.58; }
 }
 .inv-overlay {
   position: relative;
-  min-height: 610px;
+  min-height: 700px;
   background: linear-gradient(180deg, rgba(5,29,88,.78) 0%, rgba(5,29,88,.62) 48%, rgba(5,29,88,.94) 100%);
   padding: 18px;
   display: flex; flex-direction: column; justify-content: space-between; gap: 12px; text-align: center;
@@ -68,7 +69,7 @@ fieldset:disabled { opacity: 0.58; }
 .inv-event { font-size: 19px; font-weight: 900; margin-top: 4px; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
 .inv-meta { font-size: 12px; color: #E2E8F0; margin-top: 3px; }
 .inv-photo {
-  width: 98px; height: 98px; border-radius: 999px; margin: 6px auto;
+  width: 96px; height: 96px; border-radius: 999px; margin: 6px auto;
   border: 4px solid var(--jaune); object-fit: cover; background: rgba(255,255,255,.15);
   display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 900; overflow: hidden;
 }
@@ -89,21 +90,106 @@ fieldset:disabled { opacity: 0.58; }
   line-height: 1.42;
   color: #F8FAFC;
   white-space: pre-line;
-  max-height: 104px;
+  max-height: 92px;
   overflow: hidden;
   text-align: center;
 }
 .inv-bottom {
-  background: rgba(255,255,255,.98); color: var(--texte); border-radius: 16px;
-  padding: 14px; margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  background: rgba(255, 255, 255, 0.99);
+  color: var(--texte);
+  border-radius: 18px;
+  padding: 16px 16px 14px;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
 }
 #qrContainer {
-  width: 144px; height: 144px; flex-shrink: 0; background: #fff; padding: 8px;
-  border-radius: 12px; border: 1px solid #CBD5E1; display: flex; align-items: center; justify-content: center;
+  width: min(248px, 100%);
+  aspect-ratio: 1 / 1;
+  background: #FFFFFF;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1.5px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-#qrContainer img, #qrContainer canvas { width: 128px !important; height: 128px !important; display: block; }
-.inv-code { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
-.inv-code b { color: var(--bleu); font-size: 13.5px; }
+#qrContainer img, #qrContainer canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 216px;
+  max-height: 216px;
+  image-rendering: pixelated;
+  display: block;
+}
+.inv-code {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 2px 4px 0;
+}
+.inv-code b { color: var(--bleu); font-size: 14px; letter-spacing: 0.4px; }
+
+/* MODALE SCAN PLEIN ÉCRAN */
+.qr-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.qr-modal-box {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border-radius: 22px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+#qrModalContainer {
+  width: 280px;
+  height: 280px;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 14px;
+  background: #fff;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1.5px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#qrModalContainer img, #qrModalContainer canvas {
+  width: 100% !important;
+  height: 100% !important;
+  image-rendering: pixelated;
+  display: block;
+}
+.qr-modal-code {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--bleu);
+  margin-bottom: 6px;
+  word-break: break-all;
+}
+.qr-modal-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
 </style>
 </head>
 <body>
@@ -111,7 +197,7 @@ fieldset:disabled { opacity: 0.58; }
   <div class="h-inner">
     <div>
       <h1>🎟️ Création d'invitation nominative</h1>
-      <div style="font-size:13px;color:#E2E8F0">Coordonnées • Table • Message • Photo invité • Grand QR code • Groq IA</div>
+      <div style="font-size:13px;color:#E2E8F0">Coordonnées • Table • Message • Photo invité • QR géant • Groq IA</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a href="achat-invitations.html">🧾 Acheter des invitations</a>
@@ -265,11 +351,21 @@ fieldset:disabled { opacity: 0.58; }
         </div>
       </div>
 
+      <button type="button" class="btn btn-dark" id="btnZoomQr">🔍 Agrandir le QR (mode scan)</button>
       <button type="button" class="btn btn-orange" id="btnDownloadPng" disabled>⬇️ Télécharger l'invitation (PNG)</button>
       <button type="button" class="btn btn-green" id="btnPrintInv" onclick="window.print()" disabled>🖨️ Imprimer</button>
     </div>
   </div>
 </main>
+
+<div class="qr-modal hidden" id="qrModal" role="dialog" aria-modal="true" aria-label="QR code agrandi">
+  <div class="qr-modal-box">
+    <div id="qrModalContainer"></div>
+    <div class="qr-modal-code" id="qrModalCode">KT-INV-0001</div>
+    <div class="qr-modal-sub" id="qrModalSub">Table : À définir • Secours : 0001</div>
+    <button type="button" class="btn btn-bleu" id="btnCloseQrModal">Fermer</button>
+  </div>
+</div>
 
 <script type="module">
 const STORAGE_NOTIF_ORG = 'kongoticket_org_notifications_v1';
@@ -407,25 +503,40 @@ async function genererTexteInvitation() {
   }
 }
 
-function majQR() {
-  const payload = JSON.stringify({
-    kt: 1,
-    num: currentNumero,
-    ev: document.getElementById('eventId').value.trim(),
-    nom: document.getElementById('guestNom').value.trim(),
-    table: document.getElementById('guestTable').value.trim(),
-    secours: currentSecours
-  });
-  const box = document.getElementById('qrContainer');
+function rendreQRDans(box, payload, size) {
   if (!box) return;
   box.innerHTML = '';
   try {
     if (typeof QRCode !== 'undefined') {
-      new QRCode(box, { text: payload, width: 128, height: 128, correctLevel: QRCode.CorrectLevel.M });
+      new QRCode(box, { text: payload, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
       return;
     }
   } catch (_) {}
-  box.innerHTML = `<span style="font-size:11px;font-weight:800;color:#08328E;text-align:center">${currentNumero}</span>`;
+  box.innerHTML = `<span style="font-size:12px;font-weight:800;color:#08328E;text-align:center">${currentNumero}</span>`;
+}
+
+function getQrPayload() {
+  const ev = document.getElementById('eventId').value.trim().slice(0, 24);
+  const table = document.getElementById('guestTable').value.trim().slice(0, 24);
+  return JSON.stringify({
+    kt: 1,
+    n: currentNumero,
+    e: ev,
+    t: table,
+    s: currentSecours
+  });
+}
+
+function majQR() {
+  rendreQRDans(document.getElementById('qrContainer'), getQrPayload(), 220);
+}
+
+function ouvrirModaleQR() {
+  const table = document.getElementById('guestTable').value.trim() || 'À définir';
+  rendreQRDans(document.getElementById('qrModalContainer'), getQrPayload(), 256);
+  document.getElementById('qrModalCode').textContent = currentNumero;
+  document.getElementById('qrModalSub').textContent = `Table : ${table} • Secours : ${currentSecours}`;
+  document.getElementById('qrModal').classList.remove('hidden');
 }
 
 function majApercu() {
@@ -479,6 +590,12 @@ function compresserImage(file, maxSize, quality, cb) {
 document.getElementById('txtGenResult').addEventListener('input', synchroniserMessageCarte);
 document.getElementById('guestPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 480, 0.78, (u) => { guestPhotoUrl = u; majApercu(); }));
 document.getElementById('bgPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 1080, 0.75, (u) => { bgPhotoUrl = u; majApercu(); }));
+
+document.getElementById('btnZoomQr').addEventListener('click', ouvrirModaleQR);
+document.getElementById('btnCloseQrModal').addEventListener('click', () => document.getElementById('qrModal').classList.add('hidden'));
+document.getElementById('qrModal').addEventListener('click', (e) => {
+  if (e.target.id === 'qrModal') document.getElementById('qrModal').classList.add('hidden');
+});
 
 document.getElementById('btnGenTexte').addEventListener('click', genererTexteInvitation);
 document.getElementById('btnCopyTexte').addEventListener('click', async () => {
@@ -564,7 +681,7 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
       await insererBilletAvecRepli(row);
     }
     msg.className = 'status ok';
-    msg.textContent = `✅ Invitation enregistrée (${currentNumero} — ${tableVal}). Grand QR et message intégrés.`;
+    msg.textContent = `✅ Invitation enregistrée (${currentNumero} — ${tableVal}). QR géant et message intégrés.`;
     document.getElementById('guestNom').value = '';
     document.getElementById('guestTel').value = '';
     document.getElementById('guestTable').value = '';
