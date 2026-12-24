@@ -197,7 +197,7 @@ fieldset:disabled { opacity: 0.58; }
   <div class="h-inner">
     <div>
       <h1>🎟️ Création d'invitation nominative</h1>
-      <div style="font-size:13px;color:#E2E8F0">Coordonnées • Table • Message • Photo invité • QR géant • Groq IA</div>
+      <div style="font-size:13px;color:#E2E8F0">Crédit par événement • Confirmation anti-fraude • Dossier profil • QR universel</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a href="achat-invitations.html">🧾 Acheter des invitations</a>
@@ -209,148 +209,152 @@ fieldset:disabled { opacity: 0.58; }
 <main>
   <div class="card" style="padding:14px">
     <div class="credit-bar empty" id="creditBar">
-      <span id="creditLabel">🔒 Crédit validé DG : vérification en cours...</span>
+      <span id="creditLabel">🔒 Crédit validé DG : renseignez l'ID Événement...</span>
       <a href="achat-invitations.html" style="color:inherit;font-weight:900;font-size:13px;text-decoration:underline">+ Acheter / Voir mes preuves</a>
     </div>
     <div id="liveNotifBanner" class="live-toast hidden"></div>
   </div>
 
   <div class="layout">
-    <fieldset id="inviteFieldset" disabled>
+    <div>
       <div class="card">
         <h2>Informations de l'invité</h2>
         <form id="formInv">
           <div class="row">
             <div>
-              <label for="eventId">ID Événement *</label>
-              <input id="eventId" required placeholder="Ex : uuid-evenement">
+              <label for="eventId">ID Événement * (lié au crédit)</label>
+              <input id="eventId" required placeholder="Ex : MARIAGE-JEAN-MARIE ou uuid">
             </div>
             <div>
               <label for="eventNom">Nom de la fête *</label>
-              <input id="eventNom" required placeholder="Ex : Mariage Sarah &amp; Kevin">
+              <input id="eventNom" required placeholder="Ex : Mariage Jean &amp; Marie">
             </div>
           </div>
 
-          <div class="row">
-            <div>
-              <label for="eventDate">Date &amp; heure *</label>
-              <input id="eventDate" required placeholder="Ex : 20 Déc 2026 • 18h00">
+          <fieldset id="inviteFieldset" disabled>
+            <div class="row">
+              <div>
+                <label for="eventDate">Date &amp; heure *</label>
+                <input id="eventDate" required placeholder="Ex : 20 Déc 2026 • 18h00">
+              </div>
+              <div>
+                <label for="eventLieu">Lieu / Salle *</label>
+                <input id="eventLieu" required placeholder="Ex : Salle Fleuve Congo, Gombe">
+              </div>
             </div>
-            <div>
-              <label for="eventLieu">Lieu / Salle *</label>
-              <input id="eventLieu" required placeholder="Ex : Salle Fleuve Congo, Gombe">
-            </div>
-          </div>
 
-          <div class="row">
-            <div>
-              <label for="guestNom">Nom complet de l'invité *</label>
-              <input id="guestNom" required placeholder="Ex : Jean-Paul Mukendi">
+            <div class="row">
+              <div>
+                <label for="guestNom">Nom complet de l'invité *</label>
+                <input id="guestNom" required placeholder="Ex : Jean-Paul Mukendi">
+              </div>
+              <div>
+                <label for="guestTel">Téléphone / WhatsApp de l'invité</label>
+                <input id="guestTel" placeholder="Ex : 0825000000">
+              </div>
             </div>
-            <div>
-              <label for="guestTel">Téléphone / WhatsApp de l'invité</label>
-              <input id="guestTel" placeholder="Ex : 0825000000">
-            </div>
-          </div>
 
-          <div class="row">
-            <div>
-              <label for="guestTable">Table (jour de la fête) *</label>
-              <input id="guestTable" required placeholder="Ex : Table 07 — VIP Famille">
+            <div class="row">
+              <div>
+                <label for="guestTable">Table (jour de la fête) *</label>
+                <input id="guestTable" required placeholder="Ex : Table 07 — VIP Famille">
+              </div>
+              <div>
+                <label for="guestCat">Catégorie</label>
+                <select id="guestCat">
+                  <option value="INVITÉ">INVITÉ</option>
+                  <option value="VIP">VIP</option>
+                  <option value="FAMILLE">FAMILLE</option>
+                  <option value="HONNEUR">INVITÉ D'HONNEUR</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label for="guestCat">Catégorie</label>
-              <select id="guestCat">
-                <option value="INVITÉ">INVITÉ</option>
-                <option value="VIP">VIP</option>
-                <option value="FAMILLE">FAMILLE</option>
-                <option value="HONNEUR">INVITÉ D'HONNEUR</option>
-              </select>
-            </div>
-          </div>
 
-          <div class="row">
-            <div>
-              <label for="guestPhoto">Photo de l'invité</label>
-              <input id="guestPhoto" type="file" accept="image/*">
+            <div class="row">
+              <div>
+                <label for="guestPhoto">Photo de l'invité</label>
+                <input id="guestPhoto" type="file" accept="image/*">
+              </div>
+              <div>
+                <label for="bgPhoto">Photo de fond (carte)</label>
+                <input id="bgPhoto" type="file" accept="image/*">
+              </div>
             </div>
-            <div>
-              <label for="bgPhoto">Photo de fond (carte)</label>
-              <input id="bgPhoto" type="file" accept="image/*">
-            </div>
-          </div>
 
-          <button type="submit" class="btn btn-bleu" id="btnSaveInv">💾 Enregistrer l'invitation &amp; générer le QR</button>
+            <button type="submit" class="btn btn-bleu" id="btnSaveInv">💾 Enregistrer &amp; Confirmer l'invitation</button>
+          </fieldset>
         </form>
         <div id="invMsg"></div>
       </div>
 
-      <div class="card">
-        <h3>✍️ Générateur de texte d'invitation (Groq IA + Secours local)</h3>
-        <div class="row">
-          <div>
-            <label for="txtEngine">Moteur de génération</label>
-            <select id="txtEngine">
-              <option value="groq">⚡ Groq IA (avec secours local)</option>
-              <option value="local">📴 Modèle local instantané</option>
-            </select>
-          </div>
-          <div>
-            <label for="txtLang">Langue</label>
-            <select id="txtLang">
-              <option value="fr">Français</option>
-              <option value="en">English</option>
-            </select>
-          </div>
-        </div>
-
-        <label for="txtStyle">Style du message</label>
-        <select id="txtStyle">
-          <option value="mariage">💍 Mariage / Chaleureux</option>
-          <option value="chic">✨ Chic &amp; Solennel (Gala / Soirée)</option>
-          <option value="anniv">🎂 Convivial / Anniversaire</option>
-          <option value="pro">💼 Professionnel / Conférence</option>
-          <option value="whatsapp">📱 Court WhatsApp (Essentiel)</option>
-        </select>
-
-        <div class="row" style="margin-top:8px">
-          <div>
-            <label for="msgFontFamily">Écriture (police)</label>
-            <select id="msgFontFamily">
-              <option value="system">Sans moderne (Défaut)</option>
-              <option value="calibri">Calibri (repli Carlito / Arial)</option>
-              <option value="times">Times New Roman (Classique)</option>
-              <option value="georgia">Georgia (Élégant / Mariage)</option>
-              <option value="trebuchet">Trebuchet MS (Soigné)</option>
-              <option value="mono">Courier New (Code / Ticket)</option>
-            </select>
-          </div>
-          <div>
-            <label>Taille du message</label>
-            <div style="display:flex;gap:8px;align-items:center">
-              <button type="button" class="btn btn-dark" id="btnFontMinus" style="margin-top:0;width:54px">−</button>
-              <span id="msgFontSizeLabel" style="flex:1;text-align:center;font-weight:800;font-size:13.5px">12px</span>
-              <button type="button" class="btn btn-dark" id="btnFontPlus" style="margin-top:0;width:54px">+</button>
+      <fieldset id="textFieldset" disabled>
+        <div class="card">
+          <h3>✍️ Générateur de texte d'invitation (Groq IA + Secours local)</h3>
+          <div class="row">
+            <div>
+              <label for="txtEngine">Moteur de génération</label>
+              <select id="txtEngine">
+                <option value="groq">⚡ Groq IA (avec secours local)</option>
+                <option value="local">📴 Modèle local instantané</option>
+              </select>
+            </div>
+            <div>
+              <label for="txtLang">Langue</label>
+              <select id="txtLang">
+                <option value="fr">Français</option>
+                <option value="en">English</option>
+              </select>
             </div>
           </div>
-        </div>
 
-        <button type="button" class="btn btn-bleu" id="btnGenTexte">✨ Générer &amp; intégrer le texte</button>
-        <textarea id="txtGenResult" placeholder="Votre message d'invitation apparaîtra ici et s'affichera sur la carte..."></textarea>
-        <div class="row" style="margin-top:6px">
-          <button type="button" class="btn btn-bleu" id="btnCopyTexte">📋 Copier le texte</button>
-          <button type="button" class="btn btn-green" id="btnWaTexte">💬 Envoyer sur WhatsApp</button>
+          <label for="txtStyle">Style du message</label>
+          <select id="txtStyle">
+            <option value="mariage">💍 Mariage / Chaleureux</option>
+            <option value="chic">✨ Chic &amp; Solennel (Gala / Soirée)</option>
+            <option value="anniv">🎂 Convivial / Anniversaire</option>
+            <option value="pro">💼 Professionnel / Conférence</option>
+            <option value="whatsapp">📱 Court WhatsApp (Essentiel)</option>
+          </select>
+
+          <div class="row" style="margin-top:8px">
+            <div>
+              <label for="msgFontFamily">Écriture (police)</label>
+              <select id="msgFontFamily">
+                <option value="system">Sans moderne (Défaut)</option>
+                <option value="calibri">Calibri (repli Carlito / Arial)</option>
+                <option value="times">Times New Roman (Classique)</option>
+                <option value="georgia">Georgia (Élégant / Mariage)</option>
+                <option value="trebuchet">Trebuchet MS (Soigné)</option>
+                <option value="mono">Courier New (Code / Ticket)</option>
+              </select>
+            </div>
+            <div>
+              <label>Taille du message</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button type="button" class="btn btn-dark" id="btnFontMinus" style="margin-top:0;width:54px">−</button>
+                <span id="msgFontSizeLabel" style="flex:1;text-align:center;font-weight:800;font-size:13.5px">12px</span>
+                <button type="button" class="btn btn-dark" id="btnFontPlus" style="margin-top:0;width:54px">+</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-bleu" id="btnGenTexte">✨ Générer &amp; intégrer le texte</button>
+          <textarea id="txtGenResult" placeholder="Votre message d'invitation apparaîtra ici et s'affichera sur la carte..."></textarea>
+          <div class="row" style="margin-top:6px">
+            <button type="button" class="btn btn-bleu" id="btnCopyTexte">📋 Copier le texte</button>
+            <button type="button" class="btn btn-green" id="btnWaTexte" disabled>💬 Envoyer sur WhatsApp</button>
+          </div>
+          <div id="txtGenMsg" class="status ok hidden"></div>
         </div>
-        <div id="txtGenMsg" class="status ok hidden"></div>
-      </div>
-    </fieldset>
+      </fieldset>
+    </div>
 
     <div>
       <div class="inv-preview" id="invCard">
         <div class="inv-overlay">
           <div>
             <div class="inv-brand">Kongo-Ticket • Invitation Officielle</div>
-            <div class="inv-event" id="pvEvent">Mariage Sarah &amp; Kevin</div>
+            <div class="inv-event" id="pvEvent">Mariage Jean &amp; Marie</div>
             <div class="inv-meta" id="pvMeta">20 Déc 2026 • Salle Fleuve Congo, Gombe</div>
           </div>
 
@@ -375,7 +379,7 @@ fieldset:disabled { opacity: 0.58; }
 
       <button type="button" class="btn btn-dark" id="btnZoomQr">🔍 Agrandir le QR (mode scan)</button>
       <button type="button" class="btn btn-orange" id="btnDownloadPng" disabled>⬇️ Télécharger l'invitation (PNG)</button>
-      <button type="button" class="btn btn-green" id="btnPrintInv" onclick="window.print()" disabled>🖨️ Imprimer</button>
+      <button type="button" class="btn btn-green" id="btnPrintInv" disabled>🖨️ Imprimer</button>
     </div>
   </div>
 </main>
@@ -399,9 +403,11 @@ let bgPhotoUrl = '';
 let currentNumero = `KT-${Date.now().toString().slice(-6)}`;
 let currentSecours = String(Math.floor(1000 + Math.random() * 9000));
 let creditRestant = 0;
+let invitationConfirmee = false;
 let lastKnownValideTotal = 0;
 let realtimeChannel = null;
 let msgFontSize = 12;
+let creditTimer = null;
 const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kt_dg_credits_v1') : null;
 
 const FONT_STACKS = {
@@ -433,6 +439,10 @@ function matchesAccount(row, acc) {
   return vals.some((v) => aliases.includes(v));
 }
 
+function normaliserEventId(val) {
+  return String(val || '').trim().toLowerCase();
+}
+
 function normaliserTelWA(raw) {
   let n = String(raw || '').replace(/\D/g, '');
   if (n.startsWith('0')) n = '243' + n.slice(1);
@@ -445,6 +455,13 @@ function notifierBanner(texte) {
   if (!el || !texte) return;
   el.textContent = texte;
   el.classList.remove('hidden');
+}
+
+function majBoutonsSortie() {
+  const autorise = invitationConfirmee;
+  document.getElementById('btnDownloadPng').disabled = !autorise;
+  document.getElementById('btnPrintInv').disabled = !autorise;
+  document.getElementById('btnWaTexte').disabled = !autorise;
 }
 
 function construireTexteLocal({ style, lang, eventNom, eventDate, eventLieu, guestNom, guestTable, guestCat, numero, secours }) {
@@ -487,12 +504,8 @@ function appliquerStyleMessage() {
     pv.style.fontSize = `${msgFontSize}px`;
     pv.style.maxHeight = `${Math.max(96, msgFontSize * 9)}px`;
   }
-  if (ta) {
-    ta.style.fontFamily = stack;
-  }
-  if (lbl) {
-    lbl.textContent = `${msgFontSize}px`;
-  }
+  if (ta) ta.style.fontFamily = stack;
+  if (lbl) lbl.textContent = `${msgFontSize}px`;
 }
 
 function synchroniserMessageCarte() {
@@ -569,8 +582,8 @@ function rendreQRDans(box, payload, size) {
 }
 
 function getQrPayload() {
-  const ev = document.getElementById('eventId').value.trim().slice(0, 24);
-  const table = document.getElementById('guestTable').value.trim().slice(0, 24);
+  const ev = document.getElementById('eventId').value.trim();
+  const table = document.getElementById('guestTable').value.trim().slice(0, 32);
   return JSON.stringify({
     kt: 1,
     n: currentNumero,
@@ -637,21 +650,29 @@ function compresserImage(file, maxSize, quality, cb) {
   reader.readAsDataURL(file);
 }
 
-['eventId','eventNom','eventDate','eventLieu','guestNom','guestTable','guestCat'].forEach((id) => {
-  document.getElementById(id).addEventListener('input', majApercu);
+['eventDate','eventLieu','guestNom','guestTable','guestCat'].forEach((id) => {
+  document.getElementById(id).addEventListener('input', () => {
+    invitationConfirmee = false;
+    majBoutonsSortie();
+    majApercu();
+  });
 });
+
+document.getElementById('eventNom').addEventListener('input', majApercu);
+document.getElementById('eventId').addEventListener('input', () => {
+  invitationConfirmee = false;
+  majBoutonsSortie();
+  majApercu();
+  clearTimeout(creditTimer);
+  creditTimer = setTimeout(verifierCredit, 250);
+});
+
 document.getElementById('txtGenResult').addEventListener('input', synchroniserMessageCarte);
 document.getElementById('msgFontFamily').addEventListener('change', appliquerStyleMessage);
-document.getElementById('btnFontMinus').addEventListener('click', () => {
-  msgFontSize = Math.max(10, msgFontSize - 1);
-  appliquerStyleMessage();
-});
-document.getElementById('btnFontPlus').addEventListener('click', () => {
-  msgFontSize = Math.min(18, msgFontSize + 1);
-  appliquerStyleMessage();
-});
-document.getElementById('guestPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 480, 0.78, (u) => { guestPhotoUrl = u; majApercu(); }));
-document.getElementById('bgPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 1080, 0.75, (u) => { bgPhotoUrl = u; majApercu(); }));
+document.getElementById('btnFontMinus').addEventListener('click', () => { msgFontSize = Math.max(10, msgFontSize - 1); appliquerStyleMessage(); });
+document.getElementById('btnFontPlus').addEventListener('click', () => { msgFontSize = Math.min(18, msgFontSize + 1); appliquerStyleMessage(); });
+document.getElementById('guestPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 480, 0.78, (u) => { guestPhotoUrl = u; invitationConfirmee = false; majBoutonsSortie(); majApercu(); }));
+document.getElementById('bgPhoto').addEventListener('change', (e) => compresserImage(e.target.files?.[0], 1080, 0.75, (u) => { bgPhotoUrl = u; invitationConfirmee = false; majBoutonsSortie(); majApercu(); }));
 
 document.getElementById('btnZoomQr').addEventListener('click', ouvrirModaleQR);
 document.getElementById('btnCloseQrModal').addEventListener('click', () => document.getElementById('qrModal').classList.add('hidden'));
@@ -670,15 +691,20 @@ document.getElementById('btnCopyTexte').addEventListener('click', async () => {
 });
 
 document.getElementById('btnWaTexte').addEventListener('click', async () => {
-  if (creditRestant <= 0) return;
-  if (!document.getElementById('txtGenResult').value.trim()) await genererTexteInvitation();
-  const text = document.getElementById('txtGenResult').value.trim();
+  if (!invitationConfirmee) {
+    alert('Confirmez et enregistrez d’abord l’invitation dans le dossier de l’événement.');
+    return;
+  }
+  const text = document.getElementById('txtGenResult').value.trim() || `${document.getElementById('eventNom').value.trim()} — ${currentNumero}`;
   const tel = normaliserTelWA(document.getElementById('guestTel').value);
   window.open(tel ? `https://wa.me/${tel}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 });
 
 document.getElementById('btnDownloadPng').addEventListener('click', async () => {
-  if (creditRestant <= 0) return;
+  if (!invitationConfirmee) {
+    alert('Confirmez et enregistrez d’abord l’invitation dans le dossier de l’événement.');
+    return;
+  }
   synchroniserMessageCarte();
   majQR();
   const card = document.getElementById('invCard');
@@ -689,9 +715,17 @@ document.getElementById('btnDownloadPng').addEventListener('click', async () => 
   a.click();
 });
 
+document.getElementById('btnPrintInv').addEventListener('click', () => {
+  if (!invitationConfirmee) {
+    alert('Confirmez et enregistrez d’abord l’invitation dans le dossier de l’événement.');
+    return;
+  }
+  window.print();
+});
+
 async function insererBilletAvecRepli(row) {
   let payload = { ...row };
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const { error } = await supabase.from('billets').insert([payload]);
     if (!error) return;
     const match = String(error.message || '').match(/Could not find the '([^']+)' column/);
@@ -701,12 +735,34 @@ async function insererBilletAvecRepli(row) {
   }
 }
 
+function archiverDossierEvenement(acc, eventId, eventNom, eventDate, eventLieu, billet) {
+  const orgKey = String(acc?.id || acc?.orgId || acc?.gmail || acc?.phone || 'org').toLowerCase();
+  const storageKey = `kt_dossiers_evenements_${orgKey}`;
+  try {
+    const dossiers = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    if (!dossiers[eventId]) {
+      dossiers[eventId] = {
+        evenement_id: eventId,
+        nom_evenement: eventNom || eventId,
+        date: eventDate || '',
+        lieu: eventLieu || '',
+        invitations: []
+      };
+    }
+    dossiers[eventId].invitations.unshift({ ...billet, created_at: new Date().toISOString() });
+    localStorage.setItem(storageKey, JSON.stringify(dossiers));
+  } catch (_) {}
+}
+
 document.getElementById('formInv').addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = document.getElementById('invMsg');
   const btn = document.getElementById('btnSaveInv');
   const acc = lireCompteActif();
   const eventId = document.getElementById('eventId').value.trim();
+  const eventNom = document.getElementById('eventNom').value.trim();
+  const guestNom = document.getElementById('guestNom').value.trim();
+  const tableVal = document.getElementById('guestTable').value.trim();
   const msgTexte = document.getElementById('txtGenResult').value.trim() || null;
 
   if (!acc) {
@@ -714,44 +770,60 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
     msg.textContent = '🔒 Connectez-vous d’abord dans « Mon Profil » pour créer des invitations.';
     return;
   }
-
+  if (!eventId) {
+    msg.className = 'status err';
+    msg.textContent = '🔒 Renseignez l’ID Événement.';
+    return;
+  }
   if (creditRestant <= 0) {
     msg.className = 'status err';
-    msg.textContent = '🔒 Formulaire verrouillé : achetez un pack puis attendez la validation DG.';
+    msg.textContent = `🔒 Aucun crédit validé DG pour l’événement « ${eventId} ».`;
     return;
   }
 
+  const ok = window.confirm(
+    `Confirmer l'émission de l'invitation ?\n\n` +
+    `• Événement : ${eventId}\n` +
+    `• Invité : ${guestNom}\n` +
+    `• Table : ${tableVal}\n\n` +
+    `1 crédit de cet événement sera débité et l'invitation sera rangée dans son dossier.`
+  );
+  if (!ok) return;
+
   btn.disabled = true;
   const orgId = acc.id || acc.orgId || acc.gmail;
-  const tableVal = document.getElementById('guestTable').value.trim();
   const row = {
     evenement_id: eventId,
     numero: currentNumero,
     code_secours: currentSecours,
-    nom_invite: document.getElementById('guestNom').value.trim(),
+    nom_invite: guestNom,
     telephone_invite: document.getElementById('guestTel').value.trim() || null,
     table_numero: tableVal,
     categorie: document.getElementById('guestCat').value,
     photo_url: guestPhotoUrl || null,
     message_invitation: msgTexte,
     statut: 'valide',
-    organisateur_id: orgId
+    organisateur_id: orgId,
+    organisateur_gmail: acc.gmail || acc.email || null,
+    organisateur_tel: acc.phone || null
   };
 
   try {
-    if (supabase) {
-      await insererBilletAvecRepli(row);
-    }
+    if (supabase) await insererBilletAvecRepli(row);
+    archiverDossierEvenement(acc, eventId, eventNom, document.getElementById('eventDate').value.trim(), document.getElementById('eventLieu').value.trim(), row);
+    invitationConfirmee = true;
+    majBoutonsSortie();
+    await verifierCredit();
     msg.className = 'status ok';
-    msg.textContent = `✅ Invitation enregistrée (${currentNumero} — ${tableVal}). QR géant et message intégrés.`;
-    document.getElementById('guestNom').value = '';
-    document.getElementById('guestTel').value = '';
-    document.getElementById('guestTable').value = '';
+    msg.innerHTML = `✅ Invitation confirmée et classée dans le dossier <b>${eventId}</b> (${currentNumero}). Téléchargement PNG et WhatsApp débloqués.`;
     currentNumero = `KT-${Date.now().toString().slice(-6)}`;
     currentSecours = String(Math.floor(1000 + Math.random() * 9000));
-    majApercu();
-    await verifierCredit();
+    document.getElementById('pvNum').textContent = currentNumero;
+    document.getElementById('pvSecours').textContent = currentSecours;
+    majQR();
   } catch (err) {
+    invitationConfirmee = false;
+    majBoutonsSortie();
     msg.className = 'status err';
     msg.textContent = `❌ ${err.message}`;
   } finally {
@@ -771,17 +843,14 @@ function appliquerVerrouillageUI(valide, dejaEmis, enAttente, modeTexte) {
   creditRestant = Math.max(0, Number(valide || 0) - Number(dejaEmis || 0));
   const debloque = creditRestant > 0;
 
-  const fieldset = document.getElementById('inviteFieldset');
+  document.getElementById('inviteFieldset').disabled = !debloque;
+  document.getElementById('textFieldset').disabled = !debloque;
+  document.getElementById('btnSaveInv').disabled = !debloque;
+  majBoutonsSortie();
+
   const bar = document.getElementById('creditBar');
   const label = document.getElementById('creditLabel');
-  const btnSave = document.getElementById('btnSaveInv');
-  const btnDl = document.getElementById('btnDownloadPng');
-  const btnPrint = document.getElementById('btnPrintInv');
-
-  fieldset.disabled = !debloque;
-  btnSave.disabled = !debloque;
-  btnDl.disabled = !debloque;
-  btnPrint.disabled = !debloque;
+  const ev = document.getElementById('eventId').value.trim() || '—';
 
   if (modeTexte) {
     bar.className = 'credit-bar empty';
@@ -791,35 +860,42 @@ function appliquerVerrouillageUI(valide, dejaEmis, enAttente, modeTexte) {
 
   if (debloque) {
     bar.className = 'credit-bar';
-    label.textContent = `✅ Crédit restant : ${creditRestant} invitation(s) (Validé DG : ${valide} • Émis : ${dejaEmis})`;
+    label.textContent = `✅ [${ev}] Crédit restant : ${creditRestant} (Validé DG : ${valide} • Émis : ${dejaEmis})`;
   } else if (enAttente > 0) {
     bar.className = 'credit-bar pending';
-    label.textContent = `⏳ Formulaire verrouillé : ${enAttente} preuve(s) en attente de validation DG.`;
+    label.textContent = `⏳ [${ev}] Verrouillé : ${enAttente} preuve(s) en attente de validation DG.`;
   } else {
     bar.className = 'credit-bar empty';
-    label.textContent = `🔒 Formulaire verrouillé : achetez un pack et attendez la validation DG (Émis : ${dejaEmis}).`;
+    label.textContent = `🔒 [${ev}] Verrouillé : aucun crédit validé DG pour cet événement (Émis : ${dejaEmis}).`;
   }
 }
 
 async function verifierCredit() {
   const acc = lireCompteActif();
+  const eventId = document.getElementById('eventId').value.trim();
+
   if (!acc) {
     appliquerVerrouillageUI(0, 0, 0, '🔒 Connectez-vous dans « Mon Profil » pour vérifier votre crédit DG.');
     return;
   }
+  if (!eventId) {
+    appliquerVerrouillageUI(0, 0, 0, '🔒 Renseignez l’ID Événement pour vérifier le crédit dédié à cette fête.');
+    return;
+  }
 
-  const localProofs = lirePreuvesLocalesAcc(acc);
+  const evNorm = normaliserEventId(eventId);
+  const localProofs = lirePreuvesLocalesAcc(acc).filter((p) => normaliserEventId(p.evenement_id) === evNorm);
   let dbProofs = [];
   let dbBillets = [];
 
   if (supabase) {
     try {
       const [prRes, biRes] = await Promise.all([
-        supabase.from('achats_invitations_preuves').select('nb_invitations,statut,organisateur_id,organisateur_gmail,organisateur_tel').limit(300),
-        supabase.from('billets').select('id,organisateur_id,organisateur_gmail,organisateur_tel').limit(1000)
+        supabase.from('achats_invitations_preuves').select('evenement_id,nb_invitations,statut,organisateur_id,organisateur_gmail,organisateur_tel').limit(400),
+        supabase.from('billets').select('id,evenement_id,organisateur_id,organisateur_gmail,organisateur_tel').limit(1500)
       ]);
-      dbProofs = (prRes.data || []).filter((p) => matchesAccount(p, acc));
-      dbBillets = (biRes.data || []).filter((b) => matchesAccount(b, acc));
+      dbProofs = (prRes.data || []).filter((p) => matchesAccount(p, acc) && normaliserEventId(p.evenement_id) === evNorm);
+      dbBillets = (biRes.data || []).filter((b) => matchesAccount(b, acc) && normaliserEventId(b.evenement_id) === evNorm);
     } catch (_) {}
   }
 
@@ -833,7 +909,7 @@ async function verifierCredit() {
   const dejaEmis = dbBillets.length;
 
   if (lastKnownValideTotal > 0 && totalValide > lastKnownValideTotal) {
-    notifierBanner(`🔔 DG : +${totalValide - lastKnownValideTotal} invitation(s) validée(s) ! Formulaire débloqué.`);
+    notifierBanner(`🔔 DG : +${totalValide - lastKnownValideTotal} invitation(s) validée(s) pour ${eventId} !`);
   }
   lastKnownValideTotal = totalValide;
 
@@ -861,9 +937,6 @@ function activerTempsReel(acc) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'achats_invitations_preuves' }, (payload) => {
       const row = payload.new || payload.old;
       if (row && !matchesAccount(row, acc)) return;
-      if (String(row?.statut || '').toLowerCase().includes('valid')) {
-        notifierBanner(`🔔 DG a validé votre achat (${row.nb_invitations || 0} invitations).`);
-      }
       verifierCredit();
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'billets' }, (payload) => {
@@ -879,6 +952,7 @@ function activerTempsReel(acc) {
   if (acc?.lastEventId) document.getElementById('eventId').value = acc.lastEventId;
   appliquerStyleMessage();
   majApercu();
+  majBoutonsSortie();
   try {
     const sb = await import('./supabase.js');
     supabase = sb.supabase ?? null;
