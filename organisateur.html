@@ -950,11 +950,15 @@ function renderMyFolders() {
       const waHref = tel
         ? `https://wa.me/${tel}?text=${encodeURIComponent(waMsg)}`
         : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+      const bgBadge = b.couleur_fond
+        ? `<span title="Couleur du fond" style="display:inline-block;width:11px;height:11px;border-radius:999px;background:${escapeHTML(b.couleur_fond)};border:1px solid rgba(15,23,42,.25);vertical-align:middle;margin-left:4px"></span>`
+        : '';
       return `
         <div class="folder-inv-row">
           <div>
             <b>${escapeHTML(b.nom_invite || 'Invité')}</b>
             <span class="badge ${b.statut === 'scanne' ? 'badge-ok' : 'badge-info'}">${escapeHTML(b.statut || 'valide')}</span>
+            ${bgBadge}
             <div class="activity-meta">Réf : ${escapeHTML(b.numero || '—')} • Table : ${escapeHTML(b.table_numero || '—')} • Cat : ${escapeHTML(b.categorie || 'INVITÉ')}</div>
           </div>
           <div class="activity-actions">
