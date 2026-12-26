@@ -443,6 +443,7 @@ const STORAGE_ORG_SESSION = 'kongoticket_organizer_session_v1';
 const STORAGE_NEXT_ACTION_KEY = 'kongoticket_after_org_auth_v1';
 const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
 const STORAGE_NOTIF_ORG = 'kongoticket_org_notifications_v1';
+const STORAGE_INV_SAUVEGARDEES = 'kt_invitations_sauvegardees_v1';
 const ALLOWED_NEXT_TABS = new Set(['solliciter-public', 'prive', 'achat-invitations', 'creer-invitation']);
 const bcCredits = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kt_dg_credits_v1') : null;
 
@@ -461,6 +462,31 @@ let MY_EVENTS = [], MY_PROOFS = [], MY_TICKETS = [], MY_PAYMENTS = [];
 const escapeHTML = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const formatDateFR = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? String(iso || '') : d.toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 const normalizePhone = (raw) => String(raw || '').replace(/\D/g, '').replace(/^0/, '243');
+
+function lireInvitationsSauvegardees() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_INV_SAUVEGARDEES) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+
+function compterCreditsParEvenement(evId) {
+  const evNorm = String(evId || '').trim().toLowerCase();
+  const valide = MY_PROOFS
+    .filter((p) => String(p.evenement_id || '').trim().toLowerCase() === evNorm && String(p.statut || '').toLowerCase().includes('valid'))
+    .reduce((s, p) => s + Number(p.nb_invitations || 0), 0);
+
+  const dbNums = MY_TICKETS
+    .filter((b) => String(b.evenement_id || '').trim().toLowerCase() === evNorm)
+    .map((b) => String(b.numero || b.id));
+
+  const localNums = lireInvitationsSauvegardees()
+    .filter((x) => String(x.evenement_id || '').trim().toLowerCase() === evNorm && x.statut === 'sauvegardee')
+    .map((x) => String(x.numero));
+
+  const utilises = new Set([...dbNums, ...localNums]).size;
+  return { valide, utilises, restant: Math.max(0, valide - utilises) };
+}
 
 function lirePreuvesLocales() {
   try {
@@ -847,6 +873,7 @@ function renderMyFolders() {
     const d = dossiers[evId];
     const items = d.items || [];
     const scannes = items.filter((b) => b.statut === 'scanne' || Boolean(b.scanne_a)).length;
+    const cred = compterCreditsParEvenement(evId);
     const rowsHtml = items.map((b) => {
       const tel = normalizePhone(b.telephone_invite || '');
       const lienInv = `${location.origin}/invitation.html?num=${encodeURIComponent(b.numero || '')}&ev=${encodeURIComponent(evId)}`;
@@ -876,7 +903,10 @@ function renderMyFolders() {
         <div class="folder-head">
           <div>
             <div class="folder-title">📁 ${escapeHTML(d.nom)}</div>
-            <div class="activity-meta">ID Événement : <b>${escapeHTML(evId)}</b> • ${items.length} invitation(s) • ${scannes} scanné(s)</div>
+            <div class="activity-meta">
+              ID Événement : <b>${escapeHTML(evId)}</b> • ${items.length} invitation(s) • ${scannes} scanné(s)
+              • <span class="badge ${cred.restant > 0 ? 'badge-ok' : 'badge-warn'}">Crédits : ${cred.restant} restant(s) / ${cred.valide} validé(s) (${cred.utilises} utilisé(s))</span>
+            </div>
           </div>
           <a class="btn btn-orange btn-sm" href="creer-invitation.html?eventId=${encodeURIComponent(evId)}">+ Ajouter un invité</a>
         </div>
@@ -1044,7 +1074,11 @@ if (bcCredits) {
   };
 }
 window.addEventListener('storage', (e) => {
-  if (e.key === STORAGE_NOTIF_ORG || e.key === STORAGE_PREUVES_LOCAL) {
+  if (
+    e.key === STORAGE_NOTIF_ORG ||
+    e.key === STORAGE_PREUVES_LOCAL ||
+    e.key === STORAGE_INV_SAUVEGARDEES
+  ) {
     const acc = lireCompteActif();
     if (acc) chargerPortefeuilleOrganisateur();
   }
