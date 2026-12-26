@@ -430,13 +430,21 @@ function lireCompteActif() {
   try { return JSON.parse(localStorage.getItem('kongoticket_organizer_account_v1') || 'null'); } catch (_) { return null; }
 }
 
+function normalizePhone(raw) {
+  let n = String(raw || '').replace(/\D/g, '');
+  if (n.startsWith('0')) n = '243' + n.slice(1);
+  if (n.length === 9) n = '243' + n;
+  return n;
+}
+
 function getOrgKey(acc) {
-  return String(acc?.id || acc?.orgId || acc?.gmail || acc?.email || acc?.phone || '').trim().toLowerCase();
+  return String(acc?.gmail || acc?.email || acc?.phone || acc?.id || acc?.orgId || 'org').trim().toLowerCase();
 }
 
 function getOrgAliases(acc) {
   if (!acc) return [];
-  return [...new Set([acc.id, acc.orgId, acc.gmail, acc.email, acc.phone]
+  const phoneNorm = normalizePhone(acc.phone);
+  return [...new Set([acc.id, acc.orgId, acc.gmail, acc.email, acc.phone, phoneNorm]
     .filter(Boolean)
     .map((v) => String(v).trim().toLowerCase()))];
 }
@@ -444,7 +452,8 @@ function getOrgAliases(acc) {
 function matchesAccount(row, acc) {
   const aliases = getOrgAliases(acc);
   if (!aliases.length || !row) return false;
-  const vals = [row.organisateur_id, row.organisateur_gmail, row.organisateur_tel]
+  const rowPhone = normalizePhone(row.organisateur_tel);
+  const vals = [row.organisateur_id, row.organisateur_gmail, row.organisateur_tel, rowPhone]
     .filter(Boolean)
     .map((v) => String(v).trim().toLowerCase());
   return vals.some((v) => aliases.includes(v));
@@ -455,10 +464,7 @@ function normaliserEventId(val) {
 }
 
 function normaliserTelWA(raw) {
-  let n = String(raw || '').replace(/\D/g, '');
-  if (n.startsWith('0')) n = '243' + n.slice(1);
-  if (n.length === 9) n = '243' + n;
-  return n;
+  return normalizePhone(raw);
 }
 
 function lireInvitationsSauvegardees() {
@@ -794,12 +800,14 @@ async function insererBilletAvecRepli(row) {
 }
 
 function archiverDossierEvenement(acc, eventId, eventNom, eventDate, eventLieu, billet) {
-  const orgKey = getOrgKey(acc) || 'org';
+  const evKey = normaliserEventId(eventId);
+  const orgKey = getOrgKey(acc);
   const storageKey = `kt_dossiers_evenements_${orgKey}`;
   try {
     const dossiers = JSON.parse(localStorage.getItem(storageKey) || '{}');
-    if (!dossiers[eventId]) {
-      dossiers[eventId] = {
+    const existingKey = Object.keys(dossiers).find((k) => normaliserEventId(k) === evKey) || eventId;
+    if (!dossiers[existingKey]) {
+      dossiers[existingKey] = {
         evenement_id: eventId,
         nom_evenement: eventNom || eventId,
         date: eventDate || '',
@@ -807,8 +815,8 @@ function archiverDossierEvenement(acc, eventId, eventNom, eventDate, eventLieu, 
         invitations: []
       };
     }
-    if (!dossiers[eventId].invitations.some((x) => x.numero === billet.numero)) {
-      dossiers[eventId].invitations.unshift({ ...billet, created_at: new Date().toISOString() });
+    if (!dossiers[existingKey].invitations.some((x) => x.numero === billet.numero)) {
+      dossiers[existingKey].invitations.unshift({ ...billet, evenement_id: eventId, created_at: new Date().toISOString() });
     }
     localStorage.setItem(storageKey, JSON.stringify(dossiers));
   } catch (_) {}
@@ -878,38 +886,41 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
     organisateur_tel: acc.phone || null
   };
 
+  let remoteError = null;
   try {
     if (supabase) await insererBilletAvecRepli(row);
-    marquerInvitationSauvegardee(row, acc);
-    archiverDossierEvenement(acc, eventId, eventNom, document.getElementById('eventDate').value.trim(), document.getElementById('eventLieu').value.trim(), row);
+  } catch (err) {
+    remoteError = err;
+  }
 
-    invitationConfirmee = true;
-    dernierLienWhatsApp = `${location.origin}/invitation.html?num=${encodeURIComponent(row.numero)}&ev=${encodeURIComponent(eventId)}`;
-    dernierTexteWhatsApp = msgTexte || '';
-    dernierTelWhatsApp = normaliserTelWA(document.getElementById('guestTel').value);
-    majBoutonsSortie();
+  marquerInvitationSauvegardee(row, acc);
+  archiverDossierEvenement(acc, eventId, eventNom, document.getElementById('eventDate').value.trim(), document.getElementById('eventLieu').value.trim(), row);
 
-    await verifierCredit();
+  invitationConfirmee = true;
+  dernierLienWhatsApp = `${location.origin}/invitation.html?num=${encodeURIComponent(row.numero)}&ev=${encodeURIComponent(eventId)}`;
+  dernierTexteWhatsApp = msgTexte || '';
+  dernierTelWhatsApp = normaliserTelWA(document.getElementById('guestTel').value);
+  majBoutonsSortie();
+
+  await verifierCredit();
+  if (remoteError) {
+    msg.className = 'status warn';
+    msg.innerHTML = `⚠️ Archivée localement dans le dossier <b>${eventId}</b> (${row.numero}), mais Supabase a refusé l'insertion : ${remoteError.message}.`;
+  } else {
     msg.className = 'status ok';
     msg.innerHTML = `✅ Sauvegardée dans le dossier <b>${eventId}</b> (${row.numero}). 1 crédit utilisé. Partage WhatsApp débloqué.`;
-    if (bottomMsg) {
-      bottomMsg.className = 'status ok';
-      bottomMsg.innerHTML = `✅ Dossier <b>${eventId}</b> mis à jour (${row.numero}). Cliquez sur WhatsApp pour envoyer à l'invité.`;
-    }
-
-    currentNumero = `KT-${Date.now().toString().slice(-6)}`;
-    currentSecours = String(Math.floor(1000 + Math.random() * 9000));
-    document.getElementById('pvNum').textContent = currentNumero;
-    document.getElementById('pvSecours').textContent = currentSecours;
-    majQR();
-  } catch (err) {
-    invitationConfirmee = false;
-    majBoutonsSortie();
-    msg.className = 'status err';
-    msg.textContent = `❌ ${err.message}`;
-  } finally {
-    btn.disabled = creditRestant <= 0;
   }
+  if (bottomMsg) {
+    bottomMsg.className = 'status ok';
+    bottomMsg.innerHTML = `✅ Dossier <b>${eventId}</b> mis à jour (${row.numero}). Cliquez sur WhatsApp pour envoyer à l'invité.`;
+  }
+
+  currentNumero = `KT-${Date.now().toString().slice(-6)}`;
+  currentSecours = String(Math.floor(1000 + Math.random() * 9000));
+  document.getElementById('pvNum').textContent = currentNumero;
+  document.getElementById('pvSecours').textContent = currentSecours;
+  majQR();
+  btn.disabled = creditRestant <= 0;
 });
 
 function lirePreuvesLocalesAcc(acc) {
