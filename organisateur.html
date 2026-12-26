@@ -172,6 +172,8 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
 .search-bar input, .card input, .card select {
   width: 100%; padding: 11px 13px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 15px;
 }
+.folder-filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.folder-filter-bar input { flex: 1 1 260px; }
 .event-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .ev-chip {
   border: 1.5px solid #CBD5E1; background: #F8FAFC; color: var(--texte);
@@ -212,6 +214,17 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
 .folder-inv-row {
   display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
   background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 9px 12px; margin-top: 7px;
+}
+.folder-guest-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.folder-thumb {
+  width: 38px; height: 38px; flex: 0 0 38px; border-radius: 999px;
+  object-fit: cover; border: 2px solid var(--jaune); background: var(--bleu-royal);
+}
+.folder-thumb-fallback {
+  width: 38px; height: 38px; flex: 0 0 38px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 14px; color: #fff;
+  background: var(--bleu-royal); border: 2px solid var(--jaune);
 }
 
 .two-cols { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 16px; }
@@ -390,9 +403,13 @@ main.app-main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 36px; }
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <div>
             <h2>📁 Mes dossiers d'invitations (classés par ID événement)</h2>
-            <p class="small">Chaque invitation confirmée est archivée sous son ID événement : ouvrez/téléchargez ou partagez sur WhatsApp depuis ici.</p>
+            <p class="small">Chaque invitation confirmée est archivée sous son ID événement : ouvrez ou partagez sur WhatsApp depuis ici.</p>
           </div>
           <a class="btn btn-orange btn-sm" href="creer-invitation.html">+ Créer une invitation</a>
+        </div>
+        <div class="folder-filter-bar">
+          <input id="folderSearchInput" type="search" placeholder="🔎 Filtrer par invité, numéro, table ou ID événement...">
+          <button type="button" class="btn btn-light btn-sm" id="btnClearFolderSearch">Réinitialiser</button>
         </div>
         <div id="myFoldersList"><p class="small">Chargement des dossiers...</p></div>
       </div>
@@ -905,6 +922,7 @@ function renderMyFolders() {
   const el = document.getElementById('myFoldersList');
   if (!el) return;
 
+  const query = String(document.getElementById('folderSearchInput')?.value || '').trim().toLowerCase();
   const dossiers = {};
   const localDossiers = lireDossiersLocaux(acc);
 
@@ -935,12 +953,24 @@ function renderMyFolders() {
     return;
   }
 
-  el.innerHTML = keys.map((evKey) => {
+  const filteredHtml = keys.map((evKey) => {
     const d = dossiers[evKey];
     const evId = d.evenement_id;
-    const items = d.items || [];
-    const scannes = items.filter((b) => b.statut === 'scanne' || Boolean(b.scanne_a)).length;
+    const allItems = d.items || [];
+    const folderMatches = !query
+      || String(evId).toLowerCase().includes(query)
+      || String(d.nom || '').toLowerCase().includes(query);
+
+    const items = query && !folderMatches
+      ? allItems.filter((b) => [b.nom_invite, b.numero, b.table_numero, b.categorie, b.telephone_invite]
+          .some((v) => String(v || '').toLowerCase().includes(query)))
+      : allItems;
+
+    if (query && !folderMatches && !items.length) return '';
+
+    const scannes = allItems.filter((b) => b.statut === 'scanne' || Boolean(b.scanne_a)).length;
     const cred = compterCreditsParEvenement(evId);
+
     const rowsHtml = items.map((b) => {
       const tel = normalizePhone(b.telephone_invite || '');
       const lienInv = `${location.origin}/invitation.html?num=${encodeURIComponent(b.numero || '')}&ev=${encodeURIComponent(evId)}`;
@@ -953,13 +983,21 @@ function renderMyFolders() {
       const bgBadge = b.couleur_fond
         ? `<span title="Couleur du fond" style="display:inline-block;width:11px;height:11px;border-radius:999px;background:${escapeHTML(b.couleur_fond)};border:1px solid rgba(15,23,42,.25);vertical-align:middle;margin-left:4px"></span>`
         : '';
+      const initial = (b.nom_invite || '?').trim().charAt(0).toUpperCase() || '?';
+      const thumbHtml = b.photo_url
+        ? `<img class="folder-thumb" src="${escapeHTML(b.photo_url)}" alt="">`
+        : `<span class="folder-thumb-fallback">${escapeHTML(initial)}</span>`;
+
       return `
         <div class="folder-inv-row">
-          <div>
-            <b>${escapeHTML(b.nom_invite || 'Invité')}</b>
-            <span class="badge ${b.statut === 'scanne' ? 'badge-ok' : 'badge-info'}">${escapeHTML(b.statut || 'valide')}</span>
-            ${bgBadge}
-            <div class="activity-meta">Réf : ${escapeHTML(b.numero || '—')} • Table : ${escapeHTML(b.table_numero || '—')} • Cat : ${escapeHTML(b.categorie || 'INVITÉ')}</div>
+          <div class="folder-guest-wrap">
+            ${thumbHtml}
+            <div>
+              <b>${escapeHTML(b.nom_invite || 'Invité')}</b>
+              <span class="badge ${b.statut === 'scanne' ? 'badge-ok' : 'badge-info'}">${escapeHTML(b.statut || 'valide')}</span>
+              ${bgBadge}
+              <div class="activity-meta">Réf : ${escapeHTML(b.numero || '—')} • Table : ${escapeHTML(b.table_numero || '—')} • Cat : ${escapeHTML(b.categorie || 'INVITÉ')}</div>
+            </div>
           </div>
           <div class="activity-actions">
             <a class="btn btn-bleu btn-sm" href="invitation.html?num=${encodeURIComponent(b.numero || '')}&ev=${encodeURIComponent(evId)}">📄 Ouvrir</a>
@@ -975,16 +1013,18 @@ function renderMyFolders() {
           <div>
             <div class="folder-title">📁 ${escapeHTML(d.nom)}</div>
             <div class="activity-meta">
-              ID Événement : <b>${escapeHTML(evId)}</b> • ${items.length} invitation(s) • ${scannes} scanné(s)
+              ID Événement : <b>${escapeHTML(evId)}</b> • ${allItems.length} invitation(s) • ${scannes} scanné(s)
               • <span class="badge ${cred.restant > 0 ? 'badge-ok' : 'badge-warn'}">Crédits : ${cred.restant} restant(s) / ${cred.valide} validé(s) (${cred.utilises} utilisé(s))</span>
             </div>
           </div>
           <a class="btn btn-orange btn-sm" href="creer-invitation.html?eventId=${encodeURIComponent(evId)}">+ Ajouter un invité</a>
         </div>
-        ${rowsHtml || '<p class="small">Aucune invitation dans ce dossier.</p>'}
+        ${rowsHtml || '<p class="small">Aucune invitation correspondante dans ce dossier.</p>'}
       </div>
     `;
-  }).join('');
+  }).filter(Boolean).join('');
+
+  el.innerHTML = filteredHtml || '<p class="small" style="margin-top:10px">Aucun dossier ou invité ne correspond à votre filtre.</p>';
 }
 
 function renderMyEvents() {
@@ -1156,6 +1196,12 @@ window.addEventListener('storage', (e) => {
 });
 
 document.querySelectorAll('#proTabs .pro-tab').forEach((b) => b.addEventListener('click', () => switchProTab(b.dataset.proTab)));
+document.getElementById('folderSearchInput')?.addEventListener('input', renderMyFolders);
+document.getElementById('btnClearFolderSearch')?.addEventListener('click', () => {
+  const inp = document.getElementById('folderSearchInput');
+  if (inp) inp.value = '';
+  renderMyFolders();
+});
 document.getElementById('btnShowRegister')?.addEventListener('click', () => { document.getElementById('loginPanel').classList.add('hidden'); document.getElementById('registerPanel').classList.remove('hidden'); });
 document.getElementById('btnBackToLogin')?.addEventListener('click', () => { document.getElementById('registerPanel').classList.add('hidden'); document.getElementById('loginPanel').classList.remove('hidden'); });
 document.getElementById('formRegister')?.addEventListener('submit', inscrireOrganisateur);
