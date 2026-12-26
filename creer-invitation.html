@@ -46,110 +46,114 @@ fieldset:disabled { opacity: 0.58; }
 .warn { background: #FEF3C7; color: #92400E; }
 .hidden { display: none !important; }
 
-/* CARTE D'INVITATION */
+/* CARTE D'INVITATION — LOGO + AFFICHE CLAIRE + BANDEAU BAS 2 COLONNES */
 .inv-preview {
-  position: relative;
   width: 100%;
-  min-height: 720px;
   border-radius: 20px;
   overflow: hidden;
-  background-color: #08328E;
-  background-image: linear-gradient(155deg, #051D58, #08328E);
-  color: #fff;
+  background: var(--bleu-fonce);
   box-shadow: 0 14px 34px rgba(5, 29, 88, 0.30);
-  background-size: cover;
-  background-position: center 20%;
-}
-.inv-overlay {
-  position: relative;
-  min-height: 720px;
-  background: linear-gradient(
-    180deg,
-    rgba(5, 29, 88, 0.78) 0%,
-    rgba(5, 29, 88, 0.44) 38%,
-    rgba(5, 29, 88, 0.58) 68%,
-    rgba(5, 29, 88, 0.92) 100%
-  );
-  padding: 18px 16px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  text-align: center;
 }
-.inv-brand { font-size: 11px; letter-spacing: 1.8px; font-weight: 900; color: var(--jaune); text-transform: uppercase; }
-.inv-event { font-size: 20px; font-weight: 900; margin-top: 4px; text-shadow: 0 2px 8px rgba(0,0,0,.55); }
-.inv-meta { font-size: 12px; color: #F1F5F9; margin-top: 3px; text-shadow: 0 1px 4px rgba(0,0,0,.65); }
-.inv-photo {
-  width: 96px; height: 96px; border-radius: 999px; margin: 6px auto;
-  border: 3.5px solid var(--jaune); object-fit: cover; background: rgba(5,29,88,.65);
-  display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 900; overflow: hidden;
-  box-shadow: 0 6px 18px rgba(0,0,0,.35);
-}
-.inv-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-.inv-guest-name { font-size: 19px; font-weight: 900; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-.inv-guest-cat { display: inline-block; background: var(--orange); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 11px; border-radius: 999px; margin-top: 5px; }
-.inv-table-badge {
-  display: inline-block; margin-top: 7px; background: rgba(5,29,88,.82);
-  border: 1.5px solid var(--jaune); color: var(--jaune); font-weight: 900; font-size: 13px;
-  padding: 4px 13px; border-radius: 999px;
-}
-.inv-message {
-  background: rgba(5, 29, 88, 0.84);
-  border: 1px solid rgba(250, 204, 21, 0.55);
-  border-radius: 14px;
-  padding: 10px 13px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #F8FAFC;
-  white-space: pre-line;
-  max-height: 112px;
-  overflow: hidden;
-  text-align: center;
-}
-.inv-bottom {
-  background: #FFFFFF;
-  color: var(--texte);
-  border-radius: 18px;
-  padding: 15px 15px 13px;
-  margin-top: auto;
+.inv-top-brand {
+  background: linear-gradient(90deg, var(--bleu-fonce), var(--bleu));
+  color: #fff;
+  padding: 10px 14px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 10px;
-  text-align: center;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  border-bottom: 2.5px solid var(--jaune);
 }
-#qrContainer {
-  width: min(240px, 100%);
-  aspect-ratio: 1 / 1;
-  background: #FFFFFF;
-  padding: 12px;
-  border-radius: 14px;
-  border: 1.5px solid #E2E8F0;
+.inv-logo-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--jaune), var(--orange));
+  color: var(--bleu-fonce);
+  font-weight: 900;
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 34px;
 }
-#qrContainer img, #qrContainer canvas {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 216px;
-  max-height: 216px;
-  image-rendering: pixelated;
+.inv-brand-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  color: var(--jaune);
+}
+.inv-brand-sub {
+  font-size: 10.5px;
+  color: #E2E8F0;
+}
+.inv-poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 3.65;
+  background-color: var(--bleu);
+  overflow: hidden;
+}
+.inv-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
   display: block;
 }
-.inv-code {
+.inv-poster-fallback {
   width: 100%;
+  height: 100%;
+  padding: 22px 18px;
+  color: #fff;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
+  text-align: center;
   gap: 8px;
-  font-size: 12.5px;
-  color: var(--muted);
-  padding: 2px 4px 0;
 }
-.inv-code b { color: var(--bleu); font-size: 14px; letter-spacing: 0.4px; }
+.inv-event { font-size: 21px; font-weight: 900; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.inv-meta { font-size: 12.5px; color: #F1F5F9; }
+
+.inv-footer-split {
+  background: #FFFFFF;
+  color: var(--texte);
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 1fr 132px;
+  gap: 12px;
+  align-items: center;
+  border-top: 3px solid var(--jaune);
+}
+.inv-guest-box { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.inv-photo {
+  width: 64px; height: 64px; flex: 0 0 64px; border-radius: 999px;
+  border: 2.5px solid var(--jaune); background: var(--bleu); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 900; overflow: hidden;
+}
+.inv-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.inv-guest-info { min-width: 0; }
+.inv-guest-name { font-size: 15px; font-weight: 900; color: var(--bleu-fonce); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inv-guest-cat { display: inline-block; background: var(--orange); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-top: 3px; }
+.inv-table-badge { display: inline-block; margin-top: 5px; background: #EFF6FF; border: 1px solid #BFDBFE; color: var(--bleu); font-weight: 800; font-size: 11.5px; padding: 2px 9px; border-radius: 999px; }
+
+.inv-qr-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#qrContainer {
+  width: 116px; height: 116px; background: #FFFFFF; padding: 5px;
+  border-radius: 10px; border: 1.5px solid #E2E8F0;
+  display: flex; align-items: center; justify-content: center;
+}
+#qrContainer img, #qrContainer canvas {
+  width: 100% !important; height: 100% !important; image-rendering: pixelated; display: block;
+}
+.inv-code {
+  width: 100%; display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--muted); gap: 4px;
+}
+.inv-code b { color: var(--bleu); }
 
 /* MODALE SCAN PLEIN ÉCRAN */
 .qr-modal {
@@ -283,6 +287,10 @@ fieldset:disabled { opacity: 0.58; }
               </div>
             </div>
 
+            <button type="button" class="btn btn-light" id="btnLoadSamplePoster" style="margin-top:8px;border:1.5px solid var(--bord)">
+              🖼️ Charger l'affiche modèle
+            </button>
+
             <button type="submit" class="btn btn-bleu" id="btnSaveInv">💾 Sauvegarder dans le dossier de l'événement</button>
           </fieldset>
         </form>
@@ -341,7 +349,7 @@ fieldset:disabled { opacity: 0.58; }
           </div>
 
           <button type="button" class="btn btn-bleu" id="btnGenTexte">✨ Générer &amp; intégrer le texte</button>
-          <textarea id="txtGenResult" placeholder="Votre message d'invitation apparaîtra ici et s'affichera sur la carte..."></textarea>
+          <textarea id="txtGenResult" placeholder="Votre message d'invitation apparaîtra ici (utilisé pour l'envoi WhatsApp)..."></textarea>
           <div class="row" style="margin-top:6px">
             <button type="button" class="btn btn-bleu" id="btnCopyTexte">📋 Copier le texte</button>
             <button type="button" class="btn btn-green" id="btnWaTexte" disabled>💬 Envoyer sur WhatsApp</button>
@@ -353,28 +361,38 @@ fieldset:disabled { opacity: 0.58; }
 
     <div>
       <div class="inv-preview" id="invCard">
-        <div class="inv-overlay">
-          <div>
-            <div class="inv-brand">Kongo-Ticket • Invitation Officielle</div>
+        <div class="inv-top-brand">
+          <div class="inv-logo-badge">KT</div>
+          <div class="inv-brand-text">
+            <div class="inv-brand-name">KONGO-TICKET</div>
+            <div class="inv-brand-sub">Invitation Officielle • Kinshasa</div>
+          </div>
+        </div>
+
+        <div class="inv-poster" id="pvPoster">
+          <img id="pvBgImg" class="hidden" alt="Affiche événement">
+          <div class="inv-poster-fallback" id="pvPosterFallback">
             <div class="inv-event" id="pvEvent">Mariage Jean &amp; Marie</div>
             <div class="inv-meta" id="pvMeta">20 Déc 2026 • Salle Fleuve Congo, Gombe</div>
           </div>
+        </div>
 
-          <div>
+        <div class="inv-footer-split">
+          <div class="inv-guest-box">
             <div class="inv-photo" id="pvPhoto">?</div>
-            <div class="inv-guest-name" id="pvGuest">Nom de l'invité</div>
-            <div class="inv-guest-cat" id="pvCat">INVITÉ</div><br>
-            <div class="inv-table-badge" id="pvTable">🪑 Table : À définir</div>
+            <div class="inv-guest-info">
+              <div class="inv-guest-name" id="pvGuest">Nom de l'invité</div>
+              <div class="inv-guest-cat" id="pvCat">INVITÉ</div><br>
+              <div class="inv-table-badge" id="pvTable">🪑 Table : À définir</div>
+            </div>
           </div>
 
-          <div class="inv-message hidden" id="pvMessage"></div>
-
-          <div class="inv-bottom">
-            <div class="inv-code">
-              <span>Billet : <b id="pvNum">KT-INV-0001</b></span>
-              <span>Secours : <strong id="pvSecours">0001</strong></span>
-            </div>
+          <div class="inv-qr-box">
             <div id="qrContainer"></div>
+            <div class="inv-code">
+              <span><b id="pvNum">KT-INV-0001</b></span>
+              <span>S:<strong id="pvSecours">0001</strong></span>
+            </div>
           </div>
         </div>
       </div>
@@ -402,6 +420,7 @@ fieldset:disabled { opacity: 0.58; }
 const STORAGE_NOTIF_ORG = 'kongoticket_org_notifications_v1';
 const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
 const STORAGE_INV_SAUVEGARDEES = 'kt_invitations_sauvegardees_v1';
+const SAMPLE_POSTER_URL = './assets/affiche-mariage.png';
 
 let supabase = null;
 let guestPhotoUrl = '';
@@ -562,31 +581,13 @@ function setTxtMsg(type, text) {
 function appliquerStyleMessage() {
   const sel = document.getElementById('msgFontFamily')?.value || 'system';
   const stack = FONT_STACKS[sel] || FONT_STACKS.system;
-  const pv = document.getElementById('pvMessage');
   const ta = document.getElementById('txtGenResult');
   const lbl = document.getElementById('msgFontSizeLabel');
-
-  if (pv) {
-    pv.style.fontFamily = stack;
-    pv.style.fontSize = `${msgFontSize}px`;
-    pv.style.maxHeight = `${Math.max(96, msgFontSize * 9)}px`;
+  if (ta) {
+    ta.style.fontFamily = stack;
+    ta.style.fontSize = `${Math.max(13, msgFontSize + 1)}px`;
   }
-  if (ta) ta.style.fontFamily = stack;
   if (lbl) lbl.textContent = `${msgFontSize}px`;
-}
-
-function synchroniserMessageCarte() {
-  const raw = document.getElementById('txtGenResult').value.trim();
-  const pv = document.getElementById('pvMessage');
-  if (!pv) return;
-  if (!raw) {
-    pv.textContent = '';
-    pv.classList.add('hidden');
-    return;
-  }
-  pv.textContent = raw.slice(0, 260);
-  pv.classList.remove('hidden');
-  appliquerStyleMessage();
 }
 
 async function genererTexteInvitation() {
@@ -614,8 +615,7 @@ async function genererTexteInvitation() {
 
   if (engine === 'local' || !supabase) {
     out.value = texteLocal;
-    synchroniserMessageCarte();
-    setTxtMsg('ok', '✅ Texte généré et intégré sur la carte.');
+    setTxtMsg('ok', '✅ Texte généré (prêt pour WhatsApp, affiche conservée intacte).');
     return;
   }
 
@@ -625,12 +625,11 @@ async function genererTexteInvitation() {
     const { data, error } = await supabase.functions.invoke('generer-invitation-groq', { body: payload });
     if (error || !data?.texte) throw error || new Error('Réponse vide');
     out.value = data.texte;
-    setTxtMsg('ok', '✅ Texte Groq IA généré et intégré sur la carte.');
+    setTxtMsg('ok', '✅ Texte Groq IA généré (prêt pour WhatsApp, affiche conservée intacte).');
   } catch (_) {
     out.value = texteLocal;
-    setTxtMsg('warn', '⚠️ Secours local utilisé et intégré sur la carte.');
+    setTxtMsg('warn', '⚠️ Secours local utilisé (prêt pour WhatsApp).');
   } finally {
-    synchroniserMessageCarte();
     btn.disabled = creditRestant <= 0;
     btn.textContent = '✨ Générer & intégrer le texte';
   }
@@ -655,7 +654,7 @@ function getQrPayload() {
 }
 
 function majQR() {
-  rendreQRDans(document.getElementById('qrContainer'), getQrPayload(), 220);
+  rendreQRDans(document.getElementById('qrContainer'), getQrPayload(), 106);
 }
 
 function ouvrirModaleQR() {
@@ -686,13 +685,22 @@ function majApercu() {
   if (guestPhotoUrl) photoBox.innerHTML = `<img src="${guestPhotoUrl}" alt="">`;
   else photoBox.textContent = guest.charAt(0).toUpperCase() || '?';
 
-  const card = document.getElementById('invCard');
-  card.style.backgroundColor = bgColor;
-  card.style.backgroundImage = bgPhotoUrl
-    ? `url("${bgPhotoUrl}")`
-    : `linear-gradient(155deg, ${assombrirHex(bgColor, 0.58)}, ${bgColor})`;
+  const poster = document.getElementById('pvPoster');
+  const bgImg = document.getElementById('pvBgImg');
+  const fallback = document.getElementById('pvPosterFallback');
 
-  synchroniserMessageCarte();
+  poster.style.background = `linear-gradient(155deg, ${assombrirHex(bgColor, 0.58)}, ${bgColor})`;
+  if (bgPhotoUrl) {
+    bgImg.crossOrigin = 'anonymous';
+    bgImg.src = bgPhotoUrl;
+    bgImg.classList.remove('hidden');
+    fallback.classList.add('hidden');
+  } else {
+    bgImg.removeAttribute('src');
+    bgImg.classList.add('hidden');
+    fallback.classList.remove('hidden');
+  }
+
   majQR();
 }
 
@@ -760,7 +768,15 @@ document.getElementById('btnClearBgPhoto').addEventListener('click', () => {
   majApercu();
 });
 
-document.getElementById('txtGenResult').addEventListener('input', synchroniserMessageCarte);
+document.getElementById('btnLoadSamplePoster').addEventListener('click', () => {
+  bgPhotoUrl = SAMPLE_POSTER_URL;
+  const bgInput = document.getElementById('bgPhoto');
+  if (bgInput) bgInput.value = '';
+  invitationConfirmee = false;
+  majBoutonsSortie();
+  majApercu();
+});
+
 document.getElementById('msgFontFamily').addEventListener('change', appliquerStyleMessage);
 document.getElementById('btnFontMinus').addEventListener('click', () => { msgFontSize = Math.max(10, msgFontSize - 1); appliquerStyleMessage(); });
 document.getElementById('btnFontPlus').addEventListener('click', () => { msgFontSize = Math.min(18, msgFontSize + 1); appliquerStyleMessage(); });
@@ -778,9 +794,8 @@ document.getElementById('btnCopyTexte').addEventListener('click', async () => {
   if (creditRestant <= 0) return;
   const val = document.getElementById('txtGenResult').value.trim();
   if (!val) return;
-  synchroniserMessageCarte();
   try { await navigator.clipboard?.writeText(val); } catch (_) {}
-  setTxtMsg('ok', '✅ Texte copié et intégré sur la carte.');
+  setTxtMsg('ok', '✅ Texte copié dans le presse-papiers.');
 });
 
 function ouvrirWhatsAppInvite() {
@@ -813,10 +828,9 @@ document.getElementById('btnDownloadPng').addEventListener('click', async () => 
     alert('Sauvegardez d’abord l’invitation dans le dossier de l’événement.');
     return;
   }
-  synchroniserMessageCarte();
   majQR();
   const card = document.getElementById('invCard');
-  const canvas = await html2canvas(card, { scale: 2, useCORS: true, allowTaint: true });
+  const canvas = await html2canvas(card, { scale: 2, useCORS: true });
   const a = document.createElement('a');
   a.download = `invitation-${currentNumero}.png`;
   a.href = canvas.toDataURL('image/png');
