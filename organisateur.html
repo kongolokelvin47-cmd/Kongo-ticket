@@ -461,7 +461,29 @@ let MY_EVENTS = [], MY_PROOFS = [], MY_TICKETS = [], MY_PAYMENTS = [];
 
 const escapeHTML = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const formatDateFR = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? String(iso || '') : d.toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
-const normalizePhone = (raw) => String(raw || '').replace(/\D/g, '').replace(/^0/, '243');
+
+function normalizePhone(raw) {
+  let n = String(raw || '').replace(/\D/g, '');
+  if (n.startsWith('0')) n = '243' + n.slice(1);
+  if (n.length === 9) n = '243' + n;
+  return n;
+}
+
+function normaliserEventId(val) {
+  return String(val || '').trim().toLowerCase();
+}
+
+function getOrgKey(acc) {
+  return String(acc?.gmail || acc?.email || acc?.phone || acc?.id || acc?.orgId || 'org').trim().toLowerCase();
+}
+
+function getOrgAliases(acc) {
+  if (!acc) return [];
+  const phoneNorm = normalizePhone(acc.phone);
+  return [...new Set([acc.id, acc.orgId, acc.gmail, acc.email, acc.phone, phoneNorm]
+    .filter(Boolean)
+    .map((v) => String(v).trim().toLowerCase()))];
+}
 
 function lireInvitationsSauvegardees() {
   try {
@@ -471,17 +493,24 @@ function lireInvitationsSauvegardees() {
 }
 
 function compterCreditsParEvenement(evId) {
-  const evNorm = String(evId || '').trim().toLowerCase();
+  const evNorm = normaliserEventId(evId);
+  const acc = lireCompteActif();
+  const aliases = getOrgAliases(acc);
+
   const valide = MY_PROOFS
-    .filter((p) => String(p.evenement_id || '').trim().toLowerCase() === evNorm && String(p.statut || '').toLowerCase().includes('valid'))
+    .filter((p) => normaliserEventId(p.evenement_id) === evNorm && String(p.statut || '').toLowerCase().includes('valid'))
     .reduce((s, p) => s + Number(p.nb_invitations || 0), 0);
 
   const dbNums = MY_TICKETS
-    .filter((b) => String(b.evenement_id || '').trim().toLowerCase() === evNorm)
+    .filter((b) => normaliserEventId(b.evenement_id) === evNorm)
     .map((b) => String(b.numero || b.id));
 
   const localNums = lireInvitationsSauvegardees()
-    .filter((x) => String(x.evenement_id || '').trim().toLowerCase() === evNorm && x.statut === 'sauvegardee')
+    .filter((x) => {
+      if (normaliserEventId(x.evenement_id) !== evNorm || x.statut !== 'sauvegardee') return false;
+      if (!aliases.length) return true;
+      return aliases.includes(String(x.organisateur_key || '').trim().toLowerCase());
+    })
     .map((x) => String(x.numero));
 
   const utilises = new Set([...dbNums, ...localNums]).size;
@@ -497,10 +526,31 @@ function lirePreuvesLocales() {
 
 function lireDossiersLocaux(acc) {
   if (!acc) return {};
-  const orgKey = String(acc.id || acc.orgId || acc.gmail || acc.phone || 'org').toLowerCase();
-  try {
-    return JSON.parse(localStorage.getItem(`kt_dossiers_evenements_${orgKey}`) || '{}') || {};
-  } catch (_) { return {}; }
+  const aliases = getOrgAliases(acc);
+  const merged = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || !k.startsWith('kt_dossiers_evenements_')) continue;
+    const suffix = k.slice('kt_dossiers_evenements_'.length).trim().toLowerCase();
+    const suffixPhone = normalizePhone(suffix);
+    const matches = aliases.includes(suffix) || (suffixPhone && aliases.includes(suffixPhone));
+    if (!matches) continue;
+    try {
+      const obj = JSON.parse(localStorage.getItem(k) || '{}') || {};
+      Object.entries(obj).forEach(([evId, d]) => {
+        const key = normaliserEventId(evId) || evId;
+        if (!merged[key]) {
+          merged[key] = { ...d, evenement_id: d.evenement_id || evId, invitations: Array.isArray(d.invitations) ? [...d.invitations] : [] };
+        } else {
+          const existingNums = new Set(merged[key].invitations.map((x) => String(x.numero)));
+          (d.invitations || []).forEach((inv) => {
+            if (!existingNums.has(String(inv.numero))) merged[key].invitations.push(inv);
+          });
+        }
+      });
+    } catch (_) {}
+  }
+  return merged;
 }
 
 function lireNotifsOrgLocales() {
@@ -569,13 +619,15 @@ function switchProTab(tab) {
 function renderSavedEventChips(account, activeId = '') {
   const box = document.getElementById('savedEventsChips');
   if (!box) return;
+  const folders = lireDossiersLocaux(account);
   const ids = Array.from(new Set([
     ...(Array.isArray(account?.eventIds) ? account.eventIds : []),
     ...(account?.lastEventId ? [account.lastEventId] : []),
-    ...MY_EVENTS.map((e) => e.id)
+    ...MY_EVENTS.map((e) => e.id),
+    ...Object.values(folders).map((d) => d.evenement_id).filter(Boolean)
   ])).filter(Boolean).slice(-8);
 
-  box.innerHTML = ids.map((id) => `<button type="button" class="ev-chip ${id === activeId ? 'active' : ''}" data-ev-id="${escapeHTML(id)}">📌 ${escapeHTML(id)}</button>`).join('');
+  box.innerHTML = ids.map((id) => `<button type="button" class="ev-chip ${normaliserEventId(id) === normaliserEventId(activeId) ? 'active' : ''}" data-ev-id="${escapeHTML(id)}">📌 ${escapeHTML(id)}</button>`).join('');
   box.querySelectorAll('[data-ev-id]').forEach((b) => b.addEventListener('click', () => {
     document.getElementById('eventIdInput').value = b.dataset.evId;
     switchProTab('overview');
@@ -584,10 +636,13 @@ function renderSavedEventChips(account, activeId = '') {
 }
 
 function matchesAccount(row, acc) {
-  if (!row || !acc) return false;
-  const ids = [acc.id, acc.orgId, acc.gmail, acc.phone].filter(Boolean).map((v) => String(v).toLowerCase());
-  const rowVals = [row.organisateur_id, row.organisateur_gmail, row.organisateur_tel].filter(Boolean).map((v) => String(v).toLowerCase());
-  return rowVals.some((v) => ids.includes(v));
+  const aliases = getOrgAliases(acc);
+  if (!aliases.length || !row) return false;
+  const rowPhone = normalizePhone(row.organisateur_tel);
+  const vals = [row.organisateur_id, row.organisateur_gmail, row.organisateur_tel, rowPhone]
+    .filter(Boolean)
+    .map((v) => String(v).trim().toLowerCase());
+  return vals.some((v) => aliases.includes(v));
 }
 
 function arreterRealtimeOrg() {
@@ -601,7 +656,7 @@ function demarrerRealtimeOrg(account) {
   arreterRealtimeOrg();
   if (!supabase || typeof supabase.channel !== 'function' || !account) return;
 
-  const channelName = `org-live-${String(account.id || account.orgId || account.gmail || 'default').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const channelName = `org-live-${getOrgKey(account).replace(/[^a-zA-Z0-9_-]/g, '')}`;
   realtimeChannel = supabase
     .channel(channelName)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'achats_invitations_preuves' }, (payload) => {
@@ -612,7 +667,7 @@ function demarrerRealtimeOrg(account) {
         const msg = `+${Number(row.nb_invitations || 0)} invitation(s) validée(s) par le DG pour ${row.evenement_id || 'événement'}.`;
         enregistrerNotifOrgLocale({
           id: `PREUVE-VAL-${row.id}`,
-          organisateur_id: row.organisateur_id || account.id || account.gmail,
+          organisateur_id: row.organisateur_id || getOrgKey(account),
           evenement_id: row.evenement_id || null,
           titre: 'Achat d’invitations validé DG',
           message: msg
@@ -629,23 +684,24 @@ function demarrerRealtimeOrg(account) {
 }
 
 function ouvrirProfil(account) {
-  localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(account));
-  localStorage.setItem(STORAGE_ORG_SESSION, JSON.stringify({ gmail: account.gmail, connectedAt: new Date().toISOString() }));
+  const normalizedAccount = { ...account, gmail: String(account.gmail || account.email || '').trim().toLowerCase() };
+  localStorage.setItem(STORAGE_ORG_ACCOUNT, JSON.stringify(normalizedAccount));
+  localStorage.setItem(STORAGE_ORG_SESSION, JSON.stringify({ gmail: normalizedAccount.gmail, id: normalizedAccount.id || normalizedAccount.orgId, connectedAt: new Date().toISOString() }));
   try { localStorage.removeItem(STORAGE_NEXT_ACTION_KEY); } catch (_) {}
 
   document.body.classList.add('is-logged-in');
   document.getElementById('authSection').classList.add('hidden');
   document.getElementById('profileShell').classList.remove('hidden');
-  document.getElementById('profileBadge').textContent = account.eventType === 'prive' ? 'PROFIL PRO • ÉVÉNEMENT PRIVÉ' : 'PROFIL PRO • ÉVÉNEMENT PUBLIC';
-  document.getElementById('profileName').textContent = account.fullName;
-  document.getElementById('profileCoords').textContent = `📞 ${account.phone} • ✉️ ${account.gmail}`;
-  document.getElementById('profileOrgIdLine').textContent = `ID Organisateur : ${account.id || account.orgId || account.gmail}`;
+  document.getElementById('profileBadge').textContent = normalizedAccount.eventType === 'prive' ? 'PROFIL PRO • ÉVÉNEMENT PRIVÉ' : 'PROFIL PRO • ÉVÉNEMENT PUBLIC';
+  document.getElementById('profileName').textContent = normalizedAccount.fullName;
+  document.getElementById('profileCoords').textContent = `📞 ${normalizedAccount.phone} • ✉️ ${normalizedAccount.gmail}`;
+  document.getElementById('profileOrgIdLine').textContent = `ID Organisateur : ${normalizedAccount.id || normalizedAccount.orgId || normalizedAccount.gmail}`;
 
-  if (!document.getElementById('eventIdInput').value.trim() && account.lastEventId) {
-    document.getElementById('eventIdInput').value = account.lastEventId;
+  if (!document.getElementById('eventIdInput').value.trim() && normalizedAccount.lastEventId) {
+    document.getElementById('eventIdInput').value = normalizedAccount.lastEventId;
   }
-  renderSavedEventChips(account, document.getElementById('eventIdInput').value.trim());
-  demarrerRealtimeOrg(account);
+  renderSavedEventChips(normalizedAccount, document.getElementById('eventIdInput').value.trim());
+  demarrerRealtimeOrg(normalizedAccount);
   chargerPortefeuilleOrganisateur();
 }
 
@@ -687,7 +743,7 @@ async function inscrireOrganisateur(e) {
   const passwordHash = await hashMotDePasse(password);
   const orgId = `ORG-${Date.now()}`;
   const account = { id: orgId, orgId, fullName, phone, gmail, passwordHash, eventType, eventIds: [], createdAt: new Date().toISOString() };
-  const accounts = lireComptes().filter((x) => x.gmail.toLowerCase() !== gmail && x.phone !== phone);
+  const accounts = lireComptes().filter((x) => String(x.gmail || '').toLowerCase() !== gmail && normalizePhone(x.phone) !== normalizePhone(phone));
   accounts.push(account);
   sauvegarderComptes(accounts);
   if (supabase) {
@@ -702,12 +758,15 @@ async function inscrireOrganisateur(e) {
 async function connecterOrganisateur(e) {
   e?.preventDefault();
   const idInput = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+  const idPhone = normalizePhone(idInput);
   const pwdInput = document.getElementById('loginPassword').value.trim();
   const accounts = lireComptes();
   if (!accounts.length) { setFeedback('loginMsg', 'warn', 'Aucun compte trouvé. Cliquez sur « Créer un nouveau compte ».'); return; }
   const pwdHash = await hashMotDePasse(pwdInput);
   const found = accounts.find((acc) => {
-    const matchId = idInput === String(acc.gmail || '').toLowerCase() || idInput === String(acc.phone || '').toLowerCase();
+    const matchId = idInput === String(acc.gmail || '').toLowerCase()
+      || idInput === String(acc.phone || '').toLowerCase()
+      || (idPhone && idPhone === normalizePhone(acc.phone));
     const matchPwd = acc.passwordHash ? pwdHash === acc.passwordHash : pwdInput === acc.password;
     return matchId && matchPwd;
   });
@@ -721,7 +780,7 @@ async function connecterOrganisateur(e) {
 
 function recupererGmail() {
   const idInput = document.getElementById('loginIdentifier').value.trim().toLowerCase();
-  const found = lireComptes().find((x) => x.gmail.toLowerCase() === idInput || x.phone.toLowerCase() === idInput);
+  const found = lireComptes().find((x) => String(x.gmail || '').toLowerCase() === idInput || normalizePhone(x.phone) === normalizePhone(idInput));
   setFeedback('loginMsg', found ? 'ok' : 'warn', found ? `Récupération préparée pour ${found.gmail}.` : 'Saisissez votre numéro mobile ou e-mail.');
 }
 
@@ -772,7 +831,7 @@ async function chargerPortefeuilleOrganisateur() {
     renderMyProofs();
     renderMyFolders();
     renderPortfolioTimeline();
-    setMsg('warn', '⚠️ Mode local : aucune base Supabase connectée.');
+    setMsg('warn', '⚠️ Mode local : dossiers et preuves locales affichés (Supabase non connecté).');
     return;
   }
 
@@ -833,7 +892,11 @@ async function chargerPortefeuilleOrganisateur() {
       setMsg('ok', '✅ Profil professionnel synchronisé.');
     }
   } catch (_) {
-    setMsg('warn', '⚠️ Impossible de charger toutes les activités Supabase.');
+    MY_PROOFS = localProofs;
+    renderMyFolders();
+    renderMyProofs();
+    renderPortfolioTimeline();
+    setMsg('warn', '⚠️ Impossible de charger toutes les activités Supabase (données locales conservées).');
   }
 }
 
@@ -845,8 +908,10 @@ function renderMyFolders() {
   const dossiers = {};
   const localDossiers = lireDossiersLocaux(acc);
 
-  Object.entries(localDossiers).forEach(([evId, d]) => {
-    dossiers[evId] = {
+  Object.entries(localDossiers).forEach(([evKey, d]) => {
+    const evId = d.evenement_id || evKey;
+    dossiers[evKey] = {
+      evenement_id: evId,
       nom: d.nom_evenement || evId,
       items: Array.isArray(d.invitations) ? [...d.invitations] : []
     };
@@ -854,12 +919,13 @@ function renderMyFolders() {
 
   MY_TICKETS.forEach((b) => {
     const evId = b.evenement_id || 'SANS-ID';
-    if (!dossiers[evId]) {
-      const evMeta = MY_EVENTS.find((e) => e.id === evId);
-      dossiers[evId] = { nom: evMeta?.nom || evId, items: [] };
+    const evKey = normaliserEventId(evId) || evId;
+    if (!dossiers[evKey]) {
+      const evMeta = MY_EVENTS.find((e) => normaliserEventId(e.id) === evKey);
+      dossiers[evKey] = { evenement_id: evId, nom: evMeta?.nom || evId, items: [] };
     }
-    if (!dossiers[evId].items.some((x) => x.numero === b.numero)) {
-      dossiers[evId].items.unshift(b);
+    if (!dossiers[evKey].items.some((x) => x.numero === b.numero)) {
+      dossiers[evKey].items.unshift(b);
     }
   });
 
@@ -869,8 +935,9 @@ function renderMyFolders() {
     return;
   }
 
-  el.innerHTML = keys.map((evId) => {
-    const d = dossiers[evId];
+  el.innerHTML = keys.map((evKey) => {
+    const d = dossiers[evKey];
+    const evId = d.evenement_id;
     const items = d.items || [];
     const scannes = items.filter((b) => b.statut === 'scanne' || Boolean(b.scanne_a)).length;
     const cred = compterCreditsParEvenement(evId);
@@ -1133,7 +1200,11 @@ document.getElementById('authLangSelect')?.addEventListener('change', (e) => {
   const initialEvent = new URLSearchParams(location.search).get('event');
   if (initialEvent) document.getElementById('eventIdInput').value = initialEvent;
   const acc = lireCompteActif(), sess = lireSession();
-  if (acc && sess && sess.gmail === acc.gmail) {
+  const sessMatch = acc && sess && (
+    String(sess.gmail || '').toLowerCase() === String(acc.gmail || '').toLowerCase()
+    || (sess.id && String(sess.id) === String(acc.id || acc.orgId || ''))
+  );
+  if (sessMatch) {
     ouvrirProfil(acc);
   }
 })();
