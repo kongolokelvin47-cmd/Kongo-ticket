@@ -197,7 +197,7 @@ fieldset:disabled { opacity: 0.58; }
   <div class="h-inner">
     <div>
       <h1>🎟️ Création d'invitation nominative</h1>
-      <div style="font-size:13px;color:#E2E8F0">Crédit par événement • Confirmation anti-fraude • Dossier profil • QR universel</div>
+      <div style="font-size:13px;color:#E2E8F0">1 invitation sauvegardée = 1 crédit • Dossier événement • WhatsApp prêt</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a href="achat-invitations.html">🧾 Acheter des invitations</a>
@@ -223,7 +223,7 @@ fieldset:disabled { opacity: 0.58; }
           <div class="row">
             <div>
               <label for="eventId">ID Événement * (lié au crédit)</label>
-              <input id="eventId" required placeholder="Ex : MARIAGE-JEAN-MARIE ou uuid">
+              <input id="eventId" required placeholder="Ex : uuid-evenement">
             </div>
             <div>
               <label for="eventNom">Nom de la fête *</label>
@@ -281,7 +281,7 @@ fieldset:disabled { opacity: 0.58; }
               </div>
             </div>
 
-            <button type="submit" class="btn btn-bleu" id="btnSaveInv">💾 Enregistrer &amp; Confirmer l'invitation</button>
+            <button type="submit" class="btn btn-bleu" id="btnSaveInv">💾 Sauvegarder dans le dossier de l'événement</button>
           </fieldset>
         </form>
         <div id="invMsg"></div>
@@ -377,9 +377,12 @@ fieldset:disabled { opacity: 0.58; }
         </div>
       </div>
 
+      <button type="button" class="btn btn-bleu" id="btnSaveCardBottom" disabled>💾 Sauvegarder dans le dossier de l'événement</button>
+      <button type="button" class="btn btn-green" id="btnWaCardBottom" disabled>💬 Partager sur WhatsApp (numéro invité)</button>
       <button type="button" class="btn btn-dark" id="btnZoomQr">🔍 Agrandir le QR (mode scan)</button>
       <button type="button" class="btn btn-orange" id="btnDownloadPng" disabled>⬇️ Télécharger l'invitation (PNG)</button>
       <button type="button" class="btn btn-green" id="btnPrintInv" disabled>🖨️ Imprimer</button>
+      <div id="bottomSaveMsg"></div>
     </div>
   </div>
 </main>
@@ -396,6 +399,7 @@ fieldset:disabled { opacity: 0.58; }
 <script type="module">
 const STORAGE_NOTIF_ORG = 'kongoticket_org_notifications_v1';
 const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
+const STORAGE_INV_SAUVEGARDEES = 'kt_invitations_sauvegardees_v1';
 
 let supabase = null;
 let guestPhotoUrl = '';
@@ -404,6 +408,9 @@ let currentNumero = `KT-${Date.now().toString().slice(-6)}`;
 let currentSecours = String(Math.floor(1000 + Math.random() * 9000));
 let creditRestant = 0;
 let invitationConfirmee = false;
+let dernierLienWhatsApp = '';
+let dernierTexteWhatsApp = '';
+let dernierTelWhatsApp = '';
 let lastKnownValideTotal = 0;
 let realtimeChannel = null;
 let msgFontSize = 12;
@@ -421,6 +428,10 @@ const FONT_STACKS = {
 
 function lireCompteActif() {
   try { return JSON.parse(localStorage.getItem('kongoticket_organizer_account_v1') || 'null'); } catch (_) { return null; }
+}
+
+function getOrgKey(acc) {
+  return String(acc?.id || acc?.orgId || acc?.gmail || acc?.email || acc?.phone || '').trim().toLowerCase();
 }
 
 function getOrgAliases(acc) {
@@ -450,6 +461,40 @@ function normaliserTelWA(raw) {
   return n;
 }
 
+function lireInvitationsSauvegardees() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_INV_SAUVEGARDEES) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+
+function compterCreditsUtilisesLocal(eventId, acc) {
+  const ev = normaliserEventId(eventId);
+  const aliases = getOrgAliases(acc);
+  return lireInvitationsSauvegardees().filter((x) => {
+    if (normaliserEventId(x.evenement_id) !== ev) return false;
+    if (x.statut !== 'sauvegardee') return false;
+    if (!aliases.length) return true;
+    return aliases.includes(String(x.organisateur_key || '').trim().toLowerCase());
+  }).length;
+}
+
+function marquerInvitationSauvegardee(row, acc) {
+  const list = lireInvitationsSauvegardees();
+  const ev = normaliserEventId(row.evenement_id);
+  const exists = list.some((x) => String(x.numero) === String(row.numero) && normaliserEventId(x.evenement_id) === ev);
+  if (exists) return false;
+  list.unshift({
+    numero: row.numero,
+    evenement_id: row.evenement_id,
+    organisateur_key: getOrgKey(acc),
+    statut: 'sauvegardee',
+    sauvegarde_a: new Date().toISOString()
+  });
+  localStorage.setItem(STORAGE_INV_SAUVEGARDEES, JSON.stringify(list.slice(0, 3000)));
+  return true;
+}
+
 function notifierBanner(texte) {
   const el = document.getElementById('liveNotifBanner');
   if (!el || !texte) return;
@@ -462,6 +507,10 @@ function majBoutonsSortie() {
   document.getElementById('btnDownloadPng').disabled = !autorise;
   document.getElementById('btnPrintInv').disabled = !autorise;
   document.getElementById('btnWaTexte').disabled = !autorise;
+  const waBottom = document.getElementById('btnWaCardBottom');
+  if (waBottom) waBottom.disabled = !autorise;
+  const saveBottom = document.getElementById('btnSaveCardBottom');
+  if (saveBottom) saveBottom.disabled = creditRestant <= 0;
 }
 
 function construireTexteLocal({ style, lang, eventNom, eventDate, eventLieu, guestNom, guestTable, guestCat, numero, secours }) {
@@ -584,13 +633,7 @@ function rendreQRDans(box, payload, size) {
 function getQrPayload() {
   const ev = document.getElementById('eventId').value.trim();
   const table = document.getElementById('guestTable').value.trim().slice(0, 32);
-  return JSON.stringify({
-    kt: 1,
-    n: currentNumero,
-    e: ev,
-    t: table,
-    s: currentSecours
-  });
+  return JSON.stringify({ kt: 1, n: currentNumero, e: ev, t: table, s: currentSecours });
 }
 
 function majQR() {
@@ -690,19 +733,34 @@ document.getElementById('btnCopyTexte').addEventListener('click', async () => {
   setTxtMsg('ok', '✅ Texte copié et intégré sur la carte.');
 });
 
-document.getElementById('btnWaTexte').addEventListener('click', async () => {
+function ouvrirWhatsAppInvite() {
   if (!invitationConfirmee) {
-    alert('Confirmez et enregistrez d’abord l’invitation dans le dossier de l’événement.');
+    alert('Sauvegardez d’abord l’invitation dans le dossier de l’événement.');
     return;
   }
-  const text = document.getElementById('txtGenResult').value.trim() || `${document.getElementById('eventNom').value.trim()} — ${currentNumero}`;
-  const tel = normaliserTelWA(document.getElementById('guestTel').value);
-  window.open(tel ? `https://wa.me/${tel}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  const tel = dernierTelWhatsApp || normaliserTelWA(document.getElementById('guestTel').value);
+  const msg = dernierTexteWhatsApp
+    || document.getElementById('txtGenResult').value.trim()
+    || `🎟️ Invitation ${document.getElementById('eventNom').value.trim()} — ${document.getElementById('guestNom').value.trim()} (${document.getElementById('guestTable').value.trim()})`;
+  const finalText = dernierLienWhatsApp ? `${msg}\n\n🎟️ Votre billet : ${dernierLienWhatsApp}` : msg;
+  window.open(
+    tel ? `https://wa.me/${tel}?text=${encodeURIComponent(finalText)}` : `https://wa.me/?text=${encodeURIComponent(finalText)}`,
+    '_blank',
+    'noopener,noreferrer'
+  );
+}
+
+document.getElementById('btnWaTexte').addEventListener('click', ouvrirWhatsAppInvite);
+document.getElementById('btnWaCardBottom').addEventListener('click', ouvrirWhatsAppInvite);
+document.getElementById('btnSaveCardBottom').addEventListener('click', () => {
+  const form = document.getElementById('formInv');
+  if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
+  else document.getElementById('btnSaveInv').click();
 });
 
 document.getElementById('btnDownloadPng').addEventListener('click', async () => {
   if (!invitationConfirmee) {
-    alert('Confirmez et enregistrez d’abord l’invitation dans le dossier de l’événement.');
+    alert('Sauvegardez d’abord l’invitation dans le dossier de l’événement.');
     return;
   }
   synchroniserMessageCarte();
@@ -717,7 +775,7 @@ document.getElementById('btnDownloadPng').addEventListener('click', async () => 
 
 document.getElementById('btnPrintInv').addEventListener('click', () => {
   if (!invitationConfirmee) {
-    alert('Confirmez et enregistrez d’abord l’invitation dans le dossier de l’événement.');
+    alert('Sauvegardez d’abord l’invitation dans le dossier de l’événement.');
     return;
   }
   window.print();
@@ -736,7 +794,7 @@ async function insererBilletAvecRepli(row) {
 }
 
 function archiverDossierEvenement(acc, eventId, eventNom, eventDate, eventLieu, billet) {
-  const orgKey = String(acc?.id || acc?.orgId || acc?.gmail || acc?.phone || 'org').toLowerCase();
+  const orgKey = getOrgKey(acc) || 'org';
   const storageKey = `kt_dossiers_evenements_${orgKey}`;
   try {
     const dossiers = JSON.parse(localStorage.getItem(storageKey) || '{}');
@@ -749,7 +807,9 @@ function archiverDossierEvenement(acc, eventId, eventNom, eventDate, eventLieu, 
         invitations: []
       };
     }
-    dossiers[eventId].invitations.unshift({ ...billet, created_at: new Date().toISOString() });
+    if (!dossiers[eventId].invitations.some((x) => x.numero === billet.numero)) {
+      dossiers[eventId].invitations.unshift({ ...billet, created_at: new Date().toISOString() });
+    }
     localStorage.setItem(storageKey, JSON.stringify(dossiers));
   } catch (_) {}
 }
@@ -757,6 +817,7 @@ function archiverDossierEvenement(acc, eventId, eventNom, eventDate, eventLieu, 
 document.getElementById('formInv').addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = document.getElementById('invMsg');
+  const bottomMsg = document.getElementById('bottomSaveMsg');
   const btn = document.getElementById('btnSaveInv');
   const acc = lireCompteActif();
   const eventId = document.getElementById('eventId').value.trim();
@@ -777,16 +838,25 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
   }
   if (creditRestant <= 0) {
     msg.className = 'status err';
-    msg.textContent = `🔒 Aucun crédit validé DG pour l’événement « ${eventId} ».`;
+    msg.textContent = `🔒 Aucun crédit restant pour l’événement « ${eventId} » (1 invitation = 1 crédit).`;
+    return;
+  }
+
+  const dejaSauvegardee = lireInvitationsSauvegardees().some(
+    (x) => String(x.numero) === String(currentNumero) && normaliserEventId(x.evenement_id) === normaliserEventId(eventId)
+  );
+  if (dejaSauvegardee) {
+    msg.className = 'status warn';
+    msg.textContent = `⚠️ L'invitation ${currentNumero} est déjà sauvegardée (1 crédit déjà décompté).`;
     return;
   }
 
   const ok = window.confirm(
-    `Confirmer l'émission de l'invitation ?\n\n` +
+    `Confirmer et sauvegarder cette invitation ?\n\n` +
     `• Événement : ${eventId}\n` +
     `• Invité : ${guestNom}\n` +
     `• Table : ${tableVal}\n\n` +
-    `1 crédit de cet événement sera débité et l'invitation sera rangée dans son dossier.`
+    `1 crédit de cet événement sera utilisé.`
   );
   if (!ok) return;
 
@@ -810,12 +880,23 @@ document.getElementById('formInv').addEventListener('submit', async (e) => {
 
   try {
     if (supabase) await insererBilletAvecRepli(row);
+    marquerInvitationSauvegardee(row, acc);
     archiverDossierEvenement(acc, eventId, eventNom, document.getElementById('eventDate').value.trim(), document.getElementById('eventLieu').value.trim(), row);
+
     invitationConfirmee = true;
+    dernierLienWhatsApp = `${location.origin}/invitation.html?num=${encodeURIComponent(row.numero)}&ev=${encodeURIComponent(eventId)}`;
+    dernierTexteWhatsApp = msgTexte || '';
+    dernierTelWhatsApp = normaliserTelWA(document.getElementById('guestTel').value);
     majBoutonsSortie();
+
     await verifierCredit();
     msg.className = 'status ok';
-    msg.innerHTML = `✅ Invitation confirmée et classée dans le dossier <b>${eventId}</b> (${currentNumero}). Téléchargement PNG et WhatsApp débloqués.`;
+    msg.innerHTML = `✅ Sauvegardée dans le dossier <b>${eventId}</b> (${row.numero}). 1 crédit utilisé. Partage WhatsApp débloqué.`;
+    if (bottomMsg) {
+      bottomMsg.className = 'status ok';
+      bottomMsg.innerHTML = `✅ Dossier <b>${eventId}</b> mis à jour (${row.numero}). Cliquez sur WhatsApp pour envoyer à l'invité.`;
+    }
+
     currentNumero = `KT-${Date.now().toString().slice(-6)}`;
     currentSecours = String(Math.floor(1000 + Math.random() * 9000));
     document.getElementById('pvNum').textContent = currentNumero;
@@ -860,13 +941,13 @@ function appliquerVerrouillageUI(valide, dejaEmis, enAttente, modeTexte) {
 
   if (debloque) {
     bar.className = 'credit-bar';
-    label.textContent = `✅ [${ev}] Crédit restant : ${creditRestant} (Validé DG : ${valide} • Émis : ${dejaEmis})`;
+    label.textContent = `✅ [${ev}] Crédit restant : ${creditRestant} (Validé DG : ${valide} • Utilisés : ${dejaEmis})`;
   } else if (enAttente > 0) {
     bar.className = 'credit-bar pending';
     label.textContent = `⏳ [${ev}] Verrouillé : ${enAttente} preuve(s) en attente de validation DG.`;
   } else {
     bar.className = 'credit-bar empty';
-    label.textContent = `🔒 [${ev}] Verrouillé : aucun crédit validé DG pour cet événement (Émis : ${dejaEmis}).`;
+    label.textContent = `🔒 [${ev}] Verrouillé : aucun crédit restant pour cet événement (Utilisés : ${dejaEmis}).`;
   }
 }
 
@@ -892,7 +973,7 @@ async function verifierCredit() {
     try {
       const [prRes, biRes] = await Promise.all([
         supabase.from('achats_invitations_preuves').select('evenement_id,nb_invitations,statut,organisateur_id,organisateur_gmail,organisateur_tel').limit(400),
-        supabase.from('billets').select('id,evenement_id,organisateur_id,organisateur_gmail,organisateur_tel').limit(1500)
+        supabase.from('billets').select('id,numero,evenement_id,organisateur_id,organisateur_gmail,organisateur_tel').limit(1500)
       ]);
       dbProofs = (prRes.data || []).filter((p) => matchesAccount(p, acc) && normaliserEventId(p.evenement_id) === evNorm);
       dbBillets = (biRes.data || []).filter((b) => matchesAccount(b, acc) && normaliserEventId(b.evenement_id) === evNorm);
@@ -906,7 +987,15 @@ async function verifierCredit() {
   const enAttente = combinedProofs
     .filter((p) => String(p.statut || '').toLowerCase().includes('attente'))
     .length;
-  const dejaEmis = dbBillets.length;
+
+  const localUtilises = compterCreditsUtilisesLocal(eventId, acc);
+  const numerosSet = new Set([
+    ...dbBillets.map((b) => String(b.numero || b.id)),
+    ...lireInvitationsSauvegardees()
+      .filter((x) => normaliserEventId(x.evenement_id) === evNorm && (!getOrgAliases(acc).length || getOrgAliases(acc).includes(String(x.organisateur_key || '').toLowerCase())))
+      .map((x) => String(x.numero))
+  ]);
+  const dejaEmis = Math.max(dbBillets.length, localUtilises, numerosSet.size);
 
   if (lastKnownValideTotal > 0 && totalValide > lastKnownValideTotal) {
     notifierBanner(`🔔 DG : +${totalValide - lastKnownValideTotal} invitation(s) validée(s) pour ${eventId} !`);
@@ -918,7 +1007,7 @@ async function verifierCredit() {
 
 function activerTempsReel(acc) {
   window.addEventListener('storage', (e) => {
-    if (e.key === STORAGE_PREUVES_LOCAL || e.key === STORAGE_NOTIF_ORG) verifierCredit();
+    if (e.key === STORAGE_PREUVES_LOCAL || e.key === STORAGE_NOTIF_ORG || e.key === STORAGE_INV_SAUVEGARDEES) verifierCredit();
   });
   if (bc) {
     bc.onmessage = (ev) => {
@@ -949,7 +1038,9 @@ function activerTempsReel(acc) {
 
 (async () => {
   const acc = lireCompteActif();
-  if (acc?.lastEventId) document.getElementById('eventId').value = acc.lastEventId;
+  const params = new URLSearchParams(window.location.search);
+  const evParam = (params.get('eventId') || acc?.lastEventId || '').trim();
+  if (evParam) document.getElementById('eventId').value = evParam;
   appliquerStyleMessage();
   majApercu();
   majBoutonsSortie();
