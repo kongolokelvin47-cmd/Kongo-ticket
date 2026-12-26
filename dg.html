@@ -329,6 +329,9 @@ const DG_PIN_DEMO = '7890';
 const DG_TEL_1 = '0825888889';
 const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
 const STORAGE_NOTIF_ORG = 'kongoticket_org_notifications_v1';
+const STORAGE_AGENTS_DG_LOCAL = 'kt_agents_dg_local_v1';
+const STORAGE_AFF_DG_LOCAL = 'kt_affectations_dg_local_v1';
+const STORAGE_NOTIF_AGENT_LOCAL = 'kt_notifications_agent_local_v1';
 const bcCredits = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kt_dg_credits_v1') : null;
 
 let supabase = null;
@@ -338,9 +341,102 @@ let rembourserAnnulation = async () => ({ rembourses: 0, montantTotal: 0 });
 let validerAchatInvitationDG = null;
 let rejeterAchatInvitationDG = null;
 
-let creerAgentParDG = null, selectionnerControleurPourEvenement = null, retirerControleurPourEvenement = null;
-let basculerActifAgentEffectif = null, genererNumeroOrdreAgent = null;
-let listerAgentsDG = () => [], listerAffectationsControleurs = () => [], lireNotificationsAgent = () => [], cloreEvenementsPasses = () => {};
+const isUuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v || '').trim());
+
+function lireAgentsLocal() {
+  try { const arr = JSON.parse(localStorage.getItem(STORAGE_AGENTS_DG_LOCAL) || '[]'); return Array.isArray(arr) ? arr : []; } catch (_) { return []; }
+}
+function sauverAgentsLocal(list) { localStorage.setItem(STORAGE_AGENTS_DG_LOCAL, JSON.stringify(list.slice(0, 500))); }
+function lireAffLocal() {
+  try { const arr = JSON.parse(localStorage.getItem(STORAGE_AFF_DG_LOCAL) || '[]'); return Array.isArray(arr) ? arr : []; } catch (_) { return []; }
+}
+function sauverAffLocal(list) { localStorage.setItem(STORAGE_AFF_DG_LOCAL, JSON.stringify(list.slice(0, 500))); }
+function lireNotifAgentLocal() {
+  try { const arr = JSON.parse(localStorage.getItem(STORAGE_NOTIF_AGENT_LOCAL) || '[]'); return Array.isArray(arr) ? arr : []; } catch (_) { return []; }
+}
+function sauverNotifAgentLocal(list) { localStorage.setItem(STORAGE_NOTIF_AGENT_LOCAL, JSON.stringify(list.slice(0, 200))); }
+
+function genererNumeroOrdreFallback(nomComplet, typeAgent = 'effectif', existants = []) {
+  const prefix = (String(nomComplet || 'AGT').replace(/[^a-zA-Z]/g, '').toUpperCase() || 'AGT').slice(0, 3).padEnd(3, 'X');
+  const cat = typeAgent === 'occasion' ? 'O' : 'A';
+  const used = new Set(existants.map((a) => String(a.numero_ordre || '').trim()));
+  let num = 1;
+  while (used.has(`${prefix} ${cat} ${num}`) && num < 9999) num += 1;
+  return `${prefix} ${cat} ${num}`;
+}
+
+let genererNumeroOrdreAgent = genererNumeroOrdreFallback;
+let listerAgentsDG = () => lireAgentsLocal();
+let listerAffectationsControleurs = () => lireAffLocal();
+let lireNotificationsAgent = () => lireNotifAgentLocal();
+let cloreEvenementsPasses = () => {};
+
+let creerAgentParDG = async (sb, payload) => {
+  const existants = listerAgentsDG();
+  const numeroOrdre = genererNumeroOrdreAgent(payload.nomComplet, payload.typeAgent, existants);
+  const evRaw = payload.evenementId ? String(payload.evenementId).trim() : null;
+  const record = {
+    id: `AG-${Date.now()}`,
+    nom_complet: payload.nomComplet,
+    telephone: payload.telephone,
+    type_agent: payload.typeAgent || 'effectif',
+    evenement_id: isUuid(evRaw) ? evRaw : null,
+    evenement_label: evRaw || null,
+    numero_ordre: numeroOrdre,
+    actif: true,
+    created_at: new Date().toISOString()
+  };
+  if (sb) {
+    try {
+      const { data, error } = await sb.from('agents').insert([{
+        nom_complet: record.nom_complet,
+        telephone: record.telephone,
+        type_agent: record.type_agent,
+        evenement_id: record.evenement_id,
+        numero_ordre: record.numero_ordre,
+        actif: true
+      }]).select().maybeSingle();
+      if (!error && data?.id) record.id = data.id;
+    } catch (_) {}
+  }
+  const next = [record, ...lireAgentsLocal().filter((x) => x.id !== record.id)];
+  sauverAgentsLocal(next);
+  return record;
+};
+
+let selectionnerControleurPourEvenement = async (sb, payload) => {
+  const agents = listerAgentsDG();
+  const ag = agents.find((x) => String(x.id) === String(payload.agentId));
+  const evRaw = String(payload.evenementId || '').trim();
+  const aff = {
+    id: `AFF-${Date.now()}`,
+    evenement_id: isUuid(evRaw) ? evRaw : null,
+    evenement_label: evRaw || payload.evenementNom,
+    evenement_nom: payload.evenementNom,
+    evenement_date: payload.evenementDate,
+    agent_id: payload.agentId,
+    agent_nom: ag?.nom_complet || payload.agentId,
+    numero_ordre: ag?.numero_ordre || '',
+    est_controleur: true,
+    created_at: new Date().toISOString()
+  };
+  const next = [aff, ...lireAffLocal().filter((x) => (x.evenement_id && x.evenement_id === aff.evenement_id) || (x.evenement_label && x.evenement_label === aff.evenement_label) ? false : true)];
+  sauverAffLocal(next);
+  const notifs = lireNotifAgentLocal();
+  notifs.unshift({
+    id: `NOTIF-AG-${Date.now()}`,
+    message: `${aff.agent_nom} (${aff.numero_ordre}) désigné contrôleur pour ${aff.evenement_nom} (${aff.evenement_date || 'date à préciser'}).`,
+    date: new Date().toISOString()
+  });
+  sauverNotifAgentLocal(notifs);
+  return aff;
+};
+
+let retirerControleurPourEvenement = async (_sb, idOrEv) => {
+  sauverAffLocal(lireAffLocal().filter((x) => x.id !== idOrEv && x.evenement_id !== idOrEv && x.evenement_label !== idOrEv));
+};
+
+let basculerActifAgentEffectif = async () => {};
 
 let ALL_EVENTS = [], ALL_PAIEMENTS = [], ALL_BILLETS = [], ALL_PREUVES = [];
 let LIVE_TIMER = null, pendingConfirmAction = null, activeOrgFilter = null;
@@ -715,7 +811,7 @@ function mettreAJourApercuNumeroOrdre() {
   const previewEl = document.getElementById('dgAgentNumeroOrdrePreview');
   const nomVal = document.getElementById('dgAgentNom')?.value.trim() || '';
   const typeVal = document.getElementById('dgAgentType')?.value || 'effectif';
-  if (previewEl && typeof genererNumeroOrdreAgent === 'function') previewEl.value = nomVal ? genererNumeroOrdreAgent(nomVal, typeVal, listerAgentsDG()) : '';
+  if (previewEl) previewEl.value = nomVal ? genererNumeroOrdreAgent(nomVal, typeVal, listerAgentsDG()) : '';
 }
 
 function renderAgentsDGSection() {
@@ -724,13 +820,15 @@ function renderAgentsDGSection() {
   const agents = listerAgentsDG();
   const sel = document.getElementById('dgSelectAgentId');
   if (sel) sel.innerHTML = agents.length ? agents.map((a) => `<option value="${escapeHTML(a.id)}">${escapeHTML(a.nom_complet)} — ${escapeHTML(a.numero_ordre || a.code_pin || '')}</option>`).join('') : '<option value="">-- Créez d\'abord un agent --</option>';
-  document.getElementById('dgListeAgentsBox').innerHTML = agents.length ? agents.map((a) => `<div class="event-card"><h3>${escapeHTML(a.nom_complet)}</h3><p class="small">${escapeHTML(a.numero_ordre || a.code_pin || '')}</p></div>`).join('') : '<p class="small">Aucun agent créé.</p>';
+  document.getElementById('dgListeAgentsBox').innerHTML = agents.length
+    ? agents.map((a) => `<div class="event-card"><h3>${escapeHTML(a.nom_complet)} <span class="badge badge-ok">${escapeHTML(a.numero_ordre || a.code_pin || '')}</span></h3><p class="small">${escapeHTML(a.telephone || '')} • ${escapeHTML(a.type_agent || 'effectif')}${a.evenement_label ? ` • ${escapeHTML(a.evenement_label)}` : ''}</p></div>`).join('')
+    : '<p class="small">Aucun agent créé.</p>';
 
   const affs = listerAffectationsControleurs();
   const affBox = document.getElementById('dgAffectationsBox');
   if (affBox) {
     affBox.innerHTML = affs.length
-      ? affs.map((a) => `<div class="event-card"><h3>${escapeHTML(a.evenement_nom || a.evenement_id)}</h3><p class="small">Contrôleur : <b>${escapeHTML(a.agent_nom || a.agent_id)}</b> • ${escapeHTML(a.evenement_date || '')}</p><button type="button" class="btn btn-red btn-inline" data-retirer-aff="${escapeHTML(a.id || a.evenement_id)}">Retirer</button></div>`).join('')
+      ? affs.map((a) => `<div class="event-card"><h3>${escapeHTML(a.evenement_nom || a.evenement_label || a.evenement_id || 'Événement')}</h3><p class="small">Contrôleur : <b>${escapeHTML(a.agent_nom || a.agent_id)}</b> ${a.numero_ordre ? `(${escapeHTML(a.numero_ordre)})` : ''} • ${escapeHTML(a.evenement_date || '')}</p><button type="button" class="btn btn-red btn-inline" data-retirer-aff="${escapeHTML(a.id || a.evenement_id || a.evenement_label)}">Retirer</button></div>`).join('')
       : '<p class="small">Aucune affectation enregistrée.</p>';
     affBox.querySelectorAll('[data-retirer-aff]').forEach((btn) => btn.addEventListener('click', async () => {
       if (typeof retirerControleurPourEvenement === 'function') await retirerControleurPourEvenement(supabase, btn.dataset.retirerAff);
@@ -781,30 +879,47 @@ document.getElementById('btnExportCsv')?.addEventListener('click', () => {
 document.querySelectorAll('#dgTabs button[data-dg-tab]').forEach((b) => b.addEventListener('click', () => showDGTab(b.dataset.dgTab)));
 document.getElementById('dgAgentNom')?.addEventListener('input', mettreAJourApercuNumeroOrdre);
 document.getElementById('dgAgentType')?.addEventListener('change', mettreAJourApercuNumeroOrdre);
+
 document.getElementById('formCreerAgentDG')?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (typeof creerAgentParDG !== 'function') return;
-  const ag = await creerAgentParDG(supabase, {
-    nomComplet: document.getElementById('dgAgentNom').value.trim(),
-    telephone: document.getElementById('dgAgentTel').value.trim(),
-    typeAgent: document.getElementById('dgAgentType').value,
-    evenementId: document.getElementById('dgAgentEvenementOccasion').value.trim() || null
-  });
-  document.getElementById('dgCreerAgentMsg').innerHTML = `<div class="status status-ok">✅ Agent créé : ${escapeHTML(ag.numero_ordre || ag.code_pin)}</div>`;
-  renderAgentsDGSection();
+  const msgEl = document.getElementById('dgCreerAgentMsg');
+  try {
+    const ag = await creerAgentParDG(supabase, {
+      nomComplet: document.getElementById('dgAgentNom').value.trim(),
+      telephone: document.getElementById('dgAgentTel').value.trim(),
+      typeAgent: document.getElementById('dgAgentType').value,
+      evenementId: document.getElementById('dgAgentEvenementOccasion').value.trim() || null
+    });
+    msgEl.innerHTML = `<div class="status status-ok">✅ Agent créé : <b>${escapeHTML(ag.numero_ordre || ag.code_pin || '')}</b></div>`;
+    document.getElementById('formCreerAgentDG').reset();
+    renderAgentsDGSection();
+  } catch (err) {
+    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err?.message || 'Création impossible.')}</div>`;
+  }
 });
+
 document.getElementById('btnAssignerControleurDG')?.addEventListener('click', async () => {
-  if (typeof selectionnerControleurPourEvenement !== 'function') return;
-  const aff = await selectionnerControleurPourEvenement(supabase, {
-    evenementId: document.getElementById('dgSelectEventId').value.trim(),
-    evenementNom: document.getElementById('dgSelectEventNom').value.trim() || 'Événement',
-    evenementDate: document.getElementById('dgSelectEventDate').value || '',
-    agentId: document.getElementById('dgSelectAgentId').value,
-    estControleur: true
-  });
-  document.getElementById('dgAssignMsg').innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} désigné contrôleur.</div>`;
-  renderAgentsDGSection();
+  const msgEl = document.getElementById('dgAssignMsg');
+  const agentId = document.getElementById('dgSelectAgentId').value;
+  const evId = document.getElementById('dgSelectEventId').value.trim();
+  const evNom = document.getElementById('dgSelectEventNom').value.trim() || 'Événement';
+  if (!agentId) { msgEl.innerHTML = '<div class="status status-err">❌ Choisissez un agent.</div>'; return; }
+  if (!evId && !evNom) { msgEl.innerHTML = '<div class="status status-err">❌ Renseignez l’ID ou le nom de l’événement.</div>'; return; }
+  try {
+    const aff = await selectionnerControleurPourEvenement(supabase, {
+      evenementId: evId || null,
+      evenementNom: evNom,
+      evenementDate: document.getElementById('dgSelectEventDate').value || '',
+      agentId,
+      estControleur: true
+    });
+    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} désigné contrôleur.</div>`;
+    renderAgentsDGSection();
+  } catch (err) {
+    msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err?.message || 'Affectation impossible.')}</div>`;
+  }
 });
+
 document.getElementById('btnLiveRefresh')?.addEventListener('click', dgLiveRefresh);
 document.getElementById('btnLiveToggleAuto')?.addEventListener('click', () => {
   if (LIVE_TIMER) { clearInterval(LIVE_TIMER); LIVE_TIMER = null; document.getElementById('liveAutoLabel').textContent = 'OFF'; }
@@ -847,15 +962,15 @@ renderAgentsDGSection();
   } catch (_) {}
   try {
     const ag = await import('./agents-dg.js');
-    creerAgentParDG = ag.creerAgentParDG ?? creerAgentParDG;
-    selectionnerControleurPourEvenement = ag.selectionnerControleurPourEvenement ?? selectionnerControleurPourEvenement;
-    retirerControleurPourEvenement = ag.retirerControleurPourEvenement ?? retirerControleurPourEvenement;
-    basculerActifAgentEffectif = ag.basculerActifAgentEffectif ?? basculerActifAgentEffectif;
-    genererNumeroOrdreAgent = ag.genererNumeroOrdreAgent ?? genererNumeroOrdreAgent;
-    listerAgentsDG = ag.listerAgentsDG ?? listerAgentsDG;
-    listerAffectationsControleurs = ag.listerAffectationsControleurs ?? listerAffectationsControleurs;
-    lireNotificationsAgent = ag.lireNotificationsAgent ?? lireNotificationsAgent;
-    cloreEvenementsPasses = ag.cloreEvenementsPasses ?? cloreEvenementsPasses;
+    if (typeof ag.creerAgentParDG === 'function') creerAgentParDG = ag.creerAgentParDG;
+    if (typeof ag.selectionnerControleurPourEvenement === 'function') selectionnerControleurPourEvenement = ag.selectionnerControleurPourEvenement;
+    if (typeof ag.retirerControleurPourEvenement === 'function') retirerControleurPourEvenement = ag.retirerControleurPourEvenement;
+    if (typeof ag.basculerActifAgentEffectif === 'function') basculerActifAgentEffectif = ag.basculerActifAgentEffectif;
+    if (typeof ag.genererNumeroOrdreAgent === 'function') genererNumeroOrdreAgent = ag.genererNumeroOrdreAgent;
+    if (typeof ag.listerAgentsDG === 'function') listerAgentsDG = ag.listerAgentsDG;
+    if (typeof ag.listerAffectationsControleurs === 'function') listerAffectationsControleurs = ag.listerAffectationsControleurs;
+    if (typeof ag.lireNotificationsAgent === 'function') lireNotificationsAgent = ag.lireNotificationsAgent;
+    if (typeof ag.cloreEvenementsPasses === 'function') cloreEvenementsPasses = ag.cloreEvenementsPasses;
     renderAgentsDGSection();
   } catch (_) {}
 })();
