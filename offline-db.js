@@ -10,9 +10,24 @@ const STORE_BILLETS = 'billets_cache';
 const STORE_QUEUE = 'scans_queue';
 const STORE_META = 'meta';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function estUuid(v) {
+  return UUID_RE.test(String(v || '').trim());
+}
+
 function extraireCodeSecours(numero = '') {
   const digits = String(numero || '').replace(/\D/g, '');
   return digits ? digits.slice(-4).padStart(4, '0') : '';
+}
+
+function memeEvenementRef(evId, rowEvenementId) {
+  if (!evId || !rowEvenementId) return true;
+  const a = String(evId).trim();
+  const b = String(rowEvenementId).trim();
+  if (a === b) return true;
+  if (!estUuid(a) || !estUuid(b)) return true;
+  return false;
 }
 
 function ouvrirDB() {
@@ -83,6 +98,7 @@ export async function mettreEnCacheBillets(billets = []) {
         statut: statutNormalise,
         scanne: statutNormalise === 'scanne',
         scanne_a: b.scanne_a || b.scanne_le || null,
+        scanne_par: b.scanne_par || null,
         cached_at: new Date().toISOString()
       });
       count += 1;
@@ -106,7 +122,7 @@ export async function obtenirBilletCache(numero, evenementId = null) {
       const req = store.getAll();
       req.onsuccess = () => {
         const matches = (req.result || []).filter((b) => {
-          const sameEvent = !evId || !b.evenement_id || String(b.evenement_id) === evId;
+          const sameEvent = memeEvenementRef(evId, b.evenement_id);
           const sec = String(b.code_secours || extraireCodeSecours(b.numero));
           return sameEvent && sec === num;
         });
@@ -123,7 +139,7 @@ export async function obtenirBilletCache(numero, evenementId = null) {
         resolve(null);
         return;
       }
-      if (evId && row.evenement_id && String(row.evenement_id) !== evId) {
+      if (!memeEvenementRef(evId, row.evenement_id)) {
         resolve(null);
         return;
       }
@@ -152,9 +168,7 @@ export async function compterBilletsRestants(evenementId = null) {
     const tx = db.transaction(STORE_BILLETS, 'readonly');
     const req = tx.objectStore(STORE_BILLETS).getAll();
     req.onsuccess = () => {
-      const rows = (req.result || []).filter(
-        (b) => !evId || !b.evenement_id || String(b.evenement_id) === evId
-      );
+      const rows = (req.result || []).filter((b) => memeEvenementRef(evId, b.evenement_id));
       const restants = rows.filter(
         (b) => !b.scanne && String(b.statut || '').toLowerCase() !== 'scanne'
       ).length;
