@@ -3,8 +3,12 @@
 // À placer à la racine sous : agents-dg.js
 // ============================================
 
+import { connecterScannerLocal } from './auth-scanner-local.js';
+
 const STORAGE_AGENTS_CACHE = 'kongoticket_agents_cache_v1';
 const STORAGE_AFFECTATIONS_CACHE = 'kongoticket_affectations_cache_v1';
+const STORAGE_AGENTS_DG_LOCAL = 'kt_agents_dg_local_v1';
+const STORAGE_AFF_DG_LOCAL = 'kt_affectations_dg_local_v1';
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -29,16 +33,26 @@ const normaliserUuidOuNull = (val) => {
   return UUID_RE.test(s) ? s : null;
 };
 
+function lireJsonArray(key) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch (_) {
+    return [];
+  }
+}
+
 function normaliserAgentRow(row) {
   if (!row) return null;
   const nom = String(row.nom ?? row.nom_complet ?? '').trim();
-  const pin = String(row.pin_code ?? row.code_pin ?? '').trim();
+  const pin = String(row.pin_code ?? row.code_pin ?? row.numero_ordre ?? '').trim();
   return {
     ...row,
     nom,
     nom_complet: nom,
     pin_code: pin,
     code_pin: pin,
+    numero_ordre: row.numero_ordre || pin,
     telephone: normaliserTelephone(row.telephone),
     actif: row.actif !== false
   };
@@ -61,25 +75,40 @@ export function sauvegarderCacheAgents(agents = [], affectations = []) {
     const cleanAgents = (Array.isArray(agents) ? agents : [])
       .map(normaliserAgentRow)
       .filter(Boolean);
+    const cleanAff = Array.isArray(affectations) ? affectations : [];
+
     localStorage.setItem(STORAGE_AGENTS_CACHE, JSON.stringify(cleanAgents));
-    localStorage.setItem(
-      STORAGE_AFFECTATIONS_CACHE,
-      JSON.stringify(Array.isArray(affectations) ? affectations : [])
-    );
+    localStorage.setItem(STORAGE_AFFECTATIONS_CACHE, JSON.stringify(cleanAff));
+    localStorage.setItem(STORAGE_AGENTS_DG_LOCAL, JSON.stringify(cleanAgents));
+    localStorage.setItem(STORAGE_AFF_DG_LOCAL, JSON.stringify(cleanAff));
   } catch (_) {}
 }
 
 export function lireCacheAgents() {
-  try {
-    const agentsRaw = JSON.parse(localStorage.getItem(STORAGE_AGENTS_CACHE) || '[]');
-    const affectations = JSON.parse(localStorage.getItem(STORAGE_AFFECTATIONS_CACHE) || '[]');
-    return {
-      agents: (Array.isArray(agentsRaw) ? agentsRaw : []).map(normaliserAgentRow).filter(Boolean),
-      affectations: Array.isArray(affectations) ? affectations : []
-    };
-  } catch (_) {
-    return { agents: [], affectations: [] };
+  const agentsPrimary = lireJsonArray(STORAGE_AGENTS_CACHE);
+  const agentsSecondary = lireJsonArray(STORAGE_AGENTS_DG_LOCAL);
+  const affPrimary = lireJsonArray(STORAGE_AFFECTATIONS_CACHE);
+  const affSecondary = lireJsonArray(STORAGE_AFF_DG_LOCAL);
+
+  const agentsMap = new Map();
+  for (const row of [...agentsSecondary, ...agentsPrimary]) {
+    const norm = normaliserAgentRow(row);
+    if (!norm) continue;
+    const key = String(norm.id || norm.numero_ordre || norm.telephone || norm.nom).trim();
+    if (key) agentsMap.set(key, { ...(agentsMap.get(key) || {}), ...norm });
   }
+
+  const affMap = new Map();
+  for (const row of [...affSecondary, ...affPrimary]) {
+    if (!row || typeof row !== 'object') continue;
+    const key = `${String(row.evenement_id || row.evenement_label || row.evenement_nom || '').trim()}::${String(row.agent_id || '').trim()}`;
+    affMap.set(key, { ...(affMap.get(key) || {}), ...row });
+  }
+
+  return {
+    agents: Array.from(agentsMap.values()),
+    affectations: Array.from(affMap.values())
+  };
 }
 
 export function enregistrerHabilitationCache(habilitation, evenementId) {
@@ -96,6 +125,7 @@ export function enregistrerHabilitationCache(habilitation, evenementId) {
     nom_complet: nom,
     pin_code: pin,
     code_pin: pin,
+    numero_ordre: pin,
     actif: true
   });
   const nextAgents = [
@@ -104,7 +134,8 @@ export function enregistrerHabilitationCache(habilitation, evenementId) {
   ];
 
   const affEntry = {
-    evenement_id: evId,
+    evenement_id: UUID_RE.test(evId) ? evId : null,
+    evenement_label: UUID_RE.test(evId) ? (habilitation.evenementLabel || '') : evId,
     agent_id: agentId,
     porte: habilitation.porte || 'Entrée 1 - Principale',
     est_controleur: true,
@@ -116,7 +147,7 @@ export function enregistrerHabilitationCache(habilitation, evenementId) {
     ...affectations.filter(
       (x) =>
         !(
-          String(x?.evenement_id || '').trim() === evId &&
+          String(x?.evenement_id || x?.evenement_label || '').trim() === evId &&
           String(x?.agent_id || '').trim() === agentId
         )
     )
@@ -151,8 +182,9 @@ async function insererAvecRepliColonnes(supabase, table, baseRow) {
 export async function creerAgentDG(supabase, payload = {}) {
   const nom = String(payload.nom ?? payload.nom_complet ?? '').trim();
   const telephone = normaliserTelephone(payload.telephone);
-  const pinCode = String(payload.pin_code ?? payload.code_pin ?? '').trim();
-  const evenementId = normaliserUuidOuNull(payload.evenement_id);
+  const pinCode = String(payload.pin_code ?? payload.code_pin ?? payload.numero_ordre ?? '').trim();
+  const evenementRef = String(payload.evenement_id ?? payload.evenement_label ?? '').trim();
+  const evenementId = normaliserUuidOuNull(evenementRef);
   const entree = String(payload.entree || payload.porte || 'Entrée 1 - Principale').trim();
   const actif = payload.actif !== false;
 
@@ -180,8 +212,10 @@ export async function creerAgentDG(supabase, payload = {}) {
     created = res.data;
     lastError = res.error;
 
-    // Repli éventuel sur agents_dg uniquement si la table agents n'existe pas (PGRST205 / 42P01)
-    if (lastError && /42P01|PGRST205|agents/i.test(String(lastError.code || '') + String(lastError.message || ''))) {
+    if (
+      lastError &&
+      /42P01|PGRST205|agents/i.test(String(lastError.code || '') + String(lastError.message || ''))
+    ) {
       const fallbackRes = await insererAvecRepliColonnes(supabase, 'agents_dg', {
         nom_complet: nom,
         telephone,
@@ -203,7 +237,9 @@ export async function creerAgentDG(supabase, payload = {}) {
       nom,
       telephone,
       pin_code: pinCode,
+      numero_ordre: pinCode,
       evenement_id: evenementId,
+      evenement_label: evenementId ? '' : evenementRef,
       entree,
       actif
     }
@@ -214,10 +250,11 @@ export async function creerAgentDG(supabase, payload = {}) {
     agentCache,
     ...agents.filter((a) => String(a.id) !== String(agentCache.id))
   ];
-  const nextAffectations = evenementId
+  const nextAffectations = evenementRef
     ? [
         {
           evenement_id: evenementId,
+          evenement_label: evenementId ? '' : evenementRef,
           agent_id: agentCache.id,
           porte: entree,
           est_controleur: true,
@@ -271,12 +308,13 @@ function trouverAgentEtAffectationDansCache(identifiantSaisi, evenementId) {
   const cible = normaliserCode(identifiantSaisi);
   const digits = normaliserTelephone(identifiantSaisi);
   const evId = String(evenementId || '').trim();
+  const evNorm = normaliserCode(evId);
   const { agents, affectations } = lireCacheAgents();
 
   const agent = agents.find((a) => {
     if (a?.actif === false) return false;
     const idMatch = String(a?.id || '').trim() === String(identifiantSaisi || '').trim();
-    const pinVal = a?.pin_code || a?.code_pin;
+    const pinVal = a?.pin_code || a?.code_pin || a?.numero_ordre;
     const pinMatch = pinVal && normaliserCode(pinVal) === cible;
     const telDigits = normaliserTelephone(a?.telephone);
     const telMatch = Boolean(digits && telDigits && telDigits === digits);
@@ -290,20 +328,24 @@ function trouverAgentEtAffectationDansCache(identifiantSaisi, evenementId) {
   const statutsActifs = ['actif', 'active', 'valide', 'affecte', 'assigne'];
   const aff = affectations.find((x) => {
     if (x?.actif === false || x?.est_controleur === false) return false;
-    const sameEvent = String(x?.evenement_id || '').trim() === evId;
+    const refEv = String(x?.evenement_id || x?.evenement_label || x?.evenement_nom || '').trim();
+    const sameEvent = !evId || refEv === evId || normaliserCode(refEv) === evNorm;
     const sameAgent = String(x?.agent_id || '').trim() === String(agent.id || '').trim();
     const statutOk = statutsActifs.includes(String(x?.statut || 'actif').toLowerCase());
     return sameEvent && sameAgent && statutOk;
   });
 
   const directEventMatch =
-    !aff && evId && String(agent?.evenement_id || '').trim() === evId;
+    !aff &&
+    (!evId ||
+      String(agent?.evenement_id || '').trim() === evId ||
+      normaliserCode(agent?.evenement_label || '') === evNorm);
 
   if (!aff && !directEventMatch) {
     return { autorise: false, raison: 'NON_AFFECTE_EVENEMENT' };
   }
 
-  const pin = agent.pin_code || agent.code_pin || agent.id;
+  const pin = agent.pin_code || agent.code_pin || agent.numero_ordre || agent.id;
   const nom = agent.nom || agent.nom_complet || pin || identifiantSaisi;
 
   return {
@@ -327,11 +369,17 @@ export async function verifierHabilitationControleur({
     return { autorise: false, raison: 'AGENT_OU_EVENEMENT_MANQUANT' };
   }
 
-  // 1. Vérification serveur prioritaire via RPC sécurisée
-  if (supabase && typeof supabase.rpc === 'function' && (typeof navigator === 'undefined' || navigator.onLine)) {
+  // 1. Vérification serveur prioritaire via RPC sécurisée (uniquement si UUID valide)
+  const evUuid = normaliserUuidOuNull(evId);
+  if (
+    supabase &&
+    evUuid &&
+    typeof supabase.rpc === 'function' &&
+    (typeof navigator === 'undefined' || navigator.onLine)
+  ) {
     try {
       const { data, error } = await supabase.rpc('verifier_habilitation_agent', {
-        p_evenement_id: evId,
+        p_evenement_id: evUuid,
         p_identifiant: identifiant
       });
 
@@ -348,20 +396,37 @@ export async function verifierHabilitationControleur({
             porte: row.porte || 'Entrée 1 - Principale'
           };
           if (resultat.autorise) {
-            enregistrerHabilitationCache(resultat, evId);
+            enregistrerHabilitationCache(resultat, evUuid);
+            return resultat;
           }
-          return resultat;
         }
       }
-    } catch (_) {
-      // Repli contrôlé sur le cache local en cas d'erreur réseau
-    }
+    } catch (_) {}
   }
 
   // 2. Repli strict sur le cache local synchronisé
   const cacheMatch = trouverAgentEtAffectationDansCache(identifiant, evId);
   if (cacheMatch.autorise) {
     return { ...cacheMatch, source: 'cache-local' };
+  }
+
+  // 3. Dernier repli via auth-scanner-local.js (libellé texte / cache DG)
+  const localAuth = connecterScannerLocal({
+    refEvenement: evId,
+    identifiantAgent: identifiant
+  });
+  if (localAuth?.ok) {
+    return {
+      autorise: true,
+      source: 'auth-scanner-local',
+      raison: 'OK_LOCAL',
+      agentId: localAuth.agentId,
+      codeOrdre: identifiant,
+      nomComplet: identifiant,
+      porte: 'Entrée 1 - Principale',
+      evenementId: localAuth.evenementId,
+      evenementLabel: localAuth.evenementLabel
+    };
   }
 
   return {
