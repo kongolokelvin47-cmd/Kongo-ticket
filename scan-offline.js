@@ -1,5 +1,5 @@
 // ============================================
-// Kongo-Ticket — Scanner Caméra + Anti-Doublon
+// Kongo-Ticket — Scanner Caméra + Anti-Doublon (Expert)
 // À placer à la racine sous : scan-offline.js
 // ============================================
 
@@ -17,11 +17,41 @@ import { verifierHabilitationControleur } from './agents-dg.js';
 import { connecterScannerLocal } from './auth-scanner-local.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const AFF_KEY = 'kt_affectations_dg_local_v1';
+const JSQR_SOURCES = Object.freeze([
+  './vendor/jsqr.min.js',
+  './vendor/jsQR.js',
+  'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'
+]);
 
 let streamActif = null;
 let rafId = null;
 let scanVerrou = false;
 let jsQRLib = null;
+let demarrageEnCours = false;
+
+function estUuid(v) {
+  return UUID_RE.test(String(v || '').trim());
+}
+
+function resoudreUuidAffectationLocale(item) {
+  if (estUuid(item?.evenement_id)) return String(item.evenement_id).trim();
+
+  const ref = String(item?.evenement_label || item?.evenement_id || '').trim().toLowerCase();
+  if (!ref || typeof localStorage === 'undefined') return null;
+
+  try {
+    const raw = JSON.parse(localStorage.getItem(AFF_KEY) || '[]');
+    if (!Array.isArray(raw)) return null;
+    const match = raw.find((x) =>
+      String(x?.evenement_label || '').trim().toLowerCase() === ref ||
+      String(x?.evenement_nom || '').trim().toLowerCase() === ref
+    );
+    return estUuid(match?.evenement_id) ? String(match.evenement_id).trim() : null;
+  } catch (_) {
+    return null;
+  }
+}
 
 async function chargerJsQR() {
   if (jsQRLib) return jsQRLib;
@@ -29,16 +59,12 @@ async function chargerJsQR() {
     jsQRLib = window.jsQR;
     return jsQRLib;
   }
+  if (typeof document === 'undefined') return null;
 
-  const sources = [
-    './vendor/jsqr.min.js',
-    './vendor/jsQR.js',
-    'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'
-  ];
-
-  for (const src of sources) {
+  for (const src of JSQR_SOURCES) {
     const ok = await new Promise((resolve) => {
-      if (document.querySelector(`script[src="${src}"]`)) {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
         resolve(typeof window.jsQR === 'function');
         return;
       }
@@ -58,22 +84,29 @@ async function chargerJsQR() {
 }
 
 export function arreterCamera(videoEl) {
-  if (rafId) {
+  if (rafId !== null) {
     cancelAnimationFrame(rafId);
     rafId = null;
   }
   if (streamActif) {
-    streamActif.getTracks().forEach((t) => t.stop());
+    streamActif.getTracks().forEach((t) => {
+      try { t.stop(); } catch (_) {}
+    });
     streamActif = null;
   }
   if (videoEl) {
+    try { videoEl.pause?.(); } catch (_) {}
     videoEl.srcObject = null;
     videoEl.style.display = 'none';
   }
   scanVerrou = false;
+  demarrageEnCours = false;
 }
 
 export async function demarrerCamera(arg1, arg2) {
+  if (demarrageEnCours) return () => {};
+  demarrageEnCours = true;
+
   const isConfigObj = arg1 && typeof arg1 === 'object' && 'videoEl' in arg1;
   const videoEl = isConfigObj ? arg1.videoEl : arg1;
   const canvasEl = isConfigObj
@@ -83,8 +116,10 @@ export async function demarrerCamera(arg1, arg2) {
   const onErreur = isConfigObj ? arg1.onErreur : null;
 
   arreterCamera(videoEl);
+  demarrageEnCours = true;
 
   if (!navigator.mediaDevices?.getUserMedia) {
+    demarrageEnCours = false;
     onErreur?.('Caméra non supportée sur cet appareil.');
     return () => arreterCamera(videoEl);
   }
@@ -107,10 +142,12 @@ export async function demarrerCamera(arg1, arg2) {
       await videoEl.play();
     }
   } catch (err) {
+    arreterCamera(videoEl);
     onErreur?.(`Accès caméra refusé ou indisponible : ${err?.message || err}`);
     return () => arreterCamera(videoEl);
   }
 
+  demarrageEnCours = false;
   const ctx = canvasEl?.getContext('2d', { willReadFrequently: true });
 
   const boucle = async () => {
@@ -176,8 +213,16 @@ export async function verifierEtScannerBillet({
   }
 
   // 1. Habilitation contrôleur (RPC en priorité, repli auth-scanner-local.js)
-  let hab = { autorise: false, raison: 'NON_HABILITE', agentId: agentId || null, evenementId: evenementId || null };
-  const evUuid = UUID_RE.test(String(evenementId || '').trim()) ? String(evenementId).trim() : null;
+  let hab = {
+    autorise: false,
+    mode: 'aucun',
+    raison: 'NON_HABILITE',
+    agentId: agentId || null,
+    evenementId: estUuid(evenementId) ? String(evenementId).trim() : null,
+    evenementLabel: evenementId || null
+  };
+
+  const evUuid = estUuid(evenementId) ? String(evenementId).trim() : null;
 
   if (supabase && evUuid && typeof verifierHabilitationControleur === 'function') {
     try {
@@ -186,7 +231,15 @@ export async function verifierEtScannerBillet({
         agentId,
         evenementId: evUuid
       });
-      if (resRpc?.autorise) hab = { ...resRpc, evenementId: evUuid };
+      if (resRpc?.autorise) {
+        hab = {
+          ...resRpc,
+          autorise: true,
+          mode: resRpc.mode || 'rpc',
+          evenementId: evUuid,
+          evenementLabel: resRpc.evenementLabel || evenementId || null
+        };
+      }
     } catch (_) {}
   }
 
@@ -198,7 +251,7 @@ export async function verifierEtScannerBillet({
     if (localSession?.ok) {
       hab = {
         autorise: true,
-        mode: localSession.mode,
+        mode: localSession.mode || 'local',
         agentId: localSession.agentId,
         evenementId: localSession.evenementId,
         evenementLabel: localSession.evenementLabel
@@ -209,6 +262,7 @@ export async function verifierEtScannerBillet({
   if (!hab.autorise) {
     return {
       ok: false,
+      mode: 'refuse',
       code: hab.raison || 'NON_HABILITE',
       message: 'Contrôle refusé : agent non habilité pour cet événement.'
     };
@@ -217,7 +271,12 @@ export async function verifierEtScannerBillet({
   const agentCanonique = hab.agentId || agentId || null;
   const evCanonique = hab.evenementId || evUuid || null;
   const evLabel = hab.evenementLabel || evenementId || null;
-  const enLigne = Boolean(supabase && evCanonique && typeof navigator !== 'undefined' && navigator.onLine);
+  const enLigne = Boolean(
+    supabase &&
+    evCanonique &&
+    typeof navigator !== 'undefined' &&
+    navigator.onLine
+  );
 
   // 2. Validation atomique côté serveur (uniquement si UUID valide + en ligne + non secours)
   if (enLigne && !isSecours && typeof supabase.rpc === 'function') {
@@ -239,6 +298,9 @@ export async function verifierEtScannerBillet({
         return {
           ...row,
           ok: Boolean(row?.ok),
+          mode: 'en-ligne',
+          evenementId: evCanonique,
+          evenementLabel: evLabel,
           numero,
           restants: comptage?.restants
         };
@@ -261,6 +323,9 @@ export async function verifierEtScannerBillet({
     const comptage = await compterBilletsRestants(evCanonique).catch(() => null);
     return {
       ok: false,
+      mode: hab.mode,
+      evenementId: evCanonique,
+      evenementLabel: evLabel,
       code: 'HORS_LIGNE_INCONNU',
       numero,
       restants: comptage?.restants,
@@ -273,6 +338,9 @@ export async function verifierEtScannerBillet({
   if (evCanonique && cached.evenement_id && String(cached.evenement_id) !== String(evCanonique)) {
     return {
       ok: false,
+      mode: hab.mode,
+      evenementId: evCanonique,
+      evenementLabel: evLabel,
       code: 'MAUVAIS_EVENEMENT',
       numero: numeroCanonique,
       message: 'Ce billet appartient à un autre événement.'
@@ -282,6 +350,9 @@ export async function verifierEtScannerBillet({
   if (signature && !estSignatureValideFormat(signature)) {
     return {
       ok: false,
+      mode: hab.mode,
+      evenementId: evCanonique,
+      evenementLabel: evLabel,
       code: 'FORMAT_SIGNATURE_INVALIDE',
       numero: numeroCanonique,
       message: 'Format de signature QR invalide.'
@@ -292,6 +363,9 @@ export async function verifierEtScannerBillet({
   if (sigAttendue && signature && sigAttendue !== signature) {
     return {
       ok: false,
+      mode: hab.mode,
+      evenementId: evCanonique,
+      evenementLabel: evLabel,
       code: 'SIGNATURE_INVALIDE',
       numero: numeroCanonique,
       message: 'Signature QR invalide.'
@@ -299,13 +373,24 @@ export async function verifierEtScannerBillet({
   }
 
   if (cached.statut === 'annule') {
-    return { ok: false, code: 'ANNULE', numero: numeroCanonique, message: 'Billet annulé.' };
+    return {
+      ok: false,
+      mode: hab.mode,
+      evenementId: evCanonique,
+      evenementLabel: evLabel,
+      code: 'ANNULE',
+      numero: numeroCanonique,
+      message: 'Billet annulé.'
+    };
   }
 
   if (cached.statut === 'scanne' || cached.scanne) {
     const comptage = await compterBilletsRestants(evCanonique).catch(() => null);
     return {
       ok: false,
+      mode: hab.mode,
+      evenementId: evCanonique,
+      evenementLabel: evLabel,
       code: 'DEJA_SCANNE',
       numero: numeroCanonique,
       restants: comptage?.restants,
@@ -328,6 +413,9 @@ export async function verifierEtScannerBillet({
 
   return {
     ok: true,
+    mode: hab.mode,
+    evenementId: evCanonique,
+    evenementLabel: evLabel,
     code: 'VALIDE_HORS_LIGNE',
     numero: numeroCanonique,
     restants: comptage?.restants,
@@ -345,13 +433,16 @@ export async function synchroniserFileScans(supabase) {
 
   for (const item of enAttente) {
     const key = item.idempotency_key || item.scan_key;
-    if (!item.evenement_id || !UUID_RE.test(String(item.evenement_id))) {
+    const evUuid = resoudreUuidAffectationLocale(item);
+
+    if (!evUuid) {
       await enregistrerEchecSync(key, 'UUID événement manquant pour RPC');
       continue;
     }
+
     try {
       const { data, error } = await supabase.rpc('scanner_billet_atomique', {
-        p_evenement_id: item.evenement_id,
+        p_evenement_id: evUuid,
         p_numero: item.numero,
         p_signature: item.signature || '',
         p_agent_id: item.agent_id || null,
