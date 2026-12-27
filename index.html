@@ -599,15 +599,15 @@ let supabase = null;
 let contenuQR = (num, sig) => sig ? `${num}|${sig}` : num;
 let signerQR = null, getSecretDemo = () => 'KONGOTICKET-SECRET-DEMO-2026';
 let genererQrDataUrl = null, rendreQrElement = null, rendreQRCanvas = null;
-let telechargerListe = null, verifierHorsLigne = null, synchroniserSoir = null, demarrerCamera = null, arreterCamera = null;
+let telechargerListe = null, verifierHorsLigne = null, synchroniserSoir = null, demarrerCamera = null, arreterCamera = null, resoudreEvenementUuidLocal = null;
 let verifierEtScannerBillet = null, synchroniserFileScans = null;
-let mettreEnCacheBillets = null, listerScansEnAttente = null;
+let mettreEnCacheBillets = null, listerScansEnAttente = null, compterBilletsRestants = null;
 let calculerTotalClient = (prix) => ({ prixBillet: Number(prix || 0), fraisService: 1000, totalAPayer: Number(prix || 0) + 1000 });
 let soumettrePreuveDepotInvitation = null;
 let telechargerBilletPNG = null, telechargerBilletPDF = null;
 let verifierControleurAutorise = null, verifierHabilitationControleur = null;
 
-let stopCameraFn = null, valide = 0, fraude = 0, rest = 350, dernierBillet = null;
+let stopCameraFn = null, html5QrInstance = null, valide = 0, fraude = 0, rest = 350, dernierBillet = null;
 let publicEventsCache = [], activeAgendaFilter = '', searchDebounceTimer = null;
 let controleurConnecte = null, eventRefActive = '', depotCaptureDataUrl = '';
 let solPhotoFile = null, solPhotoCompressed = '', dernierBilletPublic = null;
@@ -863,11 +863,45 @@ function estNonPasse(dateStr) {
   return d >= today;
 }
 
-function stopCamera() {
+async function stopCamera() {
   if (stopCameraFn) { try { stopCameraFn(); } catch (_) {} stopCameraFn = null; }
   if (typeof arreterCamera === 'function') { try { arreterCamera(document.getElementById('cameraVideo')); } catch (_) {} }
   const video = document.getElementById('cameraVideo');
   if (video) video.style.display = 'none';
+
+  const fallbackEl = document.getElementById('qrReaderFallback');
+  if (html5QrInstance) {
+    try { await html5QrInstance.stop(); } catch (_) {}
+    try { await html5QrInstance.clear(); } catch (_) {}
+    html5QrInstance = null;
+  }
+  if (fallbackEl) {
+    fallbackEl.innerHTML = '';
+    fallbackEl.style.display = 'none';
+  }
+}
+
+async function demarrerFallbackHtml5Qr() {
+  const fallbackEl = document.getElementById('qrReaderFallback');
+  const resultEl = document.getElementById('scanResult');
+  if (!fallbackEl || typeof window.Html5Qrcode !== 'function') {
+    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">Caméra indisponible : vérifiez l'autorisation du navigateur.</div>`;
+    return;
+  }
+  await stopCamera();
+  fallbackEl.style.display = 'block';
+  try {
+    html5QrInstance = new window.Html5Qrcode('qrReaderFallback');
+    await html5QrInstance.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 240, height: 240 } },
+      (decodedText) => traiterValeurScan(decodedText),
+      () => {}
+    );
+  } catch (err) {
+    fallbackEl.style.display = 'none';
+    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">Erreur caméra : ${escapeHTML(err?.message || err)}</div>`;
+  }
 }
 
 function showTab(id) {
@@ -981,12 +1015,15 @@ async function loginAgent() {
     return;
   }
 
-  // 1. Tentative RPC uniquement si l'ID est un UUID valide
-  if (estUuidValide(eventRef) && typeof verifierHabilitationControleur === 'function') {
+  const resolvedUuid = estUuidValide(eventRef)
+    ? eventRef
+    : (typeof resoudreEvenementUuidLocal === 'function' ? resoudreEvenementUuidLocal(eventRef) : null);
+
+  if (resolvedUuid && typeof verifierHabilitationControleur === 'function') {
     try {
-      const hab = await verifierHabilitationControleur({ supabase, agentId: numOrdre, evenementId: eventRef });
+      const hab = await verifierHabilitationControleur({ supabase, agentId: numOrdre, evenementId: resolvedUuid });
       if (hab?.autorise) {
-        eventRefActive = eventRef;
+        eventRefActive = resolvedUuid;
         controleurConnecte = {
           autorise: true,
           agentId: hab.agentId || numOrdre,
@@ -1002,10 +1039,9 @@ async function loginAgent() {
     } catch (_) {}
   }
 
-  // 2. Repli local direct sur (ID / nom événement + numéro d'ordre)
   const localAuth = connecterScannerLocal({ refEvenement: eventRef, numeroOrdre: numOrdre });
   if (localAuth?.ok) {
-    eventRefActive = localAuth.evenementId || eventRef;
+    eventRefActive = localAuth.evenementId || resolvedUuid || eventRef;
     controleurConnecte = {
       autorise: true,
       agentId: localAuth.agentId,
@@ -1022,17 +1058,51 @@ async function loginAgent() {
   msg.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(localAuth?.message || 'Numéro d\'ordre non habilité pour cet événement.')}</div>`;
 }
 
+async function resoudreUuidPourDownload(eventRef) {
+  const ref = String(eventRef || '').trim();
+  if (estUuidValide(ref)) return ref;
+  if (typeof resoudreEvenementUuidLocal === 'function') {
+    const localUuid = resoudreEvenementUuidLocal(ref);
+    if (localUuid) return localUuid;
+  }
+  if (supabase && ref) {
+    try {
+      const { data } = await supabase.from('evenements').select('id').ilike('nom', ref).limit(1);
+      if (data?.[0]?.id && estUuidValide(data[0].id)) return data[0].id;
+    } catch (_) {}
+  }
+  return null;
+}
+
 async function downloadList() {
-  const eventRef = (eventRefActive || document.getElementById('scanEventId').value.trim());
-  if (!supabase || !estUuidValide(eventRef)) {
-    document.getElementById('dlStatus').textContent = 'Mode local / hors-ligne actif';
-    document.getElementById('dlInfos').textContent = 'Cache local prêt pour le scan.';
+  const rawRef = eventRefActive || document.getElementById('scanEventId').value.trim();
+  const dlStatus = document.getElementById('dlStatus');
+  const dlInfos = document.getElementById('dlInfos');
+
+  dlStatus.textContent = 'Téléchargement en cours...';
+  const eventUuid = await resoudreUuidPourDownload(rawRef);
+
+  if (!supabase || !eventUuid) {
+    const cpt = typeof compterBilletsRestants === 'function' && rawRef
+      ? await compterBilletsRestants(rawRef).catch(() => null)
+      : null;
+    if (typeof cpt?.restants === 'number') {
+      rest = cpt.restants;
+      document.getElementById('cRest').textContent = rest;
+    }
+    dlStatus.textContent = 'Mode local / hors-ligne actif';
+    dlInfos.textContent = eventUuid
+      ? 'Supabase indisponible : cache local utilisé.'
+      : 'UUID événement introuvable en ligne : cache local utilisé.';
     document.getElementById('step3').classList.remove('hidden');
     return;
   }
-  const { data, error } = await supabase.from('billets').select('*').eq('evenement_id', eventRef);
+
+  eventRefActive = eventUuid;
+  const { data, error } = await supabase.from('billets').select('*').eq('evenement_id', eventUuid);
   if (error) {
-    document.getElementById('dlStatus').textContent = `Erreur téléchargement : ${error.message}`;
+    dlStatus.textContent = `Erreur téléchargement : ${error.message}`;
+    document.getElementById('step3').classList.remove('hidden');
     return;
   }
   const rows = data || [];
@@ -1044,8 +1114,8 @@ async function downloadList() {
   document.getElementById('cValide').textContent = valide;
   document.getElementById('cFraude').textContent = fraude;
   document.getElementById('cRest').textContent = rest;
-  document.getElementById('dlStatus').textContent = 'Liste prête (IndexedDB)';
-  document.getElementById('dlInfos').textContent = `${rows.length} billet(s) en cache • ${remaining} restant(s).`;
+  dlStatus.textContent = 'Liste prête (IndexedDB)';
+  dlInfos.textContent = `${rows.length} billet(s) en cache • ${remaining} restant(s).`;
   document.getElementById('step3').classList.remove('hidden');
 }
 
@@ -1063,7 +1133,13 @@ async function traiterValeurScan(rawValue) {
   const v = String(rawValue || '').trim();
   if (!v) return;
   if (typeof verifierEtScannerBillet === 'function') {
-    const res = await verifierEtScannerBillet({ supabase, payloadBrut: v, agentId: controleurConnecte.agentId, evenementId: eventRef });
+    const res = await verifierEtScannerBillet({
+      supabase,
+      payloadBrut: v,
+      agentId: controleurConnecte.agentId,
+      numeroOrdre: controleurConnecte.codeOrdre,
+      evenementId: eventRef
+    });
     if (res.ok) {
       valide++;
       rest = typeof res.restants === 'number' ? Math.max(0, res.restants) : Math.max(0, rest - 1);
@@ -1238,9 +1314,31 @@ function bindEvents() {
   document.getElementById('btnDownloadList')?.addEventListener('click', downloadList);
   document.getElementById('btnStartCamera')?.addEventListener('click', async () => {
     const video = document.getElementById('cameraVideo');
+    const canvas = document.getElementById('scanCanvas');
+    const resultEl = document.getElementById('scanResult');
     if (!video) return;
-    video.style.display = 'block';
-    if (typeof demarrerCamera === 'function') stopCameraFn = await demarrerCamera(video, (code) => traiterValeurScan(code));
+
+    await stopCamera();
+    if (resultEl) resultEl.innerHTML = `<div class="status status-warn">⏳ Ouverture de la caméra...</div>`;
+
+    if (typeof demarrerCamera === 'function') {
+      let erreurCamera = '';
+      stopCameraFn = await demarrerCamera({
+        videoEl: video,
+        canvasEl: canvas,
+        onPayloadDetecte: (code) => traiterValeurScan(code),
+        onErreur: (msg) => { erreurCamera = msg; }
+      });
+      if (erreurCamera) {
+        if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(erreurCamera)}</div>`;
+        await demarrerFallbackHtml5Qr();
+        return;
+      }
+      if (resultEl) resultEl.innerHTML = '';
+      return;
+    }
+
+    await demarrerFallbackHtml5Qr();
   });
   document.getElementById('btnStopCamera')?.addEventListener('click', stopCamera);
   document.getElementById('btnManualScan')?.addEventListener('click', () => traiterValeurScan(document.getElementById('manualCode').value));
@@ -1289,8 +1387,8 @@ if ('serviceWorker' in navigator && estContexteSecurise) {
   ]);
   if (sbMod) supabase = sbMod.supabase ?? supabase;
   if (qrMod) { contenuQR = qrMod.contenuQR ?? contenuQR; signerQR = qrMod.signerQR ?? signerQR; genererQrDataUrl = qrMod.genererQrDataUrl ?? genererQrDataUrl; rendreQrElement = qrMod.rendreQrElement ?? rendreQrElement; }
-  if (scanMod) { telechargerListe = scanMod.telechargerListe ?? telechargerListe; verifierHorsLigne = scanMod.verifierHorsLigne ?? verifierHorsLigne; synchroniserSoir = scanMod.synchroniserSoir ?? synchroniserSoir; demarrerCamera = scanMod.demarrerCamera ?? demarrerCamera; arreterCamera = scanMod.arreterCamera ?? arreterCamera; verifierEtScannerBillet = scanMod.verifierEtScannerBillet ?? verifierEtScannerBillet; synchroniserFileScans = scanMod.synchroniserFileScans ?? synchroniserFileScans; }
-  if (dbMod) { mettreEnCacheBillets = dbMod.mettreEnCacheBillets ?? mettreEnCacheBillets; listerScansEnAttente = dbMod.listerScansEnAttente ?? listerScansEnAttente; }
+  if (scanMod) { telechargerListe = scanMod.telechargerListe ?? telechargerListe; verifierHorsLigne = scanMod.verifierHorsLigne ?? verifierHorsLigne; synchroniserSoir = scanMod.synchroniserSoir ?? synchroniserSoir; demarrerCamera = scanMod.demarrerCamera ?? demarrerCamera; arreterCamera = scanMod.arreterCamera ?? arreterCamera; resoudreEvenementUuidLocal = scanMod.resoudreEvenementUuidLocal ?? resoudreEvenementUuidLocal; verifierEtScannerBillet = scanMod.verifierEtScannerBillet ?? verifierEtScannerBillet; synchroniserFileScans = scanMod.synchroniserFileScans ?? synchroniserFileScans; }
+  if (dbMod) { mettreEnCacheBillets = dbMod.mettreEnCacheBillets ?? mettreEnCacheBillets; listerScansEnAttente = dbMod.listerScansEnAttente ?? listerScansEnAttente; compterBilletsRestants = dbMod.compterBilletsRestants ?? compterBilletsRestants; }
   if (payMod) { calculerTotalClient = payMod.calculerTotalClient ?? calculerTotalClient; soumettrePreuveDepotInvitation = payMod.soumettrePreuveDepotInvitation ?? soumettrePreuveDepotInvitation; }
   if (visMod) { telechargerBilletPNG = visMod.telechargerBilletPNG ?? telechargerBilletPNG; telechargerBilletPDF = visMod.telechargerBilletPDF ?? telechargerBilletPDF; rendreQRCanvas = visMod.rendreQRCanvas ?? rendreQRCanvas; }
   if (agMod) { verifierControleurAutorise = agMod.verifierControleurAutorise ?? verifierControleurAutorise; verifierHabilitationControleur = agMod.verifierHabilitationControleur ?? verifierHabilitationControleur; }
