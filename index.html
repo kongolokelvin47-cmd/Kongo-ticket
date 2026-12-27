@@ -514,8 +514,10 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
     <div class="grid">
       <div class="card">
         <h2>🔐 Scanner Agent — Hors-ligne</h2>
-        <label>Référence de l'événement</label><input id="scanEventId">
-        <label>PIN / Téléphone / Identifiant Agent</label><input type="text" id="pin" autocomplete="off">
+        <label for="scanEventId">ID de l'événement</label>
+        <input id="scanEventId" placeholder="Ex : Mariage de kelvin et Jeanne ou UUID">
+        <label for="pin">Numéro d'ordre de l'agent</label>
+        <input type="text" id="pin" autocomplete="off" placeholder="Ex : FAL A 1">
         <button type="button" class="btn btn-bleu" id="btnLoginAgent">Vérifier mon habilitation &amp; me connecter</button>
         <div id="loginMsg"></div>
         <div id="step2" class="hidden">
@@ -545,7 +547,7 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
       </div>
       <div class="card">
         <h2>📖 Contrôle d'accès</h2>
-        <p>Habilitation vérifiée par RPC (avec repli cache local), validation atomique en ligne et file IndexedDB hors-ligne anti-doublon.</p>
+        <p>Connexion directe par ID d'événement + numéro d'ordre (RPC en ligne, repli cache local hors-ligne), validation atomique et file IndexedDB anti-doublon.</p>
       </div>
     </div>
   </div>
@@ -583,6 +585,7 @@ import {
   resynchroniserSollicitationsLocales,
   acheterBilletPublicAtomique
 } from './public-events-flow.js';
+import { connecterScannerLocal } from './auth-scanner-local.js';
 
 const STORAGE_ORG_KEY = 'kongoticket_organizer_account_v1';
 const STORAGE_NEXT_ACTION_KEY = 'kongoticket_after_org_auth_v1';
@@ -606,7 +609,7 @@ let verifierControleurAutorise = null, verifierHabilitationControleur = null;
 
 let stopCameraFn = null, valide = 0, fraude = 0, rest = 350, dernierBillet = null;
 let publicEventsCache = [], activeAgendaFilter = '', searchDebounceTimer = null;
-let controleurConnecte = null, depotCaptureDataUrl = '';
+let controleurConnecte = null, eventRefActive = '', depotCaptureDataUrl = '';
 let solPhotoFile = null, solPhotoCompressed = '', dernierBilletPublic = null;
 let deferredInstallPrompt = null;
 const scanHistory = [];
@@ -967,43 +970,67 @@ async function rafraichirQrApercu(cible, numero, signatureFournie = '') {
 }
 
 async function loginAgent() {
-  const eventId = document.getElementById('scanEventId').value.trim();
+  const eventRef = document.getElementById('scanEventId').value.trim();
   const numOrdre = document.getElementById('pin').value.trim();
   const msg = document.getElementById('loginMsg');
   controleurConnecte = null;
-  if (!estUuidValide(eventId) || numOrdre.length < 3) {
-    msg.innerHTML = `<div class="scan-result scan-faux">UUID d'événement valide et identifiant agent (PIN/tél) requis.</div>`;
+  eventRefActive = '';
+
+  if (!eventRef || !numOrdre) {
+    msg.innerHTML = `<div class="scan-result scan-faux">ID de l'événement et numéro d'ordre requis.</div>`;
     return;
   }
-  if (typeof verifierHabilitationControleur === 'function') {
-    const hab = await verifierHabilitationControleur({ supabase, agentId: numOrdre, evenementId: eventId });
-    if (!hab?.autorise) {
-      const raison = hab?.raison ? ` (${hab.raison})` : '';
-      msg.innerHTML = `<div class="scan-result scan-faux">Accès refusé pour cet événement${escapeHTML(raison)}.</div>`;
-      return;
-    }
-    const idCanonique = hab.agentId || numOrdre;
+
+  // 1. Tentative RPC uniquement si l'ID est un UUID valide
+  if (estUuidValide(eventRef) && typeof verifierHabilitationControleur === 'function') {
+    try {
+      const hab = await verifierHabilitationControleur({ supabase, agentId: numOrdre, evenementId: eventRef });
+      if (hab?.autorise) {
+        eventRefActive = eventRef;
+        controleurConnecte = {
+          autorise: true,
+          agentId: hab.agentId || numOrdre,
+          codeOrdre: hab.codeOrdre || numOrdre,
+          porte: hab.porte || 'Entrée principale',
+          nom_complet: hab.nomComplet || hab.codeOrdre || numOrdre,
+          source: hab.source || 'rpc'
+        };
+        msg.innerHTML = `<div class="scan-result scan-valide">Contrôleur habilité : ${escapeHTML(controleurConnecte.nom_complet)} (${escapeHTML(controleurConnecte.porte)} • ${escapeHTML(controleurConnecte.source)})</div>`;
+        document.getElementById('step2').classList.remove('hidden');
+        return;
+      }
+    } catch (_) {}
+  }
+
+  // 2. Repli local direct sur (ID / nom événement + numéro d'ordre)
+  const localAuth = connecterScannerLocal({ refEvenement: eventRef, numeroOrdre: numOrdre });
+  if (localAuth?.ok) {
+    eventRefActive = localAuth.evenementId || eventRef;
     controleurConnecte = {
       autorise: true,
-      agentId: idCanonique,
-      codeOrdre: hab.codeOrdre || numOrdre,
-      porte: hab.porte || 'Entrée principale',
-      nom_complet: hab.nomComplet || hab.codeOrdre || numOrdre,
-      source: hab.source || 'rpc'
+      agentId: localAuth.agentId,
+      codeOrdre: localAuth.numeroOrdre || numOrdre,
+      porte: 'Entrée principale',
+      nom_complet: localAuth.numeroOrdre || numOrdre,
+      source: localAuth.mode || 'local'
     };
-    msg.innerHTML = `<div class="scan-result scan-valide">Contrôleur habilité : ${escapeHTML(controleurConnecte.nom_complet)} (${escapeHTML(controleurConnecte.porte)} • ${escapeHTML(controleurConnecte.source)})</div>`;
+    msg.innerHTML = `<div class="scan-result scan-valide">Contrôleur habilité : ${escapeHTML(controleurConnecte.nom_complet)} (${escapeHTML(localAuth.evenementLabel || eventRef)} • local)</div>`;
     document.getElementById('step2').classList.remove('hidden');
     return;
   }
-  controleurConnecte = { autorise: true, agentId: numOrdre, nom_complet: numOrdre, source: 'local' };
-  msg.innerHTML = `<div class="scan-result scan-valide">Contrôleur habilité : ${escapeHTML(numOrdre)}</div>`;
-  document.getElementById('step2').classList.remove('hidden');
+
+  msg.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(localAuth?.message || 'Numéro d\'ordre non habilité pour cet événement.')}</div>`;
 }
 
 async function downloadList() {
-  const eventId = document.getElementById('scanEventId').value.trim();
-  if (!supabase || !estUuidValide(eventId)) return;
-  const { data, error } = await supabase.from('billets').select('*').eq('evenement_id', eventId);
+  const eventRef = (eventRefActive || document.getElementById('scanEventId').value.trim());
+  if (!supabase || !estUuidValide(eventRef)) {
+    document.getElementById('dlStatus').textContent = 'Mode local / hors-ligne actif';
+    document.getElementById('dlInfos').textContent = 'Cache local prêt pour le scan.';
+    document.getElementById('step3').classList.remove('hidden');
+    return;
+  }
+  const { data, error } = await supabase.from('billets').select('*').eq('evenement_id', eventRef);
   if (error) {
     document.getElementById('dlStatus').textContent = `Erreur téléchargement : ${error.message}`;
     return;
@@ -1032,11 +1059,11 @@ function pushScanHistory(label, ok) {
 
 async function traiterValeurScan(rawValue) {
   if (!controleurConnecte?.autorise) return;
-  const eventId = document.getElementById('scanEventId').value.trim();
+  const eventRef = eventRefActive || document.getElementById('scanEventId').value.trim();
   const v = String(rawValue || '').trim();
   if (!v) return;
   if (typeof verifierEtScannerBillet === 'function') {
-    const res = await verifierEtScannerBillet({ supabase, payloadBrut: v, agentId: controleurConnecte.agentId, evenementId: eventId });
+    const res = await verifierEtScannerBillet({ supabase, payloadBrut: v, agentId: controleurConnecte.agentId, evenementId: eventRef });
     if (res.ok) {
       valide++;
       rest = typeof res.restants === 'number' ? Math.max(0, res.restants) : Math.max(0, rest - 1);
