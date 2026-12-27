@@ -3,7 +3,7 @@
 // À placer à la racine sous : sw.js
 // ============================================
 
-const CACHE_NAME = 'kongoticket-pwa-v2';
+const CACHE_NAME = 'kongoticket-pwa-v3';
 
 const ASSETS_STATIQUES = [
   './',
@@ -18,6 +18,7 @@ const ASSETS_STATIQUES = [
   './billet-visuel.js',
   './offline-db.js',
   './scan-offline.js',
+  './auth-scanner-local.js',
   './agents-dg.js',
   './public-events-flow.js',
   './paiements.js',
@@ -65,8 +66,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation HTML : réseau puis repli sur la page en cache ou index.html
-  if (request.mode === 'navigate') {
+  const estScriptOuHtml =
+    request.mode === 'navigate' ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.html');
+
+  // Navigation & scripts/modules : réseau d'abord (évite les décalages Vercel), repli cache hors-ligne
+  if (estScriptOuHtml) {
     event.respondWith(
       fetch(request)
         .then((res) => {
@@ -76,16 +82,17 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() =>
-          caches.match(request).then((cached) => cached || caches.match('./index.html'))
-        )
+        .catch(async () => {
+          const cached = await caches.match(request);
+          return cached || caches.match('./index.html') || new Response('Hors-ligne', { status: 503 });
+        })
     );
     return;
   }
 
-  // Assets statiques : cache d'abord, mise à jour en arrière-plan
+  // Autres assets statiques : cache d'abord, mise à jour en arrière-plan
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request).then(async (cached) => {
       const fetchPromise = fetch(request)
         .then((res) => {
           if (res && res.ok) {
@@ -94,9 +101,11 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => null);
 
-      return cached || fetchPromise;
+      if (cached) return cached;
+      const networkRes = await fetchPromise;
+      return networkRes || new Response('Ressource indisponible', { status: 503 });
     })
   );
 });
