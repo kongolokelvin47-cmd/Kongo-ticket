@@ -2,12 +2,13 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 const AGENTS_KEY = 'kt_agents_dg_local_v1';
 const AFF_KEY = 'kt_affectations_dg_local_v1';
 
-const normTel = (v) => {
-  let n = String(v || '').replace(/\D/g, '');
-  if (n.startsWith('0')) n = '243' + n.slice(1);
-  if (n.length === 9) n = '243' + n;
-  return n;
-};
+const normOrdre = (v) =>
+  String(v || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
 
 const lireListe = (key) => {
   try {
@@ -18,28 +19,26 @@ const lireListe = (key) => {
   }
 };
 
-export function connecterScannerLocal({ refEvenement, identifiantAgent }) {
+export function connecterScannerLocal({ refEvenement, numeroOrdre, identifiantAgent }) {
   const ref = String(refEvenement || '').trim();
-  const id = String(identifiantAgent || '').trim();
+  const ordre = normOrdre(numeroOrdre ?? identifiantAgent);
 
-  if (!ref || !id) {
-    return { ok: false, message: 'Référence événement et identifiant agent requis.' };
+  if (!ref || !ordre) {
+    return { ok: false, message: "ID de l'événement et numéro d'ordre requis." };
   }
 
   const agents = lireListe(AGENTS_KEY);
   const affs = lireListe(AFF_KEY);
-  const idNorm = normTel(id);
   const refLower = ref.toLowerCase();
 
-  const agent = agents.find((a) =>
-    String(a.id || '').toLowerCase() === id.toLowerCase() ||
-    String(a.numero_ordre || '').toLowerCase() === id.toLowerCase() ||
-    String(a.code_pin || '').toLowerCase() === id.toLowerCase() ||
-    (idNorm && normTel(a.telephone) === idNorm)
-  );
+  const agent = agents.find((a) => {
+    if (a?.actif === false) return false;
+    const ordreAgent = normOrdre(a?.numero_ordre || a?.code_ordre || a?.code_pin || a?.pin_code);
+    return ordreAgent && ordreAgent === ordre;
+  });
 
   if (!agent) {
-    return { ok: false, message: 'Agent introuvable dans le cache local.' };
+    return { ok: false, message: "Numéro d'ordre introuvable dans le cache local." };
   }
 
   const aff = affs.find((x) =>
@@ -51,7 +50,8 @@ export function connecterScannerLocal({ refEvenement, identifiantAgent }) {
   return {
     ok: true,
     mode: 'local',
-    agentId: agent.id || agent.numero_ordre || id,
+    agentId: agent.id || ordre,
+    numeroOrdre: ordre,
     evenementId: aff?.evenement_id || (UUID_RE.test(ref) ? ref : null),
     evenementLabel: aff?.evenement_nom || aff?.evenement_label || ref
   };
