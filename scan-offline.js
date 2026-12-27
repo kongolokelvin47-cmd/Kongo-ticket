@@ -34,7 +34,11 @@ function estUuid(v) {
   return UUID_RE.test(String(v || '').trim());
 }
 
-function resoudreUuidAffectationLocale(item) {
+export function resoudreEvenementUuidLocal(refOrItem) {
+  const item = typeof refOrItem === 'object' && refOrItem !== null
+    ? refOrItem
+    : { evenement_id: refOrItem, evenement_label: refOrItem };
+
   if (estUuid(item?.evenement_id)) return String(item.evenement_id).trim();
 
   const ref = String(item?.evenement_label || item?.evenement_id || '').trim().toLowerCase();
@@ -48,6 +52,21 @@ function resoudreUuidAffectationLocale(item) {
       String(x?.evenement_nom || '').trim().toLowerCase() === ref
     );
     return estUuid(match?.evenement_id) ? String(match.evenement_id).trim() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function resoudreUuidAffectationLocale(item) {
+  return resoudreEvenementUuidLocal(item);
+}
+
+async function compterRestantsSafe(evCanonique, evLabel) {
+  const cle = evCanonique || evLabel || null;
+  if (!cle) return null;
+  try {
+    const res = await compterBilletsRestants(cle);
+    return typeof res?.restants === 'number' ? res.restants : null;
   } catch (_) {
     return null;
   }
@@ -105,7 +124,6 @@ export function arreterCamera(videoEl) {
 
 export async function demarrerCamera(arg1, arg2) {
   if (demarrageEnCours) return () => {};
-  demarrageEnCours = true;
 
   const isConfigObj = arg1 && typeof arg1 === 'object' && 'videoEl' in arg1;
   const videoEl = isConfigObj ? arg1.videoEl : arg1;
@@ -131,11 +149,28 @@ export async function demarrerCamera(arg1, arg2) {
       ? new window.BarcodeDetector({ formats: ['qr_code'] })
       : null;
 
+  let stream = null;
   try {
-    streamActif = await navigator.mediaDevices.getUserMedia({
+    stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' } },
       audio: false
     });
+  } catch (_) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: false
+      });
+    } catch (err) {
+      arreterCamera(videoEl);
+      onErreur?.(`Accès caméra refusé ou indisponible : ${err?.message || err}`);
+      return () => arreterCamera(videoEl);
+    }
+  }
+
+  streamActif = stream;
+
+  try {
     if (videoEl) {
       videoEl.style.display = 'block';
       videoEl.srcObject = streamActif;
@@ -143,7 +178,7 @@ export async function demarrerCamera(arg1, arg2) {
     }
   } catch (err) {
     arreterCamera(videoEl);
-    onErreur?.(`Accès caméra refusé ou indisponible : ${err?.message || err}`);
+    onErreur?.(`Lecture vidéo impossible : ${err?.message || err}`);
     return () => arreterCamera(videoEl);
   }
 
@@ -205,30 +240,32 @@ export async function verifierEtScannerBillet({
   supabase,
   payloadBrut,
   agentId,
+  numeroOrdre,
   evenementId
 }) {
+  const refOrdre = String(numeroOrdre ?? agentId ?? '').trim();
   const { numero, signature, isSecours } = parserPayload(payloadBrut);
   if (!numero) {
     return { ok: false, code: 'QR_VIDE', message: 'QR code illisible ou vide.' };
   }
 
-  // 1. Habilitation contrôleur (RPC en priorité, repli auth-scanner-local.js)
   let hab = {
     autorise: false,
     mode: 'aucun',
     raison: 'NON_HABILITE',
-    agentId: agentId || null,
+    agentId: refOrdre || null,
+    numeroOrdre: refOrdre || null,
     evenementId: estUuid(evenementId) ? String(evenementId).trim() : null,
     evenementLabel: evenementId || null
   };
 
-  const evUuid = estUuid(evenementId) ? String(evenementId).trim() : null;
+  const evUuid = estUuid(evenementId) ? String(evenementId).trim() : resoudreEvenementUuidLocal(evenementId);
 
-  if (supabase && evUuid && typeof verifierHabilitationControleur === 'function') {
+  if (supabase && evUuid && refOrdre && typeof verifierHabilitationControleur === 'function') {
     try {
       const resRpc = await verifierHabilitationControleur({
         supabase,
-        agentId,
+        agentId: refOrdre,
         evenementId: evUuid
       });
       if (resRpc?.autorise) {
@@ -246,14 +283,16 @@ export async function verifierEtScannerBillet({
   if (!hab.autorise) {
     const localSession = connecterScannerLocal({
       refEvenement: evenementId,
-      identifiantAgent: agentId
+      numeroOrdre: refOrdre,
+      identifiantAgent: refOrdre
     });
     if (localSession?.ok) {
       hab = {
         autorise: true,
         mode: localSession.mode || 'local',
         agentId: localSession.agentId,
-        evenementId: localSession.evenementId,
+        numeroOrdre: localSession.numeroOrdre || refOrdre,
+        evenementId: localSession.evenementId || evUuid,
         evenementLabel: localSession.evenementLabel
       };
     }
@@ -264,11 +303,11 @@ export async function verifierEtScannerBillet({
       ok: false,
       mode: 'refuse',
       code: hab.raison || 'NON_HABILITE',
-      message: 'Contrôle refusé : agent non habilité pour cet événement.'
+      message: 'Contrôle refusé : numéro d’ordre non habilité pour cet événement.'
     };
   }
 
-  const agentCanonique = hab.agentId || agentId || null;
+  const agentCanonique = hab.agentId || refOrdre || null;
   const evCanonique = hab.evenementId || evUuid || null;
   const evLabel = hab.evenementLabel || evenementId || null;
   const enLigne = Boolean(
@@ -278,7 +317,6 @@ export async function verifierEtScannerBillet({
     navigator.onLine
   );
 
-  // 2. Validation atomique côté serveur (uniquement si UUID valide + en ligne + non secours)
   if (enLigne && !isSecours && typeof supabase.rpc === 'function') {
     try {
       const { data, error } = await supabase.rpc('scanner_billet_atomique', {
@@ -294,7 +332,7 @@ export async function verifierEtScannerBillet({
         if (row?.ok) {
           await marquerBilletScanneLocal(numero, agentCanonique).catch(() => {});
         }
-        const comptage = await compterBilletsRestants(evCanonique).catch(() => null);
+        const restants = await compterRestantsSafe(evCanonique, evLabel);
         return {
           ...row,
           ok: Boolean(row?.ok),
@@ -302,13 +340,12 @@ export async function verifierEtScannerBillet({
           evenementId: evCanonique,
           evenementLabel: evLabel,
           numero,
-          restants: comptage?.restants
+          restants
         };
       }
     } catch (_) {}
   }
 
-  // 3. Repli hors-ligne strict via cache IndexedDB + file anti-doublon
   const cached = await obtenirBilletCache(numero, evCanonique || evLabel);
   if (!cached) {
     await empilerScanHorsLigne({
@@ -320,7 +357,7 @@ export async function verifierEtScannerBillet({
       mode: 'hors-ligne',
       resultat_local: 'INCONNU_LOCAL'
     });
-    const comptage = await compterBilletsRestants(evCanonique).catch(() => null);
+    const restants = await compterRestantsSafe(evCanonique, evLabel);
     return {
       ok: false,
       mode: hab.mode,
@@ -328,7 +365,7 @@ export async function verifierEtScannerBillet({
       evenementLabel: evLabel,
       code: 'HORS_LIGNE_INCONNU',
       numero,
-      restants: comptage?.restants,
+      restants,
       message: 'Billet absent du cache local. Enregistré pour vérification à la reconnexion.'
     };
   }
@@ -385,7 +422,7 @@ export async function verifierEtScannerBillet({
   }
 
   if (cached.statut === 'scanne' || cached.scanne) {
-    const comptage = await compterBilletsRestants(evCanonique).catch(() => null);
+    const restants = await compterRestantsSafe(evCanonique, evLabel);
     return {
       ok: false,
       mode: hab.mode,
@@ -393,7 +430,7 @@ export async function verifierEtScannerBillet({
       evenementLabel: evLabel,
       code: 'DEJA_SCANNE',
       numero: numeroCanonique,
-      restants: comptage?.restants,
+      restants,
       message: `Déjà scanné (${cached.scanne_a || cached.scanne_le || 'local'}).`
     };
   }
@@ -409,7 +446,7 @@ export async function verifierEtScannerBillet({
     resultat_local: 'VALIDE_LOCAL'
   });
 
-  const comptage = await compterBilletsRestants(evCanonique).catch(() => null);
+  const restants = await compterRestantsSafe(evCanonique, evLabel);
 
   return {
     ok: true,
@@ -418,7 +455,7 @@ export async function verifierEtScannerBillet({
     evenementLabel: evLabel,
     code: 'VALIDE_HORS_LIGNE',
     numero: numeroCanonique,
-    restants: comptage?.restants,
+    restants,
     message: `Entrée validée hors-ligne (${cached.nom_invite || 'Invité'}). Synchronisation en attente.`
   };
 }
