@@ -14,65 +14,14 @@ import {
   compterBilletsRestants
 } from './offline-db.js';
 import { verifierHabilitationControleur } from './agents-dg.js';
+import { connecterScannerLocal } from './auth-scanner-local.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const STORAGE_AGENTS_DG_LOCAL = 'kt_agents_dg_local_v1';
-const STORAGE_AFF_DG_LOCAL = 'kt_affectations_dg_local_v1';
 
 let streamActif = null;
 let rafId = null;
 let scanVerrou = false;
 let jsQRLib = null;
-
-function normTel(v) {
-  let n = String(v || '').replace(/\D/g, '');
-  if (n.startsWith('0')) n = '243' + n.slice(1);
-  if (n.length === 9) n = '243' + n;
-  return n;
-}
-
-function lireJsonLocal(key, fallback = []) {
-  try {
-    const raw = JSON.parse(localStorage.getItem(key) || '[]');
-    return Array.isArray(raw) ? raw : fallback;
-  } catch (_) {
-    return fallback;
-  }
-}
-
-function verifierHabilitationLocale(agentId, evenementId) {
-  const idClean = String(agentId || '').trim().toLowerCase();
-  const evClean = String(evenementId || '').trim().toLowerCase();
-  if (!idClean) return null;
-
-  const agents = lireJsonLocal(STORAGE_AGENTS_DG_LOCAL);
-  const affs = lireJsonLocal(STORAGE_AFF_DG_LOCAL);
-  const idTel = normTel(idClean);
-
-  const agent = agents.find((a) =>
-    String(a.id || '').trim().toLowerCase() === idClean ||
-    String(a.numero_ordre || '').trim().toLowerCase() === idClean ||
-    String(a.code_pin || '').trim().toLowerCase() === idClean ||
-    (idTel && normTel(a.telephone) === idTel)
-  );
-
-  if (!agent) return null;
-
-  const aff = !evClean
-    ? null
-    : affs.find((x) =>
-        String(x.evenement_id || '').trim().toLowerCase() === evClean ||
-        String(x.evenement_label || '').trim().toLowerCase() === evClean ||
-        String(x.evenement_nom || '').trim().toLowerCase() === evClean
-      );
-
-  return {
-    autorise: true,
-    mode: 'local',
-    agentId: agent.id || agent.numero_ordre || agentId,
-    evenementId: aff?.evenement_id || (UUID_RE.test(evenementId || '') ? evenementId : null)
-  };
-}
 
 async function chargerJsQR() {
   if (jsQRLib) return jsQRLib;
@@ -226,7 +175,7 @@ export async function verifierEtScannerBillet({
     return { ok: false, code: 'QR_VIDE', message: 'QR code illisible ou vide.' };
   }
 
-  // 1. Habilitation contrôleur (RPC en priorité, repli cache local si hors-ligne / libellé)
+  // 1. Habilitation contrôleur (RPC en priorité, repli auth-scanner-local.js)
   let hab = { autorise: false, raison: 'NON_HABILITE', agentId: agentId || null, evenementId: evenementId || null };
   const evUuid = UUID_RE.test(String(evenementId || '').trim()) ? String(evenementId).trim() : null;
 
@@ -242,9 +191,18 @@ export async function verifierEtScannerBillet({
   }
 
   if (!hab.autorise) {
-    const localHab = verifierHabilitationLocale(agentId, evenementId);
-    if (localHab?.autorise) {
-      hab = localHab;
+    const localSession = connecterScannerLocal({
+      refEvenement: evenementId,
+      identifiantAgent: agentId
+    });
+    if (localSession?.ok) {
+      hab = {
+        autorise: true,
+        mode: localSession.mode,
+        agentId: localSession.agentId,
+        evenementId: localSession.evenementId,
+        evenementLabel: localSession.evenementLabel
+      };
     }
   }
 
@@ -258,6 +216,7 @@ export async function verifierEtScannerBillet({
 
   const agentCanonique = hab.agentId || agentId || null;
   const evCanonique = hab.evenementId || evUuid || null;
+  const evLabel = hab.evenementLabel || evenementId || null;
   const enLigne = Boolean(supabase && evCanonique && typeof navigator !== 'undefined' && navigator.onLine);
 
   // 2. Validation atomique côté serveur (uniquement si UUID valide + en ligne + non secours)
@@ -288,11 +247,11 @@ export async function verifierEtScannerBillet({
   }
 
   // 3. Repli hors-ligne strict via cache IndexedDB + file anti-doublon
-  const cached = await obtenirBilletCache(numero, evCanonique || evenementId);
+  const cached = await obtenirBilletCache(numero, evCanonique || evLabel);
   if (!cached) {
     await empilerScanHorsLigne({
       evenement_id: evCanonique,
-      evenement_label: evenementId || null,
+      evenement_label: evLabel,
       numero,
       signature,
       agent_id: agentCanonique,
@@ -357,7 +316,7 @@ export async function verifierEtScannerBillet({
   await marquerBilletScanneLocal(numeroCanonique, agentCanonique);
   await empilerScanHorsLigne({
     evenement_id: evCanonique || cached.evenement_id || null,
-    evenement_label: evenementId || null,
+    evenement_label: evLabel,
     numero: numeroCanonique,
     signature: signature || sigAttendue,
     agent_id: agentCanonique,
