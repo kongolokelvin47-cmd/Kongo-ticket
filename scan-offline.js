@@ -15,10 +15,64 @@ import {
 } from './offline-db.js';
 import { verifierHabilitationControleur } from './agents-dg.js';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const STORAGE_AGENTS_DG_LOCAL = 'kt_agents_dg_local_v1';
+const STORAGE_AFF_DG_LOCAL = 'kt_affectations_dg_local_v1';
+
 let streamActif = null;
 let rafId = null;
 let scanVerrou = false;
 let jsQRLib = null;
+
+function normTel(v) {
+  let n = String(v || '').replace(/\D/g, '');
+  if (n.startsWith('0')) n = '243' + n.slice(1);
+  if (n.length === 9) n = '243' + n;
+  return n;
+}
+
+function lireJsonLocal(key, fallback = []) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(raw) ? raw : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function verifierHabilitationLocale(agentId, evenementId) {
+  const idClean = String(agentId || '').trim().toLowerCase();
+  const evClean = String(evenementId || '').trim().toLowerCase();
+  if (!idClean) return null;
+
+  const agents = lireJsonLocal(STORAGE_AGENTS_DG_LOCAL);
+  const affs = lireJsonLocal(STORAGE_AFF_DG_LOCAL);
+  const idTel = normTel(idClean);
+
+  const agent = agents.find((a) =>
+    String(a.id || '').trim().toLowerCase() === idClean ||
+    String(a.numero_ordre || '').trim().toLowerCase() === idClean ||
+    String(a.code_pin || '').trim().toLowerCase() === idClean ||
+    (idTel && normTel(a.telephone) === idTel)
+  );
+
+  if (!agent) return null;
+
+  const aff = !evClean
+    ? null
+    : affs.find((x) =>
+        String(x.evenement_id || '').trim().toLowerCase() === evClean ||
+        String(x.evenement_label || '').trim().toLowerCase() === evClean ||
+        String(x.evenement_nom || '').trim().toLowerCase() === evClean
+      );
+
+  return {
+    autorise: true,
+    mode: 'local',
+    agentId: agent.id || agent.numero_ordre || agentId,
+    evenementId: aff?.evenement_id || (UUID_RE.test(evenementId || '') ? evenementId : null)
+  };
+}
 
 async function chargerJsQR() {
   if (jsQRLib) return jsQRLib;
@@ -70,11 +124,6 @@ export function arreterCamera(videoEl) {
   scanVerrou = false;
 }
 
-/**
- * Compatible avec :
- * - demarrerCamera(videoEl, onPayloadDetecte)
- * - demarrerCamera({ videoEl, canvasEl, onPayloadDetecte, onErreur })
- */
 export async function demarrerCamera(arg1, arg2) {
   const isConfigObj = arg1 && typeof arg1 === 'object' && 'videoEl' in arg1;
   const videoEl = isConfigObj ? arg1.videoEl : arg1;
@@ -177,12 +226,28 @@ export async function verifierEtScannerBillet({
     return { ok: false, code: 'QR_VIDE', message: 'QR code illisible ou vide.' };
   }
 
-  // 1. Habilitation contrôleur obligatoire
-  const hab = await verifierHabilitationControleur({
-    supabase,
-    agentId,
-    evenementId
-  });
+  // 1. Habilitation contrôleur (RPC en priorité, repli cache local si hors-ligne / libellé)
+  let hab = { autorise: false, raison: 'NON_HABILITE', agentId: agentId || null, evenementId: evenementId || null };
+  const evUuid = UUID_RE.test(String(evenementId || '').trim()) ? String(evenementId).trim() : null;
+
+  if (supabase && evUuid && typeof verifierHabilitationControleur === 'function') {
+    try {
+      const resRpc = await verifierHabilitationControleur({
+        supabase,
+        agentId,
+        evenementId: evUuid
+      });
+      if (resRpc?.autorise) hab = { ...resRpc, evenementId: evUuid };
+    } catch (_) {}
+  }
+
+  if (!hab.autorise) {
+    const localHab = verifierHabilitationLocale(agentId, evenementId);
+    if (localHab?.autorise) {
+      hab = localHab;
+    }
+  }
+
   if (!hab.autorise) {
     return {
       ok: false,
@@ -192,13 +257,14 @@ export async function verifierEtScannerBillet({
   }
 
   const agentCanonique = hab.agentId || agentId || null;
-  const enLigne = Boolean(supabase && typeof navigator !== 'undefined' && navigator.onLine);
+  const evCanonique = hab.evenementId || evUuid || null;
+  const enLigne = Boolean(supabase && evCanonique && typeof navigator !== 'undefined' && navigator.onLine);
 
-  // 2. Validation atomique côté serveur (uniquement pour QR / numéro complet)
+  // 2. Validation atomique côté serveur (uniquement si UUID valide + en ligne + non secours)
   if (enLigne && !isSecours && typeof supabase.rpc === 'function') {
     try {
       const { data, error } = await supabase.rpc('scanner_billet_atomique', {
-        p_evenement_id: evenementId || null,
+        p_evenement_id: evCanonique,
         p_numero: numero,
         p_signature: signature,
         p_agent_id: agentCanonique,
@@ -210,7 +276,7 @@ export async function verifierEtScannerBillet({
         if (row?.ok) {
           await marquerBilletScanneLocal(numero, agentCanonique).catch(() => {});
         }
-        const comptage = await compterBilletsRestants(evenementId).catch(() => null);
+        const comptage = await compterBilletsRestants(evCanonique).catch(() => null);
         return {
           ...row,
           ok: Boolean(row?.ok),
@@ -222,17 +288,18 @@ export async function verifierEtScannerBillet({
   }
 
   // 3. Repli hors-ligne strict via cache IndexedDB + file anti-doublon
-  const cached = await obtenirBilletCache(numero, evenementId);
+  const cached = await obtenirBilletCache(numero, evCanonique || evenementId);
   if (!cached) {
     await empilerScanHorsLigne({
-      evenement_id: evenementId || null,
+      evenement_id: evCanonique,
+      evenement_label: evenementId || null,
       numero,
       signature,
       agent_id: agentCanonique,
       mode: 'hors-ligne',
       resultat_local: 'INCONNU_LOCAL'
     });
-    const comptage = await compterBilletsRestants(evenementId).catch(() => null);
+    const comptage = await compterBilletsRestants(evCanonique).catch(() => null);
     return {
       ok: false,
       code: 'HORS_LIGNE_INCONNU',
@@ -244,7 +311,7 @@ export async function verifierEtScannerBillet({
 
   const numeroCanonique = cached.numero || numero;
 
-  if (evenementId && cached.evenement_id && String(cached.evenement_id) !== String(evenementId)) {
+  if (evCanonique && cached.evenement_id && String(cached.evenement_id) !== String(evCanonique)) {
     return {
       ok: false,
       code: 'MAUVAIS_EVENEMENT',
@@ -277,7 +344,7 @@ export async function verifierEtScannerBillet({
   }
 
   if (cached.statut === 'scanne' || cached.scanne) {
-    const comptage = await compterBilletsRestants(evenementId).catch(() => null);
+    const comptage = await compterBilletsRestants(evCanonique).catch(() => null);
     return {
       ok: false,
       code: 'DEJA_SCANNE',
@@ -289,7 +356,8 @@ export async function verifierEtScannerBillet({
 
   await marquerBilletScanneLocal(numeroCanonique, agentCanonique);
   await empilerScanHorsLigne({
-    evenement_id: evenementId || cached.evenement_id || null,
+    evenement_id: evCanonique || cached.evenement_id || null,
+    evenement_label: evenementId || null,
     numero: numeroCanonique,
     signature: signature || sigAttendue,
     agent_id: agentCanonique,
@@ -297,7 +365,7 @@ export async function verifierEtScannerBillet({
     resultat_local: 'VALIDE_LOCAL'
   });
 
-  const comptage = await compterBilletsRestants(evenementId).catch(() => null);
+  const comptage = await compterBilletsRestants(evCanonique).catch(() => null);
 
   return {
     ok: true,
@@ -318,9 +386,13 @@ export async function synchroniserFileScans(supabase) {
 
   for (const item of enAttente) {
     const key = item.idempotency_key || item.scan_key;
+    if (!item.evenement_id || !UUID_RE.test(String(item.evenement_id))) {
+      await enregistrerEchecSync(key, 'UUID événement manquant pour RPC');
+      continue;
+    }
     try {
       const { data, error } = await supabase.rpc('scanner_billet_atomique', {
-        p_evenement_id: item.evenement_id || null,
+        p_evenement_id: item.evenement_id,
         p_numero: item.numero,
         p_signature: item.signature || '',
         p_agent_id: item.agent_id || null,
