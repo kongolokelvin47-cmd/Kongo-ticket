@@ -249,7 +249,7 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
             </div>
             <div class="row">
               <div><label for="dgAgentType">Catégorie d'agent</label><select id="dgAgentType"><option value="effectif">Agent de l'effectif</option><option value="occasion">Agent par occasion</option></select></div>
-              <div><label for="dgAgentEvenementOccasion">ID Événement (si par occasion)</label><input id="dgAgentEvenementOccasion" placeholder="Ex : uuid-evenement"></div>
+              <div><label for="dgAgentEvenementOccasion">ID / Nom Événement (si par occasion)</label><input id="dgAgentEvenementOccasion" placeholder="Ex : Mariage de kelvin et Jeanne"></div>
             </div>
             <button type="submit" class="btn btn-bleu">➕ Créer l'agent &amp; attribuer le numéro d'ordre</button>
           </form>
@@ -261,10 +261,10 @@ footer a { color: var(--bleu-royal); font-weight: 700; text-decoration: none; }
 
         <div class="card">
           <h2>🎯 Sélectionner un Contrôleur pour un Événement</h2>
-          <label for="dgSelectEventId">ID de l'événement désigné</label>
-          <input id="dgSelectEventId" placeholder="Ex : uuid-evenement">
+          <label for="dgSelectEventId">ID ou nom de l'événement désigné</label>
+          <input id="dgSelectEventId" placeholder="Ex : Mariage de kelvin et Jeanne">
           <div class="row">
-            <div><label for="dgSelectEventNom">Nom de l'événement</label><input id="dgSelectEventNom" placeholder="Ex : Concert Fally Ipupa"></div>
+            <div><label for="dgSelectEventNom">Nom de l'événement</label><input id="dgSelectEventNom" placeholder="Ex : Mariage de kelvin et Jeanne"></div>
             <div><label for="dgSelectEventDate">Date de l'événement</label><input type="date" id="dgSelectEventDate" value="2026-12-27"></div>
           </div>
           <label for="dgSelectAgentId">Choisir l'agent à désigner comme contrôleur</label>
@@ -359,7 +359,7 @@ function sauverNotifAgentLocal(list) { localStorage.setItem(STORAGE_NOTIF_AGENT_
 function genererNumeroOrdreFallback(nomComplet, typeAgent = 'effectif', existants = []) {
   const prefix = (String(nomComplet || 'AGT').replace(/[^a-zA-Z]/g, '').toUpperCase() || 'AGT').slice(0, 3).padEnd(3, 'X');
   const cat = typeAgent === 'occasion' ? 'O' : 'A';
-  const used = new Set(existants.map((a) => String(a.numero_ordre || '').trim()));
+  const used = new Set(existants.map((a) => String(a.numero_ordre || '').trim().toUpperCase()));
   let num = 1;
   while (used.has(`${prefix} ${cat} ${num}`) && num < 9999) num += 1;
   return `${prefix} ${cat} ${num}`;
@@ -408,19 +408,27 @@ let selectionnerControleurPourEvenement = async (sb, payload) => {
   const agents = listerAgentsDG();
   const ag = agents.find((x) => String(x.id) === String(payload.agentId));
   const evRaw = String(payload.evenementId || '').trim();
+  const evNom = String(payload.evenementNom || evRaw || 'Événement').trim();
   const aff = {
     id: `AFF-${Date.now()}`,
     evenement_id: isUuid(evRaw) ? evRaw : null,
-    evenement_label: evRaw || payload.evenementNom,
-    evenement_nom: payload.evenementNom,
+    evenement_label: evRaw || evNom,
+    evenement_nom: evNom,
     evenement_date: payload.evenementDate,
     agent_id: payload.agentId,
     agent_nom: ag?.nom_complet || payload.agentId,
-    numero_ordre: ag?.numero_ordre || '',
+    numero_ordre: ag?.numero_ordre || ag?.code_pin || '',
     est_controleur: true,
     created_at: new Date().toISOString()
   };
-  const next = [aff, ...lireAffLocal().filter((x) => (x.evenement_id && x.evenement_id === aff.evenement_id) || (x.evenement_label && x.evenement_label === aff.evenement_label) ? false : true)];
+  const next = [
+    aff,
+    ...lireAffLocal().filter((x) => {
+      const sameUuid = aff.evenement_id && x.evenement_id === aff.evenement_id;
+      const sameLabel = aff.evenement_label && String(x.evenement_label || x.evenement_nom || '').toLowerCase() === aff.evenement_label.toLowerCase();
+      return !(sameUuid || sameLabel);
+    })
+  ];
   sauverAffLocal(next);
   const notifs = lireNotifAgentLocal();
   notifs.unshift({
@@ -819,10 +827,23 @@ function renderAgentsDGSection() {
   mettreAJourApercuNumeroOrdre();
   const agents = listerAgentsDG();
   const sel = document.getElementById('dgSelectAgentId');
-  if (sel) sel.innerHTML = agents.length ? agents.map((a) => `<option value="${escapeHTML(a.id)}">${escapeHTML(a.nom_complet)} — ${escapeHTML(a.numero_ordre || a.code_pin || '')}</option>`).join('') : '<option value="">-- Créez d\'abord un agent --</option>';
-  document.getElementById('dgListeAgentsBox').innerHTML = agents.length
-    ? agents.map((a) => `<div class="event-card"><h3>${escapeHTML(a.nom_complet)} <span class="badge badge-ok">${escapeHTML(a.numero_ordre || a.code_pin || '')}</span></h3><p class="small">${escapeHTML(a.telephone || '')} • ${escapeHTML(a.type_agent || 'effectif')}${a.evenement_label ? ` • ${escapeHTML(a.evenement_label)}` : ''}</p></div>`).join('')
-    : '<p class="small">Aucun agent créé.</p>';
+  if (sel) {
+    sel.innerHTML = agents.length
+      ? agents.map((a) => `<option value="${escapeHTML(a.id)}">${escapeHTML(a.nom_complet)} — ${escapeHTML(a.numero_ordre || a.code_pin || '')}</option>`).join('')
+      : '<option value="">-- Créez d\'abord un agent --</option>';
+  }
+  const listeBox = document.getElementById('dgListeAgentsBox');
+  if (listeBox) {
+    listeBox.innerHTML = agents.length
+      ? agents.map((a) => {
+          const ordre = a.numero_ordre || a.code_pin || '';
+          return `<div class="event-card"><h3>${escapeHTML(a.nom_complet)} <span class="badge badge-ok">${escapeHTML(ordre)}</span></h3><p class="small">${escapeHTML(a.telephone || '')} • ${escapeHTML(a.type_agent || 'effectif')}${a.evenement_label ? ` • ${escapeHTML(a.evenement_label)}` : ''}</p>${ordre ? `<button type="button" class="btn btn-grey btn-inline" data-copy-ordre="${escapeHTML(ordre)}">📋 Copier N° d'ordre</button>` : ''}</div>`;
+        }).join('')
+      : '<p class="small">Aucun agent créé.</p>';
+    listeBox.querySelectorAll('[data-copy-ordre]').forEach((btn) => btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(btn.dataset.copyOrdre); setBanner('status-ok', `📋 N° d'ordre copié : ${btn.dataset.copyOrdre}`); } catch (_) {}
+    }));
+  }
 
   const affs = listerAffectationsControleurs();
   const affBox = document.getElementById('dgAffectationsBox');
@@ -902,18 +923,18 @@ document.getElementById('btnAssignerControleurDG')?.addEventListener('click', as
   const msgEl = document.getElementById('dgAssignMsg');
   const agentId = document.getElementById('dgSelectAgentId').value;
   const evId = document.getElementById('dgSelectEventId').value.trim();
-  const evNom = document.getElementById('dgSelectEventNom').value.trim() || 'Événement';
+  const evNom = document.getElementById('dgSelectEventNom').value.trim() || evId || 'Événement';
   if (!agentId) { msgEl.innerHTML = '<div class="status status-err">❌ Choisissez un agent.</div>'; return; }
   if (!evId && !evNom) { msgEl.innerHTML = '<div class="status status-err">❌ Renseignez l’ID ou le nom de l’événement.</div>'; return; }
   try {
     const aff = await selectionnerControleurPourEvenement(supabase, {
-      evenementId: evId || null,
+      evenementId: evId || evNom,
       evenementNom: evNom,
       evenementDate: document.getElementById('dgSelectEventDate').value || '',
       agentId,
       estControleur: true
     });
-    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} désigné contrôleur.</div>`;
+    msgEl.innerHTML = `<div class="status status-ok">✅ ${escapeHTML(aff.agent_nom)} (${escapeHTML(aff.numero_ordre || '')}) désigné contrôleur.</div>`;
     renderAgentsDGSection();
   } catch (err) {
     msgEl.innerHTML = `<div class="status status-err">❌ ${escapeHTML(err?.message || 'Affectation impossible.')}</div>`;
