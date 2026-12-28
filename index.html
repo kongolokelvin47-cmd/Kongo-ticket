@@ -642,6 +642,9 @@ import {
 } from './public-events-flow.js';
 import { connecterScannerLocal } from './auth-scanner-local.js';
 
+const BUILD_TAG = '20261228-2';
+const withBuild = (p) => `${p}?v=${encodeURIComponent(BUILD_TAG)}`;
+
 const STORAGE_ORG_KEY = 'kongoticket_organizer_account_v1';
 const STORAGE_NEXT_ACTION_KEY = 'kongoticket_after_org_auth_v1';
 const STORAGE_PREUVES_LOCAL = 'kt_preuves_local';
@@ -1499,7 +1502,7 @@ if (hashMatch) {
 
 const estContexteSecurise = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 if ('serviceWorker' in navigator && estContexteSecurise) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  window.addEventListener('load', () => { navigator.serviceWorker.register(withBuild('./sw.js')).catch(() => {}); });
 }
 
 (async () => {
@@ -1507,17 +1510,20 @@ if ('serviceWorker' in navigator && estContexteSecurise) {
     try {
       return await import(p);
     } catch (err) {
-      if (p.includes('scan-offline.js')) {
-        erreurImportScan = err?.message || String(err);
-      }
+      const msg = err?.message || String(err);
+      if (p.includes('scan-offline.js')) erreurImportScan = msg;
       return null;
     }
   };
   setChargementGlobal(true, 'Chargement...');
   const [sbMod, qrMod, scanMod, dbMod, payMod, visMod, agMod] = await Promise.all([
-    safeImport('./supabase.js'), safeImport('./qr-sign.js'), safeImport('./scan-offline.js'),
-    safeImport('./offline-db.js'), safeImport('./paiements.js'), safeImport('./billet-visuel.js'),
-    safeImport('./agents-dg.js')
+    safeImport(withBuild('./supabase.js')),
+    safeImport(withBuild('./qr-sign.js')),
+    safeImport(withBuild('./scan-offline.js')),
+    safeImport(withBuild('./offline-db.js')),
+    safeImport(withBuild('./paiements.js')),
+    safeImport(withBuild('./billet-visuel.js')),
+    safeImport(withBuild('./agents-dg.js'))
   ]);
   if (sbMod) supabase = sbMod.supabase ?? supabase;
   if (qrMod) { contenuQR = qrMod.contenuQR ?? contenuQR; signerQR = qrMod.signerQR ?? signerQR; genererQrDataUrl = qrMod.genererQrDataUrl ?? genererQrDataUrl; rendreQrElement = qrMod.rendreQrElement ?? rendreQrElement; }
