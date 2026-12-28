@@ -666,7 +666,7 @@ let stopCameraFn = null, html5QrInstance = null, valide = 0, fraude = 0, rest = 
 let publicEventsCache = [], activeAgendaFilter = '', searchDebounceTimer = null;
 let controleurConnecte = null, eventRefActive = '', depotCaptureDataUrl = '';
 let solPhotoFile = null, solPhotoCompressed = '', dernierBilletPublic = null;
-let deferredInstallPrompt = null, toastTimer = null;
+let deferredInstallPrompt = null, toastTimer = null, erreurImportScan = '';
 const scanHistory = [];
 
 const escapeHTML = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -1231,7 +1231,9 @@ async function traiterValeurScan(rawValue) {
 
   const eventRef = eventRefActive || document.getElementById('scanEventId').value.trim();
   if (typeof verifierEtScannerBillet !== 'function') {
-    const msg = 'Module de scan indisponible.';
+    const msg = erreurImportScan
+      ? `Module de scan indisponible (${erreurImportScan}).`
+      : 'Module de scan indisponible (vérifiez scan-offline.js / qr-sign.js).';
     if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(msg)}</div>`;
     notifierScan(`⛔ ${msg}`, 'err');
     return;
@@ -1501,7 +1503,16 @@ if ('serviceWorker' in navigator && estContexteSecurise) {
 }
 
 (async () => {
-  const safeImport = async (p) => { try { return await import(p); } catch (_) { return null; } };
+  const safeImport = async (p) => {
+    try {
+      return await import(p);
+    } catch (err) {
+      if (p.includes('scan-offline.js')) {
+        erreurImportScan = err?.message || String(err);
+      }
+      return null;
+    }
+  };
   setChargementGlobal(true, 'Chargement...');
   const [sbMod, qrMod, scanMod, dbMod, payMod, visMod, agMod] = await Promise.all([
     safeImport('./supabase.js'), safeImport('./qr-sign.js'), safeImport('./scan-offline.js'),
