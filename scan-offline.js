@@ -204,7 +204,7 @@ export async function demarrerCamera(arg1, arg2) {
         ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
         const img = ctx.getImageData(0, 0, canvasEl.width, canvasEl.height);
         const res = jsQRLib(img.data, img.width, img.height, {
-          inversionAttempts: 'dontInvert'
+          inversionAttempts: 'attemptBoth'
         });
         if (res?.data) valeurQR = res.data;
       }
@@ -216,7 +216,7 @@ export async function demarrerCamera(arg1, arg2) {
         } finally {
           setTimeout(() => {
             scanVerrou = false;
-          }, 1400);
+          }, 1500);
         }
       }
     }
@@ -231,7 +231,8 @@ export async function demarrerCamera(arg1, arg2) {
 function parserPayload(payloadBrut) {
   const clean = String(payloadBrut || '').trim();
   if (!clean) return { numero: '', signature: '', isSecours: false };
-  if (/^\d{4}$/.test(clean)) return { numero: clean, signature: '', isSecours: true };
+  const secoursMatch = clean.match(/^(?:S[\s-:]*)?(\d{4})$/i);
+  if (secoursMatch) return { numero: secoursMatch[1], signature: '', isSecours: true };
   const parsed = parserContenuQR(clean);
   return { numero: parsed.numero, signature: parsed.signature, isSecours: false };
 }
@@ -366,7 +367,9 @@ export async function verifierEtScannerBillet({
       code: 'HORS_LIGNE_INCONNU',
       numero,
       restants,
-      message: 'Billet absent du cache local. Enregistré pour vérification à la reconnexion.'
+      message: isSecours
+        ? `Code secours ${numero} absent du cache local. Enregistré pour vérification à la reconnexion.`
+        : 'Billet absent du cache local. Enregistré pour vérification à la reconnexion.'
     };
   }
 
