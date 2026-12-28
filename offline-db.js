@@ -184,7 +184,7 @@ export async function empilerScanHorsLigne(entry) {
   const evenementId = entry.evenement_id ? String(entry.evenement_id).trim() : null;
   const agentId = entry.agent_id || null;
   const idempotencyKey =
-    entry.idempotency_key || `${evenementId || 'global'}::${numero}`;
+    entry.idempotency_key || entry.scan_key || `${evenementId || 'global'}::${numero}`;
 
   const record = {
     idempotency_key: idempotencyKey,
@@ -192,9 +192,9 @@ export async function empilerScanHorsLigne(entry) {
     numero,
     signature,
     agent_id: agentId,
-    mode: entry.mode || 'hors-ligne',
+    mode: entry.mode || entry.mode_saisie || 'hors-ligne',
     resultat_local: entry.resultat_local || 'VALIDE_LOCAL',
-    created_at: entry.created_at || new Date().toISOString(),
+    created_at: entry.created_at || entry.scanne_le || new Date().toISOString(),
     synced: false,
     attempts: 0,
     last_error: null
@@ -278,4 +278,51 @@ export async function getMeta(key) {
     req.onsuccess = () => resolve(req.result ? req.result.value : null);
     req.onerror = () => reject(req.error);
   });
+}
+
+// --- Alias de compatibilité avec scan-offline.js ---
+export async function trouverBilletCache(evenementId, numero) {
+  const num = String(numero || '').trim().toUpperCase();
+  if (/^\d{4}$/.test(num)) {
+    const db = await ouvrirDB();
+    const rows = await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_BILLETS, 'readonly');
+      const req = tx.objectStore(STORE_BILLETS).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+    const matches = rows.filter((b) => {
+      const sameEvent = memeEvenementRef(evenementId, b.evenement_id);
+      const sec = String(b.code_secours || extraireCodeSecours(b.numero));
+      return sameEvent && sec === num;
+    });
+    if (matches.length > 1) return { ambiguous: true, billet: null };
+    return { ambiguous: false, billet: matches[0] || null };
+  }
+  const billet = await obtenirBilletCache(num, evenementId);
+  return { ambiguous: false, billet };
+}
+
+export const marquerBilletScanneCache = marquerBilletScanneLocal;
+
+export async function ajouterScanEnAttente(entry = {}) {
+  const numero = String(entry.numero || '').trim().toUpperCase();
+  const evenementId = entry.evenement_id ? String(entry.evenement_id).trim() : null;
+  const key = entry.scan_key || entry.idempotency_key || `${evenementId || 'global'}::${numero}`;
+
+  const existing = await new Promise((resolve, reject) => {
+    ouvrirDB().then((db) => {
+      const tx = db.transaction(STORE_QUEUE, 'readonly');
+      const req = tx.objectStore(STORE_QUEUE).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    }).catch(reject);
+  });
+
+  if (existing) {
+    return { duplicate: true, record: existing };
+  }
+
+  const record = await empilerScanHorsLigne({ ...entry, idempotency_key: key });
+  return { duplicate: false, record };
 }
