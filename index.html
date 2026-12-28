@@ -155,8 +155,58 @@ textarea { min-height: 110px; resize: vertical; }
 .status-err { background: #FEE2E2; color: #991B1B; }
 .status-warn { background: #FEF3C7; color: #92400E; }
 
-video { width: 100%; border-radius: 14px; background: #0F172A; display: none; margin-top: 8px; }
-#qrReaderFallback { width: 100%; border-radius: 14px; overflow: hidden; margin-top: 8px; display: none; }
+.scanner-stage { position: relative; border-radius: 14px; overflow: hidden; background: #0F172A; margin-top: 8px; }
+.scanner-laser {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #22C55E, #FACC15, transparent);
+  box-shadow: 0 0 12px #22C55E;
+  animation: scanLaser 1.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 6;
+}
+@keyframes scanLaser {
+  0% { top: 12%; opacity: 0.4; }
+  50% { top: 84%; opacity: 1; }
+  100% { top: 12%; opacity: 0.4; }
+}
+.scan-flash-ok { animation: flashVert 0.55s ease; }
+.scan-flash-err { animation: flashRouge 0.55s ease; }
+@keyframes flashVert {
+  0%, 100% { box-shadow: none; }
+  50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.75); }
+}
+@keyframes flashRouge {
+  0%, 100% { box-shadow: none; }
+  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.75); }
+}
+.scan-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(20px);
+  z-index: 999;
+  min-width: min(92vw, 420px);
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 14px;
+  color: #FFFFFF;
+  box-shadow: 0 14px 30px rgba(2, 6, 23, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  text-align: center;
+}
+.scan-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.scan-toast.ok { background: #15803D; }
+.scan-toast.err { background: #B91C1C; }
+.scan-toast.warn { background: #B45309; }
+
+video { width: 100%; border-radius: 14px; background: #0F172A; display: none; margin-top: 0; }
+#qrReaderFallback { width: 100%; border-radius: 14px; overflow: hidden; margin-top: 0; display: none; }
 hr { margin: 16px 0; border: 0; border-top: 1px solid var(--bordure); }
 .guest-photo { width: 68px; height: 68px; border-radius: 999px; object-fit: cover; border: 3px solid var(--blanc); background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: var(--bleu-royal); overflow: hidden; flex-shrink: 0; }
 .code-secours { background: var(--bleu-royal); color: var(--blanc); display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 18px; font-weight: 900; letter-spacing: 4px; margin-top: 6px; }
@@ -528,9 +578,12 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
         </div>
         <div id="step3" class="hidden">
           <h3>Étape 3 : Scanner</h3>
-          <video id="cameraVideo" playsinline muted></video>
-          <canvas id="scanCanvas" class="hidden"></canvas>
-          <div id="qrReaderFallback"></div>
+          <div class="scanner-stage">
+            <div class="scanner-laser hidden" id="scanLaser"></div>
+            <video id="cameraVideo" playsinline muted></video>
+            <canvas id="scanCanvas" class="hidden"></canvas>
+            <div id="qrReaderFallback"></div>
+          </div>
           <button type="button" class="btn btn-bleu" id="btnStartCamera">📷 Activer la caméra</button>
           <button type="button" class="btn btn-light" id="btnStopCamera">⏹️ Arrêter caméra</button>
           <label>Saisie manuelle / Code secours (4 chiffres)</label>
@@ -563,6 +616,8 @@ footer { background: #031238; color: #CBD5E1; text-align: center; font-size: 13p
     </div>
   </div>
 </main>
+
+<div id="scanToast" class="scan-toast" role="alert" aria-live="assertive"></div>
 
 <section class="trust-strip">
   <div class="trust-inner">
@@ -611,7 +666,7 @@ let stopCameraFn = null, html5QrInstance = null, valide = 0, fraude = 0, rest = 
 let publicEventsCache = [], activeAgendaFilter = '', searchDebounceTimer = null;
 let controleurConnecte = null, eventRefActive = '', depotCaptureDataUrl = '';
 let solPhotoFile = null, solPhotoCompressed = '', dernierBilletPublic = null;
-let deferredInstallPrompt = null;
+let deferredInstallPrompt = null, toastTimer = null;
 const scanHistory = [];
 
 const escapeHTML = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -620,6 +675,29 @@ const setChargementGlobal = (actif, texte = 'Chargement...') => {
   if (!el) return;
   el.textContent = texte; el.className = 'status status-warn'; el.classList.toggle('hidden', !actif);
 };
+
+function setLaserActif(actif) {
+  document.getElementById('scanLaser')?.classList.toggle('hidden', !actif);
+}
+
+function notifierScan(message, type = 'warn') {
+  const toast = document.getElementById('scanToast');
+  const stage = document.querySelector('.scanner-stage');
+  if (toast) {
+    toast.textContent = message;
+    toast.className = `scan-toast ${type} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+  if (stage) {
+    stage.classList.remove('scan-flash-ok', 'scan-flash-err');
+    void stage.offsetWidth;
+    stage.classList.add(type === 'ok' ? 'scan-flash-ok' : 'scan-flash-err');
+  }
+  if (navigator.vibrate) {
+    try { navigator.vibrate(type === 'ok' ? [80] : [140, 60, 140]); } catch (_) {}
+  }
+}
 
 function lireCompteOrganisateur() {
   try { return JSON.parse(localStorage.getItem(STORAGE_ORG_KEY) || 'null'); } catch (_) { return null; }
@@ -864,6 +942,7 @@ function estNonPasse(dateStr) {
 }
 
 async function stopCamera() {
+  setLaserActif(false);
   if (stopCameraFn) { try { stopCameraFn(); } catch (_) {} stopCameraFn = null; }
   if (typeof arreterCamera === 'function') { try { arreterCamera(document.getElementById('cameraVideo')); } catch (_) {} }
   const video = document.getElementById('cameraVideo');
@@ -885,11 +964,15 @@ async function demarrerFallbackHtml5Qr() {
   const fallbackEl = document.getElementById('qrReaderFallback');
   const resultEl = document.getElementById('scanResult');
   if (!fallbackEl || typeof window.Html5Qrcode !== 'function') {
-    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">Caméra indisponible : vérifiez l'autorisation du navigateur.</div>`;
+    setLaserActif(false);
+    const msg = "Caméra indisponible : vérifiez l'autorisation du navigateur.";
+    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(msg)}</div>`;
+    notifierScan(`⛔ ${msg}`, 'err');
     return;
   }
   await stopCamera();
   fallbackEl.style.display = 'block';
+  setLaserActif(true);
   try {
     html5QrInstance = new window.Html5Qrcode('qrReaderFallback');
     await html5QrInstance.start(
@@ -898,9 +981,12 @@ async function demarrerFallbackHtml5Qr() {
       (decodedText) => traiterValeurScan(decodedText),
       () => {}
     );
+    if (resultEl) resultEl.innerHTML = '';
   } catch (err) {
-    fallbackEl.style.display = 'none';
-    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">Erreur caméra : ${escapeHTML(err?.message || err)}</div>`;
+    await stopCamera();
+    const msg = `Erreur caméra : ${err?.message || err}`;
+    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(msg)}</div>`;
+    notifierScan(`⛔ ${msg}`, 'err');
   }
 }
 
@@ -1128,33 +1214,55 @@ function pushScanHistory(label, ok) {
 }
 
 async function traiterValeurScan(rawValue) {
-  if (!controleurConnecte?.autorise) return;
-  const eventRef = eventRefActive || document.getElementById('scanEventId').value.trim();
+  const resultEl = document.getElementById('scanResult');
   const v = String(rawValue || '').trim();
-  if (!v) return;
-  if (typeof verifierEtScannerBillet === 'function') {
-    const res = await verifierEtScannerBillet({
-      supabase,
-      payloadBrut: v,
-      agentId: controleurConnecte.agentId,
-      numeroOrdre: controleurConnecte.codeOrdre,
-      evenementId: eventRef
-    });
-    if (res.ok) {
-      valide++;
-      rest = typeof res.restants === 'number' ? Math.max(0, res.restants) : Math.max(0, rest - 1);
-      document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-valide">${escapeHTML(res.message || 'Billet valide')}</div>`;
-      pushScanHistory(res.numero || v, true);
-    } else {
-      fraude++;
-      if (typeof res.restants === 'number') rest = Math.max(0, res.restants);
-      document.getElementById('scanResult').innerHTML = `<div class="scan-result scan-faux">${escapeHTML(res.message || 'Billet refusé')}</div>`;
-      pushScanHistory(res.numero || v, false);
-    }
-    document.getElementById('cValide').textContent = valide;
-    document.getElementById('cFraude').textContent = fraude;
-    document.getElementById('cRest').textContent = rest;
+  if (!v) {
+    const msg = 'Saisissez un code QR ou un code secours.';
+    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(msg)}</div>`;
+    notifierScan(`⚠️ ${msg}`, 'warn');
+    return;
   }
+  if (!controleurConnecte?.autorise) {
+    const msg = "Connectez-vous d'abord à l'Étape 1.";
+    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(msg)}</div>`;
+    notifierScan(`⛔ ${msg}`, 'err');
+    return;
+  }
+
+  const eventRef = eventRefActive || document.getElementById('scanEventId').value.trim();
+  if (typeof verifierEtScannerBillet !== 'function') {
+    const msg = 'Module de scan indisponible.';
+    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(msg)}</div>`;
+    notifierScan(`⛔ ${msg}`, 'err');
+    return;
+  }
+
+  const res = await verifierEtScannerBillet({
+    supabase,
+    payloadBrut: v,
+    agentId: controleurConnecte.agentId,
+    numeroOrdre: controleurConnecte.codeOrdre,
+    evenementId: eventRef
+  });
+
+  if (res.ok) {
+    valide++;
+    rest = typeof res.restants === 'number' ? Math.max(0, res.restants) : Math.max(0, rest - 1);
+    const msg = res.message || 'Billet valide';
+    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-valide">${escapeHTML(msg)}</div>`;
+    notifierScan(`✅ ${msg}`, 'ok');
+    pushScanHistory(res.numero || v, true);
+  } else {
+    fraude++;
+    if (typeof res.restants === 'number') rest = Math.max(0, res.restants);
+    const msg = res.message || 'Billet refusé';
+    if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(msg)}</div>`;
+    notifierScan(`⛔ ${msg}`, 'err');
+    pushScanHistory(res.numero || v, false);
+  }
+  document.getElementById('cValide').textContent = valide;
+  document.getElementById('cFraude').textContent = fraude;
+  document.getElementById('cRest').textContent = rest;
 }
 
 function bindEvents() {
@@ -1334,18 +1442,33 @@ function bindEvents() {
         await demarrerFallbackHtml5Qr();
         return;
       }
+      setLaserActif(true);
       if (resultEl) resultEl.innerHTML = '';
       return;
     }
 
     await demarrerFallbackHtml5Qr();
   });
-  document.getElementById('btnStopCamera')?.addEventListener('click', stopCamera);
-  document.getElementById('btnManualScan')?.addEventListener('click', () => traiterValeurScan(document.getElementById('manualCode').value));
+  document.getElementById('btnStopCamera')?.addEventListener('click', async () => {
+    await stopCamera();
+    notifierScan('⏹️ Caméra arrêtée.', 'warn');
+  });
+  document.getElementById('btnManualScan')?.addEventListener('click', async () => {
+    const resultEl = document.getElementById('scanResult');
+    try {
+      await traiterValeurScan(document.getElementById('manualCode').value);
+    } catch (err) {
+      const msg = `Erreur vérification : ${err?.message || err}`;
+      if (resultEl) resultEl.innerHTML = `<div class="scan-result scan-faux">${escapeHTML(msg)}</div>`;
+      notifierScan(`⛔ ${msg}`, 'err');
+    }
+  });
   document.getElementById('btnSyncEvening')?.addEventListener('click', async () => {
     if (typeof synchroniserFileScans === 'function') {
       const res = await synchroniserFileScans(supabase);
-      document.getElementById('syncMsg').textContent = `Synchronisés : ${res.synchronises} • Restants : ${res.restants}`;
+      const msg = `Synchronisés : ${res.synchronises} • Restants : ${res.restants}`;
+      document.getElementById('syncMsg').textContent = msg;
+      notifierScan(`☁️ ${msg}`, 'ok');
     }
   });
 }
