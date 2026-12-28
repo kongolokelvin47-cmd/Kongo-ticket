@@ -18,15 +18,47 @@ import {
   estSignatureValideFormat
 } from './qr-sign.js';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const AFF_KEY = 'kt_affectations_dg_local_v1';
+
 let html5QrInstance = null;
 let activeStream = null;
+let scanVerrou = false;
+
+function estUuid(v) {
+  return UUID_RE.test(String(v || '').trim());
+}
+
+export function resoudreEvenementUuidLocal(refOrItem) {
+  const item = typeof refOrItem === 'object' && refOrItem !== null
+    ? refOrItem
+    : { evenement_id: refOrItem, evenement_label: refOrItem };
+
+  if (estUuid(item?.evenement_id)) return String(item.evenement_id).trim();
+
+  const ref = String(item?.evenement_label || item?.evenement_id || '').trim().toLowerCase();
+  if (!ref || typeof localStorage === 'undefined') return null;
+
+  try {
+    const raw = JSON.parse(localStorage.getItem(AFF_KEY) || '[]');
+    if (!Array.isArray(raw)) return null;
+    const match = raw.find((x) =>
+      String(x?.evenement_label || '').trim().toLowerCase() === ref ||
+      String(x?.evenement_nom || '').trim().toLowerCase() === ref
+    );
+    return estUuid(match?.evenement_id) ? String(match.evenement_id).trim() : null;
+  } catch (_) {
+    return null;
+  }
+}
 
 function parserPayloadScan(rawValue) {
   const clean = String(rawValue || '').trim();
   if (!clean) return { numero: '', signature: '', mode: 'vide' };
 
-  if (/^\d{4}$/.test(clean)) {
-    return { numero: clean, signature: '', mode: 'secours' };
+  const secoursMatch = clean.match(/^(?:S[\s-:]*)?(\d{4})$/i);
+  if (secoursMatch) {
+    return { numero: secoursMatch[1], signature: '', mode: 'secours' };
   }
 
   const parsed = parserContenuQR(clean);
@@ -39,13 +71,14 @@ function parserPayloadScan(rawValue) {
 
 export async function verifierEtScannerBillet({ supabase, payloadBrut, agentId, evenementId }) {
   const parsed = parserPayloadScan(payloadBrut);
-  const evId = String(evenementId || '').trim();
+  const evId = estUuid(evenementId)
+    ? String(evenementId).trim()
+    : (resoudreEvenementUuidLocal(evenementId) || String(evenementId || '').trim());
 
   if (!parsed.numero) {
     return { ok: false, message: 'Code QR ou code secours vide.' };
   }
 
-  // 1) Vérification cache IndexedDB (anti-doublon immédiat)
   const lookup = await trouverBilletCache(evId, parsed.numero).catch(() => ({ ambiguous: false, billet: null }));
   if (lookup.ambiguous) {
     return {
@@ -69,7 +102,6 @@ export async function verifierEtScannerBillet({ supabase, payloadBrut, agentId, 
     };
   }
 
-  // 2) Contrôle de format + cohérence signature si un QR signé est présenté
   if (parsed.mode === 'qr_signe') {
     if (!estSignatureValideFormat(parsed.signature)) {
       return {
@@ -91,8 +123,7 @@ export async function verifierEtScannerBillet({ supabase, payloadBrut, agentId, 
 
   const scanneLe = new Date().toISOString();
 
-  // 3) Tentative en ligne atomique si disponible
-  const enLigne = Boolean(supabase && (typeof navigator === 'undefined' || navigator.onLine));
+  const enLigne = Boolean(supabase && estUuid(evId) && (typeof navigator === 'undefined' || navigator.onLine));
   if (enLigne && parsed.mode !== 'secours' && typeof supabase.rpc === 'function') {
     try {
       const { data, error } = await supabase.rpc('scanner_billet_atomique', {
@@ -123,12 +154,9 @@ export async function verifierEtScannerBillet({ supabase, payloadBrut, agentId, 
           message: `Entrée validée (serveur) : ${numeroCanonique}`
         };
       }
-    } catch (_) {
-      // Repli sur file hors-ligne
-    }
+    } catch (_) {}
   }
 
-  // 4) Enregistrement hors-ligne anti-doublon
   const queueRes = await ajouterScanEnAttente({
     evenement_id: evId,
     numero: numeroCanonique,
@@ -173,10 +201,13 @@ export async function synchroniserFileScans(supabase) {
   let synchronises = 0;
 
   for (const item of pending) {
+    const evUuid = resoudreEvenementUuidLocal(item) || item.evenement_id;
+    if (!estUuid(evUuid)) continue;
+
     try {
       if (typeof supabase.rpc === 'function') {
         const { error } = await supabase.rpc('scanner_billet_atomique', {
-          p_evenement_id: item.evenement_id,
+          p_evenement_id: evUuid,
           p_numero: item.numero,
           p_agent_id: item.agent_id
         });
@@ -195,7 +226,7 @@ export async function synchroniserFileScans(supabase) {
           scanne_par: item.agent_id,
           scanne_le: item.scanne_le
         })
-        .eq('evenement_id', item.evenement_id)
+        .eq('evenement_id', evUuid)
         .eq('numero', item.numero)
         .eq('scanne', false);
 
@@ -203,16 +234,29 @@ export async function synchroniserFileScans(supabase) {
         await marquerScanSynchronise(item.scan_key);
         synchronises++;
       }
-    } catch (_) {
-      // On garde l'élément en attente pour le prochain essai
-    }
+    } catch (_) {}
   }
 
   const restantsList = await listerScansEnAttente().catch(() => []);
   return { synchronises, restants: restantsList.length };
 }
 
-export async function demarrerCamera(videoEl, onDecoded) {
+export async function demarrerCamera(arg1, arg2) {
+  const isConfigObj = arg1 && typeof arg1 === 'object' && 'videoEl' in arg1;
+  const videoEl = isConfigObj ? arg1.videoEl : arg1;
+  const onDecoded = isConfigObj ? arg1.onPayloadDetecte : arg2;
+  const onErreur = isConfigObj ? arg1.onErreur : null;
+
+  const handleDecoded = async (decodedText) => {
+    if (scanVerrou) return;
+    scanVerrou = true;
+    try {
+      await onDecoded?.(decodedText);
+    } finally {
+      setTimeout(() => { scanVerrou = false; }, 1400);
+    }
+  };
+
   if (typeof window !== 'undefined' && window.Html5Qrcode) {
     const fallbackEl = document.getElementById('qrReaderFallback');
     if (fallbackEl) {
@@ -222,23 +266,28 @@ export async function demarrerCamera(videoEl, onDecoded) {
         await html5QrInstance.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 240, height: 240 } },
-          (decodedText) => onDecoded?.(decodedText),
+          handleDecoded,
           () => {}
         );
         return () => arreterCamera(videoEl);
-      } catch (_) {
-        // Repli flux vidéo natif
-      }
+      } catch (_) {}
     }
   }
 
   if (navigator.mediaDevices?.getUserMedia && videoEl) {
-    activeStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'environment' },
-      audio: false
-    });
-    videoEl.srcObject = activeStream;
-    await videoEl.play().catch(() => {});
+    try {
+      activeStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: false
+      });
+      videoEl.style.display = 'block';
+      videoEl.srcObject = activeStream;
+      await videoEl.play().catch(() => {});
+    } catch (err) {
+      onErreur?.(`Accès caméra refusé ou indisponible : ${err?.message || err}`);
+    }
+  } else {
+    onErreur?.('Caméra non supportée sur cet appareil.');
   }
 
   return () => arreterCamera(videoEl);
@@ -263,4 +312,5 @@ export async function arreterCamera(videoEl) {
     videoEl.srcObject = null;
     videoEl.style.display = 'none';
   }
+  scanVerrou = false;
 }
