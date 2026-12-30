@@ -7,10 +7,12 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 const AGENTS_KEY = 'kt_agents_dg_local_v1';
 const AFF_KEY = 'kt_affectations_dg_local_v1';
 
-const STATUTS_INACTIFS = new Set(['inactif', 'inactive', 'suspendu', 'revoque', 'annule', 'refuse']);
+const STATUTS_INACTIFS = Object.freeze(
+  new Set(['inactif', 'inactive', 'suspendu', 'revoque', 'annule', 'refuse'])
+);
 
 const normTexte = (v) =>
-  String(v || '')
+  String(v ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/\s+/g, ' ')
@@ -19,7 +21,7 @@ const normTexte = (v) =>
 
 const normOrdre = (v) => normTexte(v).toUpperCase();
 
-const lireListe = (key) => {
+function lireListe(key) {
   if (typeof localStorage === 'undefined') return [];
   try {
     const raw = JSON.parse(localStorage.getItem(key) || '[]');
@@ -27,7 +29,7 @@ const lireListe = (key) => {
   } catch (_) {
     return [];
   }
-};
+}
 
 function estAffectationActive(aff) {
   if (!aff || typeof aff !== 'object') return false;
@@ -37,12 +39,16 @@ function estAffectationActive(aff) {
 }
 
 function correspondEvenement(item, ref, refNorm, isUuidRef) {
-  const evId = String(item?.evenement_id || '').trim();
+  if (!item || typeof item !== 'object') return false;
+  const evId = String(item.evenement_id || '').trim();
   if (isUuidRef && evId && evId === ref) return true;
 
-  const labelNorm = normTexte(item?.evenement_label);
-  const nomNorm = normTexte(item?.evenement_nom);
-  return Boolean(refNorm && ((labelNorm && labelNorm === refNorm) || (nomNorm && nomNorm === refNorm)));
+  const labelNorm = normTexte(item.evenement_label);
+  const nomNorm = normTexte(item.evenement_nom);
+  return Boolean(
+    refNorm &&
+      ((labelNorm && labelNorm === refNorm) || (nomNorm && nomNorm === refNorm))
+  );
 }
 
 export function connecterScannerLocal({ refEvenement, numeroOrdre, identifiantAgent } = {}) {
@@ -50,7 +56,11 @@ export function connecterScannerLocal({ refEvenement, numeroOrdre, identifiantAg
   const ordre = normOrdre(numeroOrdre ?? identifiantAgent);
 
   if (!ref || !ordre) {
-    return { ok: false, raison: 'CHAMPS_MANQUANTS', message: "ID de l'événement et numéro d'ordre requis." };
+    return {
+      ok: false,
+      raison: 'CHAMPS_MANQUANTS',
+      message: "ID de l'événement et numéro d'ordre requis."
+    };
   }
 
   const agents = lireListe(AGENTS_KEY);
@@ -59,21 +69,28 @@ export function connecterScannerLocal({ refEvenement, numeroOrdre, identifiantAg
   const isUuidRef = UUID_RE.test(ref);
 
   const agent = agents.find((a) => {
-    if (a?.actif === false) return false;
-    const ordreAgent = normOrdre(a?.numero_ordre || a?.code_ordre || a?.code_pin || a?.pin_code);
+    if (!a || a.actif === false) return false;
+    const ordreAgent = normOrdre(
+      a.numero_ordre || a.code_ordre || a.code_pin || a.pin_code
+    );
     return ordreAgent && ordreAgent === ordre;
   });
 
   if (!agent) {
-    return { ok: false, raison: 'AGENT_INTROUVABLE', message: "Numéro d'ordre introuvable dans le cache local." };
+    return {
+      ok: false,
+      raison: 'AGENT_INTROUVABLE',
+      message: "Numéro d'ordre introuvable dans le cache local."
+    };
   }
 
   const agentId = String(agent.id || '').trim();
   const aff = affs.find((x) => {
     if (!estAffectationActive(x)) return false;
-    const affAgentId = String(x?.agent_id || '').trim();
-    const affOrdre = normOrdre(x?.numero_ordre || x?.code_ordre || x?.pin_code);
-    const memeAgent = (agentId && affAgentId === agentId) || (affOrdre && affOrdre === ordre);
+    const affAgentId = String(x.agent_id || '').trim();
+    const affOrdre = normOrdre(x.numero_ordre || x.code_ordre || x.pin_code);
+    const memeAgent =
+      (agentId && affAgentId === agentId) || (affOrdre && affOrdre === ordre);
     return memeAgent && correspondEvenement(x, ref, refNorm, isUuidRef);
   });
 
@@ -88,7 +105,8 @@ export function connecterScannerLocal({ refEvenement, numeroOrdre, identifiantAg
   }
 
   const evenementId =
-    String(aff?.evenement_id || agent?.evenement_id || '').trim() || (isUuidRef ? ref : null);
+    String(aff?.evenement_id || agent?.evenement_id || '').trim() ||
+    (isUuidRef ? ref : null);
 
   return {
     ok: true,
@@ -98,6 +116,7 @@ export function connecterScannerLocal({ refEvenement, numeroOrdre, identifiantAg
     nomComplet: String(agent.nom_complet || agent.nom || ordre).trim(),
     porte: String(aff?.porte || agent.entree || 'Entrée 1 - Principale').trim(),
     evenementId,
-    evenementLabel: aff?.evenement_nom || aff?.evenement_label || agent?.evenement_label || ref
+    evenementLabel:
+      aff?.evenement_nom || aff?.evenement_label || agent?.evenement_label || ref
   };
 }
