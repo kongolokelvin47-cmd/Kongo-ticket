@@ -642,7 +642,7 @@ import {
 } from './public-events-flow.js';
 import { connecterScannerLocal } from './auth-scanner-local.js';
 
-const BUILD_TAG = '20261228-2';
+const BUILD_TAG = '20261230-1';
 const withBuild = (p) => `${p}?v=${encodeURIComponent(BUILD_TAG)}`;
 
 const STORAGE_ORG_KEY = 'kongoticket_organizer_account_v1';
@@ -946,8 +946,13 @@ function estNonPasse(dateStr) {
 
 async function stopCamera() {
   setLaserActif(false);
-  if (stopCameraFn) { try { stopCameraFn(); } catch (_) {} stopCameraFn = null; }
-  if (typeof arreterCamera === 'function') { try { arreterCamera(document.getElementById('cameraVideo')); } catch (_) {} }
+  if (stopCameraFn) {
+    try { await stopCameraFn(); } catch (_) {}
+    stopCameraFn = null;
+  }
+  if (typeof arreterCamera === 'function') {
+    try { await arreterCamera(document.getElementById('cameraVideo')); } catch (_) {}
+  }
   const video = document.getElementById('cameraVideo');
   if (video) video.style.display = 'none';
 
@@ -1502,7 +1507,12 @@ if (hashMatch) {
 
 const estContexteSecurise = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 if ('serviceWorker' in navigator && estContexteSecurise) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register(withBuild('./sw.js')).catch(() => {}); });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register(withBuild('./sw.js'), { updateViaCache: 'none' })
+      .then((reg) => reg.update().catch(() => {}))
+      .catch(() => {});
+  });
 }
 
 (async () => {
@@ -1511,7 +1521,8 @@ if ('serviceWorker' in navigator && estContexteSecurise) {
       return await import(p);
     } catch (err) {
       const msg = err?.message || String(err);
-      if (p.includes('scan-offline.js')) erreurImportScan = msg;
+      console.error('[Kongo-Ticket] Echec import:', p, err);
+      if (p.includes('scan-offline.js')) erreurImportScan = `${p} -> ${msg}`;
       return null;
     }
   };
